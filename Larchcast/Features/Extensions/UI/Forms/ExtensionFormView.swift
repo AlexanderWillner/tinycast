@@ -251,6 +251,7 @@ private struct ExtensionTextField: View {
             }
         }
         .textFieldStyle(.plain)
+        .clipped()
         .font(metrics.typography.rowTitle)
         .focused($focus, equals: index)
         .extensionFieldChrome(focused: focus == index)
