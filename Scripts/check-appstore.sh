@@ -33,7 +33,7 @@ scan "StoreKit, in-app purchase or payment code" \
     'StoreKit|SKPayment|SKProduct|SKPaymentQueue|Product\.purchase|AppStore\.sync|Transaction\.updates|restorePurchases|purchase\(' \
     Larchcast Tests Config Scripts project.yml .github Larchcast.xcodeproj
 scan "App Store target, export or entitlement configuration" \
-    'MAC_APP_STORE|app-store-connect|app-store-com|in-app-payments|com\.apple\.application-identifier|altool|StoreKit\.framework' \
+    'AppStore|MacAppStore|MAC_APP_STORE|app-store-connect|app-store-com|in-app-payments|com\.apple\.application-identifier|altool|StoreKit\.framework' \
     Larchcast Tests Config Scripts project.yml .github Larchcast.xcodeproj
 
 while IFS= read -r path; do
