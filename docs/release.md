@@ -54,10 +54,10 @@ approved-issue gate and no auto-close. The review and merge rules are in
 [governance.md](GOVERNANCE.md): one maintainer review normally, two maintainer reviews for the
 Raycast runtime, workflows, release tooling and migrations, and squash merge only. Contributors run
 the whole bar in [testing.md](testing.md#definition-of-done) locally before opening a PR and sign
-every commit with the DCO (`git commit -s`). Once the CI part is enabled, every PR also runs the
-lint, fixture, test, guard, preflight and DCO checks, and a pinned open-source AI reviewer comments
-advisories without approving or merging. Until then there is no CI workflow in this repository.
-Both maintainers are listed in [MAINTAINERS.md](../MAINTAINERS.md) and
+every commit with the DCO (`git commit -s`). [ci.md](ci.md) lists the GitHub Actions gates: guards,
+lint, JS fixtures, Swift tests, Debug and Release builds, DCO sign-off and preflight; tags run the
+release checks there too. A pinned open-source AI reviewer is planned separately and is not wired
+yet. Both maintainers are listed in [MAINTAINERS.md](../MAINTAINERS.md) and
 [CODEOWNERS](../.github/CODEOWNERS).
 
 ## Releasing

@@ -45,10 +45,17 @@ The Debug build produces `Larchcast Dev.app` with bundle ID `de.netcee.larchcast
 ## Tests and checks
 
 ```sh
+./Scripts/preflight.sh
+./Scripts/check-raycast-runtime.sh
+./Scripts/check-branding.sh
+./Scripts/check-appstore.sh
+./Scripts/check-workflows.sh
 ./Scripts/lint.sh
 xcodebuild -project Larchcast.xcodeproj -scheme Larchcast -configuration Debug \
   -derivedDataPath build/DerivedData test
 ```
+
+GitHub Actions runs the same gates on pull requests, `main` and version tags; see [docs/ci.md](docs/ci.md).
 
 ## Migration and compatibility
 

@@ -7,14 +7,23 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 STATUS=0
 
+hash_file() {
+    if command -v shasum >/dev/null 2>&1; then
+        shasum -a 256 "$1" | awk '{print $1}'
+    else
+        sha256sum "$1" | awk '{print $1}'
+    fi
+}
+
 fail() {
     echo "✗ $1" >&2
     STATUS=1
 }
 
 files() {
+    # Guard scripts necessarily contain the patterns they search for.
     git ls-files --cached --others --exclude-standard -- "$@" 2>/dev/null |
-        grep -v '^Scripts/check-branding\.sh$' || true
+        grep -vE '^Scripts/(check-branding|check-appstore|check-raycast-runtime|check-workflows|check-upstream-sync|preflight)\.sh$|^Scripts/check-markdown-links\.mjs$' || true
 }
 
 scan() {
@@ -114,7 +123,7 @@ upstream_art=(
 while IFS= read -r file; do
     [ -n "$file" ] || continue
     [ -f "$file" ] || continue
-    actual="$(shasum -a 256 "$file" | awk '{print $1}')"
+    actual="$(hash_file "$file")"
     for entry in "${upstream_art[@]}"; do
         expected="${entry%% *}"
         label="${entry#* }"

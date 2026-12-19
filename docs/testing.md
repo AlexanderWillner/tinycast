@@ -15,7 +15,8 @@ the same commit. Choose manual checks from the sweep below based on the behavior
 | Documentation or agent instructions only  | Check changed links, commands and `git diff --check`                                      |
 | Tooling only                              | Exercise the changed tool and its failure paths. Check the app too if its inputs changed. |
 
-For app work, use focused tests during iteration when they help. Run the full suite once when the
+[ci.md](ci.md) documents the GitHub Actions workflows that run these gates, including guards,
+DCO sign-off and preflight. For app work, use focused tests during iteration when they help. Run the full suite once when the
 edits settle. The test action builds the Debug app. Lint includes purity, test structure, settings
 search, translations and migrations.
 

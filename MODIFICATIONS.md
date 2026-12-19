@@ -134,6 +134,26 @@ The complete path list relative to `v0.22.0` is at the end of this file.
 - No Mac App Store target, StoreKit, in-app purchase or payment code was added. The fork stays
   AGPL-3.0-or-later; corresponding source is this repository and its published source archives.
 
+## CI gates and guards
+
+- Added GitHub Actions workflows with every action pinned to a full commit SHA:
+  `.github/workflows/ci.yml` (guards, lint, Node runtime fixtures, Swift tests, Debug and Release
+  builds, and tag release checks), `.github/workflows/preflight.yml` and
+  `.github/workflows/dco.yml` (Signed-off-by check through the GitHub API without checkout). Pinned
+  the existing release, fallback and triage action references to full SHAs as well.
+- Added `Scripts/check-raycast-runtime.sh` (required runtime and extension-host files and markers,
+  no Raycast removal or legacy cleanup commits, files, code or migrations, and no upstream identity
+  outside attribution), `Scripts/check-appstore.sh` (no StoreKit, App Store target, entitlement,
+  configuration or payment code), `Scripts/check-workflows.sh` (pins, secrets and checkout rules),
+  and `Scripts/check-upstream-sync.sh` (only approved non-extension fixes; refuses #2143 and #2144).
+- Added `Scripts/preflight.sh` and `Scripts/check-markdown-links.mjs` for attribution files, AGPL
+  bundling, current copyright year, relative links, privacy, icon assets, release-note wiring and
+  later website checks. Documented the gates and the self-hosted macOS 26 runner with Xcode 27 in
+  `docs/ci.md`, because GitHub-hosted `macos-26` images do not include Xcode 27.
+- Updated `Scripts/check-branding.sh` to exclude the guard scripts that necessarily contain the
+  patterns they search for, and fixed a stale `text-injection.md` link in
+  `docs/features/window-management.md` so preflight link checks pass.
+
 ## Open contribution governance, docs and repository setup
 
 - Opened contributions to everyone: removed the maintainer-only issue form and the vouch-request
@@ -201,10 +221,14 @@ A	.github/issue-seeds/verify-icloud-sync-pr-1255.md
 A	.github/issue-seeds/verify-palette-memory-retention.md
 A	.github/labels.json
 A	.github/repository-settings.json
+A	.github/workflows/ci.yml
 D	.github/workflows/coauthors.yml
+A	.github/workflows/dco.yml
 D	.github/workflows/gitlab-mirror.yml
 M	.github/workflows/macos-fallback.yml
+A	.github/workflows/preflight.yml
 M	.github/workflows/release.yml
+M	.github/workflows/triage.yml
 D	.github/workflows/website.yml
 M	.gitignore
 M	.swiftlint.yml
@@ -1313,13 +1337,18 @@ M	README.md
 M	SECURITY.md
 A	SUPPORT.md
 M	Scripts/build-dmg.sh
+A	Scripts/check-appstore.sh
 A	Scripts/check-branding.sh
 M	Scripts/check-cloudkit-schema.sh
 A	Scripts/check-governance.js
 M	Scripts/check-localizations.js
+A	Scripts/check-markdown-links.mjs
 M	Scripts/check-migrations.sh
+A	Scripts/check-raycast-runtime.sh
 M	Scripts/check-settings-search.js
 M	Scripts/check-update-path.sh
+A	Scripts/check-upstream-sync.sh
+A	Scripts/check-workflows.sh
 A	Scripts/check_brand_assets.py
 M	Scripts/deploy-cloudkit-schema.sh
 M	Scripts/format.sh
@@ -1561,6 +1590,7 @@ A	docs/PROVENANCE.md
 M	docs/README.md
 M	docs/architecture.md
 A	docs/brand.md
+A	docs/ci.md
 M	docs/development.md
 M	docs/features/ai.md
 M	docs/features/apple-shortcuts.md
