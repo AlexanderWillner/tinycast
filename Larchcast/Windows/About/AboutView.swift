@@ -185,12 +185,12 @@ private struct AboutLink: Identifiable {
             url: URL(string: "https://larchcast.netcee.de/")!),
         AboutLink(
             id: "github", glyph: .brand("BrandGitHub"), title: "GitHub",
-            detail: "github.com/AlexanderWillner/larchcast",
-            url: URL(string: "https://github.com/AlexanderWillner/larchcast")!),
+            detail: "github.com/larchcast/larchcast",
+            url: URL(string: "https://github.com/larchcast/larchcast")!),
         AboutLink(
             id: "issues", glyph: .symbol("exclamationmark.bubble"), title: "Issues",
-            detail: "github.com/AlexanderWillner/larchcast/issues",
-            url: URL(string: "https://github.com/AlexanderWillner/larchcast/issues")!),
+            detail: "github.com/larchcast/larchcast/issues",
+            url: URL(string: "https://github.com/larchcast/larchcast/issues")!),
         AboutLink(
             id: "email", glyph: .symbol("envelope"), title: String(localized: "Email"),
             detail: "info@netcee.de", url: URL(string: "mailto:info@netcee.de")!)

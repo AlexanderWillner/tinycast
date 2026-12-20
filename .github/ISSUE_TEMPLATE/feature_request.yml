@@ -9,7 +9,7 @@ body:
         Anyone may suggest an idea here or in Discussions. No vouch, no prior approval and no
         permission step is needed. You can also open a pull request directly; link an issue if one
         exists, or none.
-        Some ideas were declined on purpose: read [What Larchcast Won't Do](https://github.com/AlexanderWillner/larchcast/blob/main/docs/not-planned.md).
+        Some ideas were declined on purpose: read [What Larchcast Won't Do](https://github.com/larchcast/larchcast/blob/main/docs/not-planned.md).
   - type: textarea
     id: what
     attributes:
@@ -36,5 +36,5 @@ body:
     attributes:
       label: Community rules
       options:
-        - label: I wrote this in my own words. If I used AI help, I checked and edited the text myself ([AI help](https://github.com/AlexanderWillner/larchcast/blob/main/CONTRIBUTING.md#ai-help)).
+        - label: I wrote this in my own words. If I used AI help, I checked and edited the text myself ([AI help](https://github.com/larchcast/larchcast/blob/main/CONTRIBUTING.md#ai-help)).
           required: true

@@ -19,7 +19,7 @@ are:
 
 ```sh
 # Stable
-brew tap AlexanderWillner/larchcast
+brew tap larchcast/larchcast
 brew install --cask larchcast
 
 # Beta (side by side with stable)
@@ -28,7 +28,7 @@ brew install --cask larchcast@beta
 
 Direct downloads (signed and notarized DMG, updater ZIP, signature and AGPL source archive) will be
 published on the fork's GitHub Releases page:
-<https://github.com/AlexanderWillner/larchcast/releases>.
+<https://github.com/larchcast/larchcast/releases>.
 
 Casks declare `auto_updates true`: the app updates itself from its own GitHub release feed, and
 Homebrew does not fight or roll back that update. The Dev channel (`de.netcee.larchcast.app.dev`)
@@ -39,7 +39,7 @@ never updates itself.
 This is the working install path until the release pipeline and cask are published.
 
 ```sh
-git clone https://github.com/AlexanderWillner/larchcast.git
+git clone https://github.com/larchcast/larchcast.git
 cd larchcast
 ./Scripts/check-branding.sh
 xcodegen generate
@@ -68,7 +68,7 @@ self-signed with `Larchcast Self-Signed`; do the one-time signing setup in
 
 ## Update and uninstall
 
-- Releases update from the fork's own GitHub Releases feed (`AlexanderWillner/larchcast`), checking
+- Releases update from the fork's own GitHub Releases feed (`larchcast/larchcast`), checking
   about every 12 hours and installing at quit or relaunch. Settings → General can turn the automatic
   check off; manual checks stay available.
 - Uninstall an app and its leftovers from the launcher with ⌘K → **Uninstall Application**; the

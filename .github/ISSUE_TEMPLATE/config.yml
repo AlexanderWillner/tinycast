@@ -1,20 +1,20 @@
 blank_issues_enabled: true
 contact_links:
   - name: Report a bug
-    url: https://github.com/AlexanderWillner/larchcast/issues/new?template=bug_report.yml
+    url: https://github.com/larchcast/larchcast/issues/new?template=bug_report.yml
     about: Something in Larchcast doesn't work as expected. No prior discussion or approval is needed.
   - name: Raycast extension problem
-    url: https://github.com/AlexanderWillner/larchcast/issues/new?template=compatibility_report.yml
+    url: https://github.com/larchcast/larchcast/issues/new?template=compatibility_report.yml
     about: An extension fails, looks different or misses an API. Include the extension name and version.
   - name: Suggest a feature
-    url: https://github.com/AlexanderWillner/larchcast/issues/new?template=feature_request.yml
+    url: https://github.com/larchcast/larchcast/issues/new?template=feature_request.yml
     about: Share an idea for Larchcast. No vouch or pre-approved issue is needed.
   - name: Ask a question
-    url: https://github.com/AlexanderWillner/larchcast/discussions/new?category=q-a
+    url: https://github.com/larchcast/larchcast/discussions/new?category=q-a
     about: Ask the community for help in GitHub Discussions.
   - name: Discussions
-    url: https://github.com/AlexanderWillner/larchcast/discussions
+    url: https://github.com/larchcast/larchcast/discussions
     about: General chat and questions in GitHub Discussions.
   - name: Security report
-    url: https://github.com/AlexanderWillner/larchcast/security/advisories/new
+    url: https://github.com/larchcast/larchcast/security/advisories/new
     about: Report a vulnerability privately, never in the issue tracker.

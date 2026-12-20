@@ -150,7 +150,7 @@ The fork's release notes script writes only the GitHub release body; it has no D
 ### Homebrew casks
 
 The fork's casks are named `larchcast` and `larchcast@beta` in its release metadata. They are not
-published in upstream `homebrew/cask`; the fork's own tap `AlexanderWillner/homebrew-larchcast` and cask
+published in upstream `homebrew/cask`; the fork's own tap `larchcast/homebrew-larchcast` and cask
 setup are separate release work, and no cask is published yet. The install commands and user-facing
 steps are in [install.md](INSTALL.md). Releases publish the signed DMG, updater ZIP, signature and the
 AGPL source archive described in [provenance.md](PROVENANCE.md).

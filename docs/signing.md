@@ -64,12 +64,12 @@ the keychain. In Keychain Access, open **My Certificates**, select
 **File → Export Items…** and save a `.p12` with a password. Then:
 
 ```sh
-base64 -i DeveloperID.p12 | gh secret set DEVELOPER_ID_P12_BASE64 --env release --repo AlexanderWillner/larchcast
-gh secret set DEVELOPER_ID_P12_PASSWORD --env release --repo AlexanderWillner/larchcast
-base64 -i AuthKey_<key-id>.p8 | gh secret set NOTARY_KEY_P8_BASE64 --env release --repo AlexanderWillner/larchcast
-gh secret set NOTARY_KEY_ID --env release --repo AlexanderWillner/larchcast --body "<key-id>"
-gh secret set NOTARY_ISSUER_ID --env release --repo AlexanderWillner/larchcast --body "<issuer-id>"
-gh secret set UPDATE_SIGNING_KEY --env release --repo AlexanderWillner/larchcast
+base64 -i DeveloperID.p12 | gh secret set DEVELOPER_ID_P12_BASE64 --env release --repo larchcast/larchcast
+gh secret set DEVELOPER_ID_P12_PASSWORD --env release --repo larchcast/larchcast
+base64 -i AuthKey_<key-id>.p8 | gh secret set NOTARY_KEY_P8_BASE64 --env release --repo larchcast/larchcast
+gh secret set NOTARY_KEY_ID --env release --repo larchcast/larchcast --body "<key-id>"
+gh secret set NOTARY_ISSUER_ID --env release --repo larchcast/larchcast --body "<issuer-id>"
+gh secret set UPDATE_SIGNING_KEY --env release --repo larchcast/larchcast
 ```
 
 The password and the private key go in at `gh`'s prompt, never through `--body`, which would leave

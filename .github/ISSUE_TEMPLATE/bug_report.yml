@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thanks for reporting a bug. Anyone may open an issue here; no prior discussion or maintainer
-        approval is needed. Read [What Larchcast Won't Do](https://github.com/AlexanderWillner/larchcast/blob/main/docs/not-planned.md)
+        approval is needed. Read [What Larchcast Won't Do](https://github.com/larchcast/larchcast/blob/main/docs/not-planned.md)
         first so a deliberate choice is not reported as a bug.
   - type: checkboxes
     id: existing-search
@@ -68,5 +68,5 @@ body:
     attributes:
       label: Community rules
       options:
-        - label: I wrote this in my own words. If I used AI help, I checked and edited the text myself ([AI help](https://github.com/AlexanderWillner/larchcast/blob/main/CONTRIBUTING.md#ai-help)).
+        - label: I wrote this in my own words. If I used AI help, I checked and edited the text myself ([AI help](https://github.com/larchcast/larchcast/blob/main/CONTRIBUTING.md#ai-help)).
           required: true

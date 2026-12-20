@@ -4,7 +4,7 @@ set -euo pipefail
 
 BODY_OUT="${1:?usage: release-notes.sh <body.md>}"
 
-REPO="${REPO:-AlexanderWillner/larchcast}"
+REPO="${REPO:-larchcast/larchcast}"
 CHANNEL="${CHANNEL:?CHANNEL is required (beta|stable)}"
 TAG="${TAG:?TAG is required, e.g. v0.9.13-beta.61}"
 SHA="${SHA:-$(git rev-parse HEAD)}"

@@ -89,10 +89,9 @@ What it generates:
 | `Larchcast/Assets.xcassets/MenuBarIcon.imageset/larchcast-menubar.svg` | Copy of the template mark | App menu bar and `BrandArtwork.Mark` |
 | `docs/images/icon.png` | 512 × 512 RGBA rounded icon | Documentation |
 | `Larchcast/Assets.xcassets/WindowModeCompact.imageset/compact.jpg`, `WindowModeExpanded.imageset/expanded.jpg` | 540 × 320 JPEG | Settings window-mode previews |
-| `website/favicon.svg`, `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png` | SVG, multi-size ICO (16/32/48), PNG 16/32/180 | Website icons |
-| `website/og.png`, `website/og-en.png` | 1200 × 630 opaque RGB PNG | German/English Open Graph and Twitter cards |
-| `website/assets/mark.svg`, `website/assets/app-icon.png` | Transparent gradient mark with trunk and rings; 512 × 512 rounded icon rendered from `larchcast-favicon.svg` | Website header and hero |
-| `website/assets/palette-compact.svg`, `website/assets/palette-expanded.svg` | Original 540 × 320 palette-mode schematics | Website palette preview |
+
+The public website keeps its own favicons, Open Graph cards, mark, app icon and palette
+schematics in its separate repository; their originals stay in `Brand/source/` here.
 
 `Larchcast/larchcast.icon/icon.json` names `larchcast-icon.svg` as the `larch` layer with automatic
 fill, neutral shadow and translucent material. The app icon in the built bundle therefore follows
@@ -112,7 +111,7 @@ and tinted images above are channel proofs from that same bundle.
 - Provenance sentence wherever credit is given: “Based on Tinycast by Abue Ammar; Larchcast
   modifications by Alexander Willner and contributors; AGPL-3.0-or-later.”
 - Check changes with `./Scripts/preflight.sh`; it rejects any upstream artwork hash, missing
-  channels, stale copyright year or remote site resource.
+  channels or a stale copyright year.
 
 ## Checks and current evidence
 
@@ -120,6 +119,5 @@ and tinted images above are channel proofs from that same bundle.
 - The icon sheet was inspected at 512, 256, 128, 64, 32 and 16 px; the menu-bar template at 16,
   18, 22 and 36 px.
 - `Scripts/preflight.sh` validates PNG dimensions and colour types, source copies, asset catalog
-  wiring, original window-mode previews, absence of upstream hashes, the current copyright year
-  and the full website link/SEO/accessibility check.
-- Website screenshots and interaction checks live in the task evidence, not in this repository.
+  wiring, original window-mode previews, absence of upstream hashes and the current copyright year.
+- Website asset checks, screenshots and interaction checks run in the separate website repository.

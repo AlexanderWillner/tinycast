@@ -4,7 +4,7 @@ body:
     attributes:
       value: |
         > [!IMPORTANT]
-        > Read [What Larchcast Won't Do](https://github.com/AlexanderWillner/larchcast/blob/main/docs/not-planned.md) first. Some behaviour is a choice, not a bug.
+        > Read [What Larchcast Won't Do](https://github.com/larchcast/larchcast/blob/main/docs/not-planned.md) first. Some behaviour is a choice, not a bug.
         >
         > **Hotkey or Hyper key not working?** Check that no other app grabs the same key before you post.
 
@@ -61,5 +61,5 @@ body:
     attributes:
       label: "I confirm that:"
       options:
-        - label: I wrote this in my own words. If I used AI help, I checked and edited the text myself ([AI help](https://github.com/AlexanderWillner/larchcast/blob/main/CONTRIBUTING.md#ai-help)).
+        - label: I wrote this in my own words. If I used AI help, I checked and edited the text myself ([AI help](https://github.com/larchcast/larchcast/blob/main/CONTRIBUTING.md#ai-help)).
           required: true

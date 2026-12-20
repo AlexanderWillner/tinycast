@@ -13,7 +13,7 @@ credit changes is recorded there.
 node Scripts/seed-issues.js --dry-run
 
 # Create issues once the repository exists (idempotent by exact title)
-node Scripts/seed-issues.js --apply --repo AlexanderWillner/larchcast
+node Scripts/seed-issues.js --apply --repo larchcast/larchcast
 ```
 
 Anyone can open or edit an issue; these seeds are only a starting queue, not a gate. Every issue

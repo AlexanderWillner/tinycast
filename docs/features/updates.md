@@ -1,6 +1,6 @@
 # Updates
 
-By default, Larchcast checks GitHub Releases in `AlexanderWillner/larchcast` twice a day and offers
+By default, Larchcast checks GitHub Releases in `larchcast/larchcast` twice a day and offers
 the newest release for its own channel in a pill in the palette, then installs it at the next
 relaunch or quit. There is no Sparkle and no appcast; the app reads GitHub Releases directly.
 

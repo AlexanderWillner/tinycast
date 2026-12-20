@@ -106,7 +106,7 @@ The complete path list relative to `v0.22.0` is at the end of this file.
   `Larchcast`. Config paths now use `~/.config/larchcast` and `~/.config/larchcast-dev`.
 - Updated visible copy, Localizable.xcstrings, Info.plist strings, docs, scripts and workflows to
   Larchcast and `larchcast.netcee.de`. The fork's links are
-  <https://larchcast.netcee.de>, <https://github.com/AlexanderWillner/larchcast>,
+  <https://larchcast.netcee.de>, <https://github.com/larchcast/larchcast>,
   <https://larchcast.netcee.de/support> and <info@netcee.de>. Upstream Discord, X and support
   contacts were removed.
 - Kept `Larchcast/Platform/LegacyDataLocations.swift` as the read-only list of earlier data
@@ -192,7 +192,7 @@ The complete path list relative to `v0.22.0` is at the end of this file.
   `CONTRIBUTOR_LICENSE_AND_FEEDBACK_AGREEMENT.md` as not applicable to Larchcast and documented
   Developer Certificate of Origin sign-off in `CONTRIBUTING.md`.
 - Restored upstream issue and discussion numbers to `abue-ammar/tinycast` for attribution, while
-  links for creating new discussions stay on `AlexanderWillner/larchcast`.
+  links for creating new discussions stay on `larchcast/larchcast`.
 - No Mac App Store target, StoreKit, in-app purchase or payment code was added. The fork stays
   AGPL-3.0-or-later; corresponding source is this repository and its published source archives.
 

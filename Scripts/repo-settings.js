@@ -13,7 +13,7 @@ const labels = JSON.parse(readFileSync(join(root, ".github", "labels.json"), "ut
 const args = process.argv.slice(2);
 const action = args[0] && !args[0].startsWith("--") ? args[0] : "verify";
 const repoIndex = args.indexOf("--repo");
-const repo = repoIndex >= 0 ? args[repoIndex + 1] : process.env.GITHUB_REPOSITORY || "AlexanderWillner/larchcast";
+const repo = repoIndex >= 0 ? args[repoIndex + 1] : process.env.GITHUB_REPOSITORY || "larchcast/larchcast";
 if (!["verify", "apply"].includes(action)) {
   console.error("usage: Scripts/repo-settings.js verify|apply [--repo owner/name]");
   process.exit(2);
