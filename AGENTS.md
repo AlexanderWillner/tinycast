@@ -48,6 +48,8 @@ system-wide chord, and HIToolbox's TIS APIs remain the public input-source mecha
 | `Larchcast/Migrations/`   | one-shot repairs of state an older release left behind, each deleted after one release |
 | `Tests/LarchcastTests/`   | the `LarchcastTests` target: Swift Testing suites, one per file, mirroring `Larchcast/`  |
 | `Scripts/`               | every executable script: data generators, packaging, linting, editor setup             |
+
+The public website at www.larchcast.app is maintained in its own repository, not in this one.
 | `.github/`               | issue forms, discussion templates, PR template, labels, CODEOWNERS, settings, seeds, workflows |
 
 The public website at www.larchcast.app is maintained in its own repository, not in this one.
