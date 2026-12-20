@@ -102,7 +102,18 @@ if grep -qF "$UPSTREAM_UPDATE_KEY" Larchcast/Info.plist; then
     fail "Larchcast/Info.plist still carries the upstream Tinycast update key"
 fi
 if grep -q 'LarchcastUpdatePublicKey' Larchcast/Info.plist; then
-    update_key="$(/usr/libexec/PlistBuddy -c 'Print :LarchcastUpdatePublicKey' Larchcast/Info.plist 2>/dev/null || true)"
+    # Parse the XML plist directly because guards also run on Linux, where PlistBuddy is absent.
+    update_key="$(awk '
+        /<key>LarchcastUpdatePublicKey<\/key>/ { seen = 1; next }
+        seen && /<string>/ {
+            sub(/^.*<string>/, "")
+            sub(/<\/string>.*$/, "")
+            gsub(/^[[:space:]]+|[[:space:]]+$/, "")
+            print
+            exit
+        }
+        seen { exit }
+    ' Larchcast/Info.plist)"
     [ -n "$update_key" ] || fail "LarchcastUpdatePublicKey is empty"
     [ "$update_key" != "$UPSTREAM_UPDATE_KEY" ] ||
         fail "LarchcastUpdatePublicKey is the upstream Tinycast update key"

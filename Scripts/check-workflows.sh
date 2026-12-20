@@ -1,6 +1,6 @@
 #!/bin/bash
 # Guards GitHub Actions hygiene: full-SHA pins, no secrets in pull_request workflows, and no PR
-# head checkout in pull_request_target workflows.
+# head checkout in pull_request_target workflows, and self-hosted jobs only on trusted events.
 set -uo pipefail
 
 ROOT="${LARCHCAST_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
@@ -46,6 +46,43 @@ for workflow in "${workflows[@]}"; do
         if grep -nE 'secrets\.|secrets\[' "$workflow" >/dev/null 2>&1; then
             fail "$workflow uses secrets in a pull_request workflow"
         fi
+
+        while IFS=$'\t' read -r job runner condition; do
+            [ -n "$job" ] || continue
+            case "$runner" in
+                ubuntu-*|macos-*|windows-*|xcode-*) continue ;;
+            esac
+            if ! grep -qE "github\.event_name[[:space:]]*==[[:space:]]*['\"]push['\"]" <<< "$condition" ||
+                ! grep -qE "github\.event_name[[:space:]]*==[[:space:]]*['\"]workflow_dispatch['\"]" <<< "$condition"; then
+                fail "$workflow: job '$job' runs on '$runner' in a pull_request workflow without a trusted push or workflow_dispatch guard"
+            fi
+        done < <(awk '
+function emit() {
+    if (job != "" && runs != "") printf "%s\t%s\t%s\n", job, runs, cond
+}
+/^jobs:[[:space:]]*$/ { in_jobs = 1; next }
+in_jobs && /^[^[:space:]]/ { emit(); in_jobs = 0; job = ""; next }
+in_jobs && /^  [A-Za-z0-9_.-]+:[[:space:]]*$/ {
+    emit()
+    job = $1
+    sub(/:$/, "", job)
+    runs = ""
+    cond = ""
+    next
+}
+in_jobs && job != "" && /^    runs-on:/ {
+    runs = $0
+    sub(/^[[:space:]]*runs-on:[[:space:]]*/, "", runs)
+    sub(/[[:space:]]+#.*$/, "", runs)
+    next
+}
+in_jobs && job != "" && /^    if:/ {
+    cond = $0
+    sub(/^[[:space:]]*if:[[:space:]]*/, "", cond)
+    next
+}
+END { emit() }
+        ' "$workflow")
     fi
 
     if grep -qE '^[[:space:]]*pull_request_target:' "$workflow"; then

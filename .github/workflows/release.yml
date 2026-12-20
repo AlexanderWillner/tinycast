@@ -24,7 +24,60 @@ env:
   SIGNING_IDENTITY: "Developer ID Application"
 
 jobs:
+  release-checks:
+    name: Release checks
+    # GITHUB_TOKEN-created tags do not trigger push workflows, so check them before building.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Verify release version and tag shape
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          BASE_VERSION: ${{ inputs.version }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          if [[ ! "$BASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Expected a base version such as 0.2.0"
+            exit 1
+          fi
+          case "$CHANNEL" in
+            beta)   TAG="v${BASE_VERSION}-beta.${RUN_NUMBER}" ;;
+            stable) TAG="v${BASE_VERSION}" ;;
+            *) echo "::error::Unknown release channel"; exit 1 ;;
+          esac
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]]; then
+            echo "::error::Release tag must be vX.Y.Z or vX.Y.Z-beta.N, got ${TAG}"
+            exit 1
+          fi
+
+      - name: Check migrations
+        run: ./Scripts/check-migrations.sh
+
+      - name: Check Raycast runtime
+        run: ./Scripts/check-raycast-runtime.sh
+
+      - name: Check fork branding
+        run: ./Scripts/check-branding.sh
+
+      - name: Check no App Store or payment code
+        run: ./Scripts/check-appstore.sh
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+
+      - name: Run preflight
+        run: ./Scripts/preflight.sh
+
   build:
+    needs: release-checks
     runs-on: >-
       ${{ vars.MACOS_FALLBACK == 'groundbox-macos' && github.run_attempt == '2' &&
           github.triggering_actor == 'github-actions[bot]' && 'groundbox-macos' || 'xcode-27' }}

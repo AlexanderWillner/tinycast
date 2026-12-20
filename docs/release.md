@@ -55,10 +55,11 @@ approved-issue gate and no auto-close. The review and merge rules are in
 Raycast runtime, workflows, release tooling and migrations, and squash merge only. Contributors run
 the whole bar in [testing.md](testing.md#definition-of-done) locally before opening a PR and sign
 every commit with the DCO (`git commit -s`). [ci.md](ci.md) lists the GitHub Actions gates: guards,
-lint, JS fixtures, Swift tests, Debug and Release builds, DCO sign-off and preflight; tags run the
-release checks there too. A pinned open-source AI reviewer is planned separately and is not wired
-yet. Both maintainers are listed in [MAINTAINERS.md](../MAINTAINERS.md) and
-[CODEOWNERS](../.github/CODEOWNERS).
+lint, JS fixtures, DCO sign-off and preflight on pull requests, and Swift tests, Debug and Release
+builds on trusted pushes or maintainer dispatch. The release workflow runs the release checks
+before it builds because `GITHUB_TOKEN`-created tags do not trigger push workflows. A pinned
+open-source AI reviewer is planned separately and is not wired yet. Both maintainers are listed in
+[MAINTAINERS.md](../MAINTAINERS.md) and [CODEOWNERS](../.github/CODEOWNERS).
 
 ## Releasing
 
@@ -70,9 +71,12 @@ Choose **Actions** → **Release** → **Run workflow** and set the channel and 
   `-beta.N` using the Actions run number. A retry keeps that number. Stable ships the version as-is.
 - **version**: base semver, e.g. `0.2.0`.
 
-Its first step is `Scripts/check-migrations.sh`: a migration that a stable release already shipped
-stops the run until it is deleted ([migrations.md](migrations.md)). The check reads tags and history,
-so the checkout fetches every commit without blobs.
+Its `release-checks` job first checks the version and tag shape, then runs
+`Scripts/check-migrations.sh` (a migration that a stable release already shipped stops the run
+until it is deleted, [migrations.md](migrations.md)), the runtime, branding and App Store guards,
+and `Scripts/preflight.sh`. The checks read tags and history, so their checkout fetches every
+commit. These checks run inside the release workflow because tags created by `GITHUB_TOKEN` do not
+trigger the push-triggered workflows.
 
 It requests GitHub's `xcode-27` runner first and selects a released Xcode 27. The workflow checks
 for an existing tag or release before signing. It publishes the DMG, zip and signature under

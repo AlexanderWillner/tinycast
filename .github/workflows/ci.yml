@@ -3,6 +3,7 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
     tags: ['v*']
@@ -86,6 +87,8 @@ jobs:
 
   swift-tests:
     name: Swift tests
+    # Self-hosted signing Mac: never run untrusted pull_request code on it.
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: larchcast-macos-26
     timeout-minutes: 90
     steps:
@@ -104,6 +107,8 @@ jobs:
 
   builds:
     name: ${{ matrix.configuration }} build
+    # Self-hosted signing Mac: never run untrusted pull_request code on it.
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: larchcast-macos-26
     timeout-minutes: 60
     strategy:

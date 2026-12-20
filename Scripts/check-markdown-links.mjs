@@ -1,31 +1,25 @@
 // Checks that relative Markdown links resolve to files or directories in the repository.
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 const root = process.cwd();
-const files = [];
-
-function walk(dir) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === "node_modules" || entry.name === ".git" || entry.name === "build") continue;
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) walk(path);
-    else if (entry.isFile() && entry.name.endsWith(".md")) files.push(path);
-  }
-}
-
-for (const name of ["README.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "AGENTS.md", "NOTICE.md", "MODIFICATIONS.md"]) {
-  if (existsSync(join(root, name))) files.push(join(root, name));
-}
-for (const dir of ["docs", ".github"]) {
-  if (existsSync(join(root, dir))) walk(join(root, dir));
-}
+const files = execFileSync(
+  "git",
+  ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "*.md"],
+  { cwd: root, encoding: "utf8" },
+)
+  .split("\0")
+  .filter(Boolean)
+  .map((path) => join(root, path));
 
 function stripCode(text) {
+  // Keep newlines so reported line numbers match the original file.
+  const blank = (match) => match.replace(/[^\n]/g, "");
   return text
-    .replace(/```[\s\S]*?```/g, "")
-    .replace(/~~~[\s\S]*?~~~/g, "")
-    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/```[\s\S]*?```/g, blank)
+    .replace(/~~~[\s\S]*?~~~/g, blank)
+    .replace(/<!--[\s\S]*?-->/g, blank)
     .replace(/`[^`\n]*`/g, "");
 }
 

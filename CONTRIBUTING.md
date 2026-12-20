@@ -43,7 +43,7 @@ Read the [Code of Conduct](CODE_OF_CONDUCT.md) too. Read
 - **Sign off every commit with the Developer Certificate of Origin (DCO).** Every commit must
   include `Signed-off-by: Your Name <you@example.com>`, which `git commit -s` adds. The
   [DCO](https://developercertificate.org/) certifies that you wrote the change or have the right to
-  submit it. A DCO check runs in CI once the CI gates are enabled.
+  submit it. A DCO check runs in CI on every pull request.
 - **Inbound equals outbound: AGPL-3.0-or-later.** By contributing, you license your contribution
   under the [GNU Affero General Public License v3.0 or later](LICENSE), the same license as the
   project. Larchcast does not use a CLA. The upstream Tinycast contributor agreement

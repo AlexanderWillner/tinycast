@@ -55,7 +55,7 @@ xcodebuild -project Larchcast.xcodeproj -scheme Larchcast -configuration Debug \
   -derivedDataPath build/DerivedData test
 ```
 
-GitHub Actions runs the same gates on pull requests, `main` and version tags; see [docs/ci.md](docs/ci.md).
+GitHub Actions runs the same gates on pull requests and `main`, with Swift tests and builds on trusted pushes or maintainer dispatch; see [docs/ci.md](docs/ci.md).
 
 ## Migration and compatibility
 

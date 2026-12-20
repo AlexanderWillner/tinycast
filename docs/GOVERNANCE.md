@@ -29,9 +29,10 @@ to take part.
 ## How a change lands
 
 1. **Open an issue or a PR.** Either order works; a PR without an issue is fine.
-2. **CI gates it.** Once the CI part lands, every PR runs lint, the JS fixtures, the Swift test
-   suite, the runtime and branding guards, the preflight checks and a DCO sign-off check. A failing
-   check is a bug to fix or discuss, not an automatic close.
+2. **CI gates it.** Every PR runs lint, the JS fixtures, the runtime, branding, App Store and
+   workflow guards, the preflight checks and a DCO sign-off check. The Swift test suite and Debug
+   and Release builds run only on trusted pushes and maintainer-dispatched runs, not on pull
+   requests. A failing check is a bug to fix or discuss, not an automatic close.
 3. **The advisory AI reviewer comments.** Once enabled, a pinned open-source PR-Agent reviews PR and
    issue text only, on a fork-safe trigger that never checks out PR code. It is advisory: it cannot
    approve, merge, push or close anything.

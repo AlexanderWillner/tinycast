@@ -1,40 +1,47 @@
 # CI and guards
 
-Every pull request, push to `main` and version tag runs the gates below on GitHub Actions. The
-workflows share the local scripts in [`Scripts/`](../Scripts), so a failure can be reproduced on a
-developer Mac with the same commands.
+Every pull request and push to `main` runs the gates below on GitHub Actions. Version tags pushed
+directly trigger the tag jobs, while `release.yml` runs the same release checks itself before
+building because `GITHUB_TOKEN`-created tags do not fire push workflows. The workflows share the
+local scripts in [`Scripts/`](../Scripts), so a failure can be reproduced on a developer Mac with
+the same commands.
 
 ## Workflows
 
 | Workflow | Triggers | What it runs |
 | -------- | -------- | ------------ |
-| [`ci.yml`](../.github/workflows/ci.yml) | `pull_request` to `main`, push to `main`, tags `v*`, manual | Guards, lint, JS fixtures, Swift tests, Debug and Release builds, and release checks on `v*` tags |
+| [`ci.yml`](../.github/workflows/ci.yml) | `pull_request` to `main` (opened, synchronized, reopened, labeled, unlabeled), push to `main`, tags `v*`, manual | Guards, lint, JS fixtures, Swift tests and Debug and Release builds on trusted pushes or dispatch, and release checks on `v*` tags |
 | [`preflight.yml`](../.github/workflows/preflight.yml) | `pull_request` to `main`, push to `main`, tags `v*`, manual | `Scripts/preflight.sh` |
 | [`dco.yml`](../.github/workflows/dco.yml) | `pull_request` opened, synchronized, reopened, edited | `Signed-off-by` check over the pull request commits through the API |
-| [`release.yml`](../.github/workflows/release.yml) | manual dispatch | Signed and notarized release; secrets live only in its `release` environment |
+| [`release.yml`](../.github/workflows/release.yml) | manual dispatch | Release checks, then a signed and notarized release; secrets live only in its `release` environment |
 
 `ci.yml` jobs:
 
 - **Guards** (`ubuntu-latest`): `check-raycast-runtime.sh`, `check-branding.sh`, `check-appstore.sh`
   and `check-workflows.sh`. A pull request labelled `upstream-sync` also runs
-  `check-upstream-sync.sh --approved` against its base and head commits.
+  `check-upstream-sync.sh --approved` against its base and head commits; adding or removing the label
+  re-runs CI.
 - **Lint** (`macos-26` hosted image): `Scripts/lint.sh`, with full history for the migration check.
 - **JS fixtures** (`ubuntu-latest`): Node 24 and pnpm 10; `pnpm install --frozen-lockfile` in
   `Scripts/raycast-runtime`, then `node fixtures.mjs`, `node modules-fixtures.mjs` and
   `node oauth-fixtures.mjs`.
 - **Swift tests** (`larchcast-macos-26`): `Scripts/select-xcode.sh`, then `xcodebuild test` for the
-  `Larchcast` scheme.
+  `Larchcast` scheme. Runs only on trusted `push` events (to `main` or a `v*` tag) and
+  maintainer-dispatched `workflow_dispatch` runs; `pull_request` runs skip it.
 - **Builds** (`larchcast-macos-26`): Debug and Release `xcodebuild build` with
-  `CODE_SIGNING_ALLOWED=NO`, so no signing identity or secret is needed.
-- **Release checks** (`ubuntu-latest`, tags `v*`): tag shape (`vX.Y.Z` or `vX.Y.Z-beta.N`),
+  `CODE_SIGNING_ALLOWED=NO`, so no signing identity or secret is needed. Restricted to the same
+  trusted pushes and `workflow_dispatch` runs as Swift tests.
+- **Release checks** (`ubuntu-latest`): tag shape (`vX.Y.Z` or `vX.Y.Z-beta.N`),
   `Scripts/check-migrations.sh`, the runtime, branding and App Store guards, and `Scripts/preflight.sh`.
+  They run in `ci.yml` for pushed `v*` tags and in `release.yml` before the build on a dispatch.
 
 All workflow actions are pinned to full 40-character commit SHAs. `Scripts/check-workflows.sh`
 enforces the pin and also fails when a workflow triggered by `pull_request` references a
-`secrets.` expression, or when a `pull_request_target` workflow checks out code. Fork pull request
-jobs therefore run no repository secrets and no untrusted checkout in a trusted context. The release
-workflow keeps its signing, notarization and update-key secrets in the `release` environment, which
-deploys from `main` only.
+`secrets.` expression, when a `pull_request_target` workflow checks out code, or when a
+`pull_request` workflow runs a self-hosted job without a trusted `push` or `workflow_dispatch`
+guard. Fork pull request jobs therefore run no repository secrets, no untrusted checkout in a
+trusted context and no code on the signing Mac. The release workflow keeps its signing,
+notarization and update-key secrets in the `release` environment, which deploys from `main` only.
 
 ## Runner for Swift tests and builds
 
@@ -60,6 +67,10 @@ for the repository:
 5. Keep the runner's login keychain unlocked for the runner user so `codesign` and the Swift tests can
    use the identity.
 
+`swift-tests` and `builds` run only on trusted `push` events and maintainer-dispatched
+`workflow_dispatch` runs, never on `pull_request`, so untrusted fork code cannot run on the signing
+Mac. To get Swift CI for a branch, a maintainer dispatches the **CI** workflow on that branch.
+
 The hosted `lint` job uses the `macos-26` image's preinstalled SwiftLint and Node. The Linux jobs use
 Node 24 through `actions/setup-node`.
 
@@ -70,7 +81,7 @@ Node 24 through `actions/setup-node`.
 | [`Scripts/check-raycast-runtime.sh`](../Scripts/check-raycast-runtime.sh) | Missing Raycast runtime or extension-host files, missing runtime markers (URL schemes, JavaScriptCore host, generated runtime), `LegacyExtension*` files or cleanup code and migrations, upstream removal or cleanup commits (#2143, #2144), and upstream identity inside the runtime or extension host outside attribution |
 | [`Scripts/check-branding.sh`](../Scripts/check-branding.sh) | Missing AGPL notices, upstream identity or services, upstream provisioning profiles, upstream update key, disabled fork switches turned on, App Store or payment references, upstream-named paths |
 | [`Scripts/check-appstore.sh`](../Scripts/check-appstore.sh) | StoreKit or in-app purchase symbols, payment code, App Store target or export configuration, App Store entitlements, `.storekit` configuration files, provisioning profiles |
-| [`Scripts/check-workflows.sh`](../Scripts/check-workflows.sh) | Unpinned or tag-referenced action `uses:` lines, secrets in `pull_request` workflows, checkout in `pull_request_target` workflows, missing required workflows |
+| [`Scripts/check-workflows.sh`](../Scripts/check-workflows.sh) | Unpinned or tag-referenced action `uses:` lines, secrets in `pull_request` workflows, checkout in `pull_request_target` workflows, self-hosted jobs in `pull_request` workflows without a trusted `push` or `workflow_dispatch` guard, missing required workflows |
 | [`Scripts/check-upstream-sync.sh`](../Scripts/check-upstream-sync.sh) | Unapproved upstream syncs, any change under `Scripts/raycast-runtime/`, `Larchcast/Features/Extensions/` or the generated runtime, commits or files for #2143/#2144 removal or legacy cleanup |
 | [`Scripts/preflight.sh`](../Scripts/preflight.sh) | Missing attribution files or AGPL bundling, stale copyright year, broken relative Markdown links, missing privacy usage descriptions or analytics destinations, missing icon assets, missing release-notes wiring, and once `website/` has built HTML: a missing privacy page, stale year, external CDN or analytics or cookies |
 
@@ -85,7 +96,8 @@ a shallow clone, so checkouts that run it use `fetch-depth: 0`.
 
 Without `--approved` (or `UPSTREAM_SYNC_APPROVED=1`) it fails. With approval it passes only when every
 changed path stays outside the extension runtime and host, and no commit or file mentions #2143/#2144
-or removes legacy Raycast data. In CI the pull request label `upstream-sync` is the approval.
+or removes legacy Raycast data. In CI the pull request label `upstream-sync` is the approval, and a
+label change re-runs `ci.yml` so it takes effect without pushing a commit.
 
 ## DCO
 

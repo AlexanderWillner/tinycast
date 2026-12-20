@@ -106,8 +106,11 @@ grep -q 'larchcast:install' Scripts/release-notes.sh ||
     fail "Scripts/release-notes.sh lost its install marker"
 grep -q 'Scripts/release-notes.sh' .github/workflows/release.yml ||
     fail "release.yml no longer composes release notes with Scripts/release-notes.sh"
-grep -q 'Scripts/check-migrations.sh' .github/workflows/release.yml ||
-    fail "release.yml no longer runs Scripts/check-migrations.sh"
+for script in Scripts/check-migrations.sh Scripts/check-raycast-runtime.sh Scripts/check-branding.sh \
+    Scripts/check-appstore.sh Scripts/preflight.sh; do
+    grep -q "$script" .github/workflows/release.yml ||
+        fail "release.yml no longer runs $script"
+done
 
 # Website checks start once the brand site adds built HTML.
 website_html="$(find website -type f -name '*.html' 2>/dev/null | head -1 || true)"
