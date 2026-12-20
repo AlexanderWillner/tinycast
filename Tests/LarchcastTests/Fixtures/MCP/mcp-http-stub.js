@@ -3,7 +3,8 @@
 //   /<mode>/mcp   Streamable HTTP (2025-06-18 and older)   /legacy/sse   the 2024-11-05 HTTP+SSE shape
 // Modes: json, sse-open (answers on an SSE stream it never closes, pinging first), old (picks
 // 2024-11-05), expire (forgets every session after the first tool call), paged (tools in pages),
-// slow (initialize answers after 3 s). `GET /stats` reports what the client did.
+// notify-fails (notifications/initialized answers 500), slow (initialize answers after 3 s).
+// `GET /stats` reports what the client did.
 
 import http from "node:http";
 import { randomUUID } from "node:crypto";
@@ -61,6 +62,7 @@ async function streamable(mode, request, response) {
     if (message.method === "notifications/initialized") {
         // Slow on purpose: a client that does not wait lists tools before this lands.
         await sleep(150);
+        if (mode === "notify-fails") { response.writeHead(500).end(); return; }
         session.initialized = true;
         response.writeHead(202).end();
         return;

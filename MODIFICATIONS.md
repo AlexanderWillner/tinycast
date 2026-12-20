@@ -88,8 +88,9 @@ The complete path list relative to `v0.22.0` is at the end of this file.
 - Ported upstream PR #1464 `AI.ask`, `AI.Model` and `environment.canAccess(AI)` against the user's
   configured Settings → AI routes, with streaming progress, cancellation, model matching and
   temperature retries; no provider key is sent to an upstream server. Added JS and Swift tests.
-- Added `fs/promises.open` with a closable handle and `fs.constants.O_NONBLOCK` to the Node shim,
-  defaulted the test harness `oauth.getTokens` to an empty account, and rebuilt
+- Added `fs/promises.open` with a closable handle, `fs.constants.O_NONBLOCK`, and Node-style
+  lock flags alongside `O_NONBLOCK` (blocking lock flags are refused with `EINVAL`); defaulted
+  the test harness `oauth.getTokens` to an empty account, and rebuilt
   `Larchcast/Resources/RaycastRuntime.generated.js`.
 - Reran the pinned compatibility corpus: 32 of 37 extensions and 114 of 147 view commands render.
   The 34/37 and 125/147 target is not met because the five remaining extensions (`beeper`,
@@ -814,7 +815,7 @@ R089	Tinycast/Features/Extensions/Service/ExtensionManager.swift	Larchcast/Featu
 R090	Tinycast/Features/Extensions/Service/ExtensionMenuBarHost.swift	Larchcast/Features/Extensions/Service/ExtensionMenuBarHost.swift
 R098	Tinycast/Features/Extensions/Service/ExtensionMenuBarManager.swift	Larchcast/Features/Extensions/Service/ExtensionMenuBarManager.swift
 R100	Tinycast/Features/Extensions/Service/ExtensionNameResolver.swift	Larchcast/Features/Extensions/Service/ExtensionNameResolver.swift
-R099	Tinycast/Features/Extensions/Service/ExtensionNodeShims.swift	Larchcast/Features/Extensions/Service/ExtensionNodeShims.swift
+R097	Tinycast/Features/Extensions/Service/ExtensionNodeShims.swift	Larchcast/Features/Extensions/Service/ExtensionNodeShims.swift
 R085	Tinycast/Features/Extensions/Service/ExtensionRuntime.swift	Larchcast/Features/Extensions/Service/ExtensionRuntime.swift
 R100	Tinycast/Features/Extensions/Service/ExtensionSignInSession.swift	Larchcast/Features/Extensions/Service/ExtensionSignInSession.swift
 A	Larchcast/Features/Extensions/Service/ExtensionSocketBridge.swift
@@ -992,7 +993,7 @@ R068	Tinycast/Features/MCP/Service/MCPTransport.swift	Larchcast/Features/MCP/Ser
 R100	Tinycast/Features/MCP/Settings/MCPServerEditor.swift	Larchcast/Features/MCP/Settings/MCPServerEditor.swift
 R077	Tinycast/Features/MCP/Settings/MCPSettingsSection.swift	Larchcast/Features/MCP/Settings/MCPSettingsSection.swift
 R084	Tinycast/Features/MCP/Settings/MCPSettingsStore.swift	Larchcast/Features/MCP/Settings/MCPSettingsStore.swift
-R082	Tinycast/Features/MCP/UI/MCPCoordinator.swift	Larchcast/Features/MCP/UI/MCPCoordinator.swift
+R077	Tinycast/Features/MCP/UI/MCPCoordinator.swift	Larchcast/Features/MCP/UI/MCPCoordinator.swift
 R100	Tinycast/Features/MenuSearch/Model/MenuSearchItem.swift	Larchcast/Features/MenuSearch/Model/MenuSearchItem.swift
 R100	Tinycast/Features/MenuSearch/Model/MenuSearchQuery.swift	Larchcast/Features/MenuSearch/Model/MenuSearchQuery.swift
 R100	Tinycast/Features/MenuSearch/Model/MenuSearchShortcut.swift	Larchcast/Features/MenuSearch/Model/MenuSearchShortcut.swift
@@ -1430,7 +1431,7 @@ R100	Tinycast/Windows/WindowChrome.swift	Larchcast/Windows/WindowChrome.swift
 A	Larchcast/larchcast.icon/Assets/larchcast-icon.svg
 R082	Tinycast/tinycast.icon/icon.json	Larchcast/larchcast.icon/icon.json
 A	MAINTAINERS.md
-A	MODIFICATIONS.md
+U	MODIFICATIONS.md
 M	NOTICE.md
 A	PRIVACY.md
 M	README.md
@@ -1562,6 +1563,7 @@ R099	Tests/TinycastTests/Dictionary/DictionaryTests.swift	Tests/LarchcastTests/D
 R099	Tests/TinycastTests/Emoji/EmojiSearchTests.swift	Tests/LarchcastTests/Emoji/EmojiSearchTests.swift
 R099	Tests/TinycastTests/Emoji/EmojiTests+Grid.swift	Tests/LarchcastTests/Emoji/EmojiTests+Grid.swift
 R099	Tests/TinycastTests/Emoji/EmojiTests.swift	Tests/LarchcastTests/Emoji/EmojiTests.swift
+A	Tests/LarchcastTests/Extensions/ExtensionNodeShimsTests.swift
 A	Tests/LarchcastTests/Extensions/ExtensionRefreshTests.swift
 A	Tests/LarchcastTests/Extensions/ExtensionSocketBridgeTests.swift
 R099	Tests/TinycastTests/Extensions/RaycastBackupNoticeTests.swift	Tests/LarchcastTests/Extensions/RaycastBackupNoticeTests.swift
@@ -1604,7 +1606,7 @@ R099	Tests/TinycastTests/MCP/MCPOAuthTests+Listener.swift	Tests/LarchcastTests/M
 R099	Tests/TinycastTests/MCP/MCPOAuthTests+Network.swift	Tests/LarchcastTests/MCP/MCPOAuthTests+Network.swift
 R099	Tests/TinycastTests/MCP/MCPOAuthTests.swift	Tests/LarchcastTests/MCP/MCPOAuthTests.swift
 R080	Tests/TinycastTests/MCP/MCPStdioTests.swift	Tests/LarchcastTests/MCP/MCPStdioTests.swift
-R060	Tests/TinycastTests/MCP/MCPTests.swift	Tests/LarchcastTests/MCP/MCPTests.swift
+R057	Tests/TinycastTests/MCP/MCPTests.swift	Tests/LarchcastTests/MCP/MCPTests.swift
 R099	Tests/TinycastTests/MenuSearch/MenuSearchTests.swift	Tests/LarchcastTests/MenuSearch/MenuSearchTests.swift
 A	Tests/LarchcastTests/Migration/MigrationTests.swift
 R099	Tests/TinycastTests/Notes/NotesEditorTests+Commands.swift	Tests/LarchcastTests/Notes/NotesEditorTests+Commands.swift

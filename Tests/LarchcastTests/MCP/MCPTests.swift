@@ -467,4 +467,33 @@ struct MCPTests {
                 == "Imported 2 servers. 1 was already set up. Not kept: linear: header X-Team.",
             "the summary says what happened")
     }
+
+    @Test func aCredentialsFailureRollsBackTheWholeImport() throws {
+        let scratch = try ScratchDefaults("mcp-import-rollback")
+        let store = MCPSettingsStore(defaults: scratch.defaults)
+        let entries = try MCPServerImport.parse(
+            """
+            {"mcpServers": {
+              "first": {"command": "/bin/echo", "args": ["first"], "env": {"TOKEN": "a"}},
+              "second": {"command": "/bin/echo", "args": ["second"], "env": {"TOKEN": "b"}}
+            }}
+            """)
+        let fresh = store.newEntries(in: entries)
+        var saved: [UUID: MCPSecretStore.Secrets] = [:]
+        var attempts = 0
+        #expect(throws: MCPServerImport.Failure.credentials) {
+            _ = try MCPCoordinator.stageImport(
+                fresh,
+                saveSecrets: { secrets, id in
+                    attempts += 1
+                    if attempts == 2 { throw KeychainSecretStore.StoreError.invalidEncoding }
+                    saved[id] = secrets
+                },
+                removeSecrets: { saved[$0] = nil },
+                saveServer: { store.save($0) })
+        }
+        #expect(store.servers.isEmpty, "a failed import leaves no server in the store")
+        #expect(saved.isEmpty, "and removes the credentials saved before the failure")
+        #expect(attempts == 2, "the second credential write is the one that fails")
+    }
 }

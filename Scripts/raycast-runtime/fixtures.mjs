@@ -550,26 +550,53 @@ export default async function Command() {
 `;
 
 const fsPromisesOpenSource = `
-import { constants } from "node:fs";
+import { closeSync, constants } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { open, rm, stat } from "node:fs/promises";
 
 export default async function Command() {
-  const path = "/tmp/larchcast-runtime-open-" + Math.random().toString(36).slice(2) + ".txt";
+  const base = "/tmp/larchcast-runtime-open-" + Math.random().toString(36).slice(2);
+  const path = base + ".txt";
+  const fifo = base + ".fifo";
   const flags = constants.O_CREAT | constants.O_RDWR | constants.O_NONBLOCK | constants.O_NOFOLLOW | 0x20;
+  let first;
+  let second;
   try {
-    const handle = await open(path, flags, 0o600);
-    const fd = handle.fd;
-    await handle.close();
+    first = await open(path, flags, 0o600);
+    const fd = first.fd;
+    let lockCode = "open";
+    try {
+      second = await open(path, flags, 0o600);
+      lockCode = "unlocked";
+    } catch (error) {
+      lockCode = error && error.code;
+    }
+    if (second) await second.close();
+    await first.close();
+    let closedCode = "still-open";
+    try {
+      closeSync(fd);
+    } catch (error) {
+      closedCode = error && error.code;
+    }
+    const reopened = await open(path, flags, 0o600);
+    await reopened.close();
+    execFileSync("/usr/bin/mkfifo", [fifo]);
+    const reader = await open(fifo, constants.O_RDONLY | constants.O_NONBLOCK);
+    await reader.close();
     globalThis.__fsOpen = {
       fd: Number.isInteger(fd) && fd >= 0,
-      closed: true,
+      lockCode,
+      closedCode,
+      reopened: true,
       opened: (await stat(path)).isFile(),
-      nonblock: constants.O_NONBLOCK === 4,
+      fifoOpened: true,
     };
   } catch (thrown) {
     globalThis.__fsOpen = { error: String((thrown && thrown.message) || thrown) };
   } finally {
     await rm(path, { force: true });
+    await rm(fifo, { force: true });
   }
 }
 `;
@@ -1740,8 +1767,10 @@ export async function runFixtures() {
   await run("fs/promises open returns a closable FileHandle", fsPromisesOpenSource, "no-view", async (harness) => {
     const result = harness.call("globalThis.__fsOpen");
     check("fs/promises.open resolves a numeric descriptor", result?.fd === true, JSON.stringify(result));
-    check("the handle closes and leaves the file in place", result?.closed === true && result?.opened === true && result?.nonblock === true, JSON.stringify(result));
-  });
+    check("a held non-blocking lock refuses a second open", ["EAGAIN", "EWOULDBLOCK"].includes(result?.lockCode), JSON.stringify(result));
+    check("closing the handle closes the descriptor", result?.closedCode === "EBADF", JSON.stringify(result));
+    check("the file reopens and a FIFO opens without blocking", result?.reopened === true && result?.opened === true && result?.fifoOpened === true, JSON.stringify(result));
+  }, { settle: 500 });
 
   await run("which/isexe sees the user's ids and file owners", isexeSource, "no-view", async (harness) => {
     const result = harness.call("globalThis.__isexe");

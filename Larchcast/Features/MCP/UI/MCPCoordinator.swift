@@ -185,24 +185,43 @@ final class MCPCoordinator {
         let entries = try MCPServerImport.parse(text)
         let fresh = store.newEntries(in: entries)
         let secrets = MCPSecretStore()
-        var added = 0
-        var dropped: [String] = []
-        for entry in fresh {
-            do {
-                try secrets.save(
+        let staged = try Self.stageImport(
+            fresh,
+            saveSecrets: { try secrets.save($0, for: $1) },
+            removeSecrets: { try secrets.remove(for: $0) },
+            saveServer: { store.save($0) })
+        if staged.added > 0 { applyEnabled() }
+        return MCPServerImport.Summary(
+            added: staged.added, skipped: entries.count - fresh.count, dropped: staged.dropped)
+    }
+
+    /// Saves every credential before saving any server, rolling back on failure.
+    static func stageImport(
+        _ entries: [MCPServerImport.Entry],
+        saveSecrets: (MCPSecretStore.Secrets, UUID) throws -> Void,
+        removeSecrets: (UUID) throws -> Void,
+        saveServer: (MCPServer) -> Void
+    ) throws -> (added: Int, dropped: [String]) {
+        var written: [UUID] = []
+        do {
+            for entry in entries {
+                try saveSecrets(
                     MCPSecretStore.Secrets(
                         headerValue: entry.headerValue, environment: entry.environment),
-                    for: entry.server.id)
-            } catch {
-                throw MCPServerImport.Failure.credentials
+                    entry.server.id)
+                written.append(entry.server.id)
             }
-            store.save(entry.server)
-            added += 1
-            dropped += entry.dropped.map { "\(entry.server.name): \($0)" }
+        } catch {
+            for id in written { try? removeSecrets(id) }
+            throw MCPServerImport.Failure.credentials
         }
-        if added > 0 { applyEnabled() }
-        return MCPServerImport.Summary(
-            added: added, skipped: entries.count - fresh.count, dropped: dropped)
+        for entry in entries { saveServer(entry.server) }
+        return (
+            entries.count,
+            entries.flatMap { entry in
+                entry.dropped.map { "\(entry.server.name): \($0)" }
+            }
+        )
     }
 
     func remove(_ id: UUID) throws {

@@ -144,7 +144,7 @@ The full API table lives in [`docs/features/extensions.md`](features/extensions.
 
 | Layer | What it checks | When |
 | ----- | -------------- | ---- |
-| L1 JS fixtures | `node Scripts/raycast-runtime/fixtures.mjs`, `modules-fixtures.mjs`, `oauth-fixtures.mjs` (340 checks) | Every PR |
+| L1 JS fixtures | `node Scripts/raycast-runtime/fixtures.mjs`, `modules-fixtures.mjs`, `oauth-fixtures.mjs` (342 checks) | Every PR |
 | L2 Swift tests | `xcodebuild test` on the `Larchcast` scheme (`LarchcastTests`) | Every PR |
 | L3 Guards | Required runtime files and markers, no removal/cleanup commits (#2143, #2144), no upstream identity outside attribution, no StoreKit/App Store/payment code, branding and docs preflight | Every PR |
 | L4 Compatibility corpus | Pinned 37 extensions and 147 view commands on a disposable profile | PRs touching runtime, corpus or runner; weekly schedule; manual dispatch |

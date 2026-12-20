@@ -22,6 +22,19 @@ struct MCPHTTPTests {
         #expect(answer.0 == #"tool_1:{"a":1}"#, "a call reaches the tool by its own name")
     }
 
+    @Test func aFailedInitializedNotificationFailsTheHandshake() async throws {
+        let stub = try await HTTPStub()
+        defer { stub.terminate() }
+        let connection = stub.connection("/notify-fails/mcp")
+        defer { connection.stop() }
+        await connection.start()
+        guard case .failed(let message) = connection.status else {
+            Issue.record("a failed initialized notification must fail the connection: \(connection.status)")
+            return
+        }
+        #expect(message.contains("500"), "and names the HTTP failure: \(message)")
+    }
+
     @Test func anSSEAnswerIsReadBeforeTheStreamCloses() async throws {
         let stub = try await HTTPStub()
         defer { stub.terminate() }

@@ -71,13 +71,14 @@ final class MCPHTTPTransport: MCPTransport {
         }
     }
 
-    /// Ordered rather than fire and forget, and best effort: 202 is the whole answer.
     func notify(_ method: String, _ params: [String: Any]?) async throws {
         guard isConnected else { throw MCPTransportError.notRunning }
         let body = try MCPProtocol.notification(method: method, params: params)
         let session = MCPOAuthHTTP.session(followsSameOrigin: true)
         defer { session.invalidateAndCancel() }
-        _ = try? await open(body, in: session, timeout: .seconds(30))
+        let (_, response) = try await open(
+            body, in: session, timeout: MCPProtocol.timeout(for: method))
+        try check(response, method: method)
     }
 
     func didNegotiate(protocolVersion: String) {

@@ -8,9 +8,10 @@ final class ExtensionNodeShims: @unchecked Sendable {
     private let fileManager = FileManager.default
     private var fileHandles: [Int32: FileHandle] = [:]
 
-    /// A lock flag like `O_EXLOCK` would block the JS queue with no way back.
     private static let openableFlags =
-        O_RDONLY | O_WRONLY | O_RDWR | O_APPEND | O_CREAT | O_TRUNC | O_EXCL | O_NOFOLLOW
+        O_RDONLY | O_WRONLY | O_RDWR | O_APPEND | O_CREAT | O_TRUNC | O_EXCL | O_NOFOLLOW | O_NONBLOCK
+    /// A lock blocks the JS queue unless the caller also asked for `O_NONBLOCK`.
+    private static let lockFlags = O_EXLOCK | O_SHLOCK
     private static let openFileLimit = 256
     /// Non-blocking, so probing a FIFO for its errno cannot hang the JS queue waiting on a writer.
     private static let probeFlags = O_RDONLY | O_NONBLOCK | O_CLOEXEC
@@ -229,8 +230,13 @@ final class ExtensionNodeShims: @unchecked Sendable {
             }
             let flags = (arguments[safe: 1] as? NSNumber)?.int32Value ?? O_RDONLY
             let mode = (arguments[safe: 2] as? NSNumber)?.uint16Value ?? 0o666
+            let locks = flags & Self.lockFlags
+            if locks != 0, flags & O_NONBLOCK == 0 {
+                throw ShimError.failed(
+                    "Blocking file locks need O_NONBLOCK for extension filesystem access.", "EINVAL")
+            }
             let descriptor = Darwin.open(
-                target, (flags & Self.openableFlags) | O_CLOEXEC, mode_t(mode))
+                target, (flags & (Self.openableFlags | locks)) | O_CLOEXEC, mode_t(mode))
             guard descriptor >= 0 else { throw fileError("open", target) }
             fileHandles[descriptor] = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
             return descriptor
@@ -471,9 +477,9 @@ final class ExtensionNodeShims: @unchecked Sendable {
     }
 
     private static let errorNames: [Int32: String] = [
-        EACCES: "EACCES", EBADF: "EBADF", EEXIST: "EEXIST", EISDIR: "EISDIR", EMFILE: "EMFILE",
-        EINVAL: "EINVAL", ENOENT: "ENOENT", ENOSPC: "ENOSPC", ENOTDIR: "ENOTDIR", EPERM: "EPERM",
-        ESRCH: "ESRCH"
+        EACCES: "EACCES", EAGAIN: "EAGAIN", EBADF: "EBADF", EEXIST: "EEXIST", EISDIR: "EISDIR",
+        EMFILE: "EMFILE", EINVAL: "EINVAL", ENOENT: "ENOENT", ENOSPC: "ENOSPC", ENOTDIR: "ENOTDIR",
+        EPERM: "EPERM", ESRCH: "ESRCH"
     ]
 
     private func stat(path: String, followLinks: Bool) throws -> [String: Any] {
