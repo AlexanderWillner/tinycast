@@ -192,6 +192,7 @@ for (const [key, expected] of [
 ]) {
   check(repo[key] === expected, `repository setting ${key}`, JSON.stringify(repo[key]));
 }
+check(settings.actions_permissions?.fork_pr_contributor_approval === "all_external_contributors", "Actions require approval for all outside collaborators");
 const protection = settings.branch_protection;
 check(protection.branch === "main", "branch protection targets main");
 check(protection.required_pull_request_reviews?.required_approving_review_count >= 1, "branch protection requires a PR review");

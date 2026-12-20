@@ -30,7 +30,8 @@ to take part.
 
 1. **Open an issue or a PR.** Either order works; a PR without an issue is fine.
 2. **CI gates it.** Every PR runs lint, the JS fixtures, the runtime, branding, App Store and
-   workflow guards, the preflight checks and a DCO sign-off check. The Swift test suite and Debug
+   workflow guards, the preflight checks and a DCO sign-off check; workflow runs from outside
+   collaborators wait for a maintainer's approval before they start. The Swift test suite and Debug
    and Release builds run only on trusted pushes and maintainer-dispatched runs, not on pull
    requests. A failing check is a bug to fix or discuss, not an automatic close.
 3. **The advisory AI reviewer comments.** Once enabled, a pinned open-source PR-Agent reviews PR and
@@ -74,14 +75,17 @@ The desired GitHub repository settings live in [`.github/repository-settings.jso
 - auto-merge may be enabled, branches delete on merge, and web commits should be signed off;
 - branch protection requires a pull request, code-owner review and conversation resolution, and
   forbids force pushes and branch deletion;
+- GitHub Actions requires maintainer approval for workflow runs from all outside collaborators
+  (`all_external_contributors`), while the self-hosted Swift jobs stay limited to trusted pushes and
+  maintainer dispatch;
 - there is no stale bot, auto-close app or AI co-author blocking workflow.
 
-Labels are listed in [`.github/labels.json`](../.github/labels.json). `Scripts/check-governance.sh`
-verifies the local open-governance files and workflows. `Scripts/repo-settings.sh verify --repo
-AlexanderWillner/larchcast` compares the live repository, branch protection, labels and discussion
-settings against the manifest through the GitHub API; `--apply` applies them after the repository
-is created. Discussion categories are listed in the manifest and matched by the templates under
-[`.github/DISCUSSION_TEMPLATE/`](../.github/DISCUSSION_TEMPLATE/).
+Labels are listed in [`.github/labels.json`](../.github/labels.json). `Scripts/check-governance.js`
+verifies the local open-governance files and workflows. `Scripts/repo-settings.js verify --repo
+AlexanderWillner/larchcast` compares the live repository, branch protection, Actions fork PR
+approval, labels and discussion settings against the manifest through the GitHub API; `--apply`
+applies them after the repository is created. Discussion categories are listed in the manifest and
+matched by the templates under [`.github/DISCUSSION_TEMPLATE/`](../.github/DISCUSSION_TEMPLATE/).
 
 ## Work queue
 

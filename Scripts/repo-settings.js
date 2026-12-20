@@ -52,6 +52,15 @@ function verify() {
     check(actual === expected, `setting ${key}`, `expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
   }
 
+  console.log("Actions permissions");
+  const expectedApproval = manifest.actions_permissions.fork_pr_contributor_approval;
+  try {
+    const approval = readJson([`repos/${repo}/actions/permissions/fork-pr-contributor-approval`]);
+    check(approval.approval_policy === expectedApproval, "fork PR contributor approval policy", `expected ${JSON.stringify(expectedApproval)}, got ${JSON.stringify(approval.approval_policy)}`);
+  } catch (error) {
+    check(false, "fork PR contributor approval readable", error.status ? `status ${error.status}` : "unreadable");
+  }
+
   const protection = manifest.branch_protection;
   console.log(`Branch protection ${protection.branch}`);
   let current;
@@ -134,6 +143,10 @@ function apply() {
   console.log(`Applying repository settings to ${repo}`);
   gh(["-X", "PATCH", `repos/${repo}`, "--input", "-"], manifest.repository);
   console.log("✓ repository settings patched");
+
+  const approvalPolicy = manifest.actions_permissions.fork_pr_contributor_approval;
+  gh(["-X", "PUT", `repos/${repo}/actions/permissions/fork-pr-contributor-approval`, "--input", "-"], { approval_policy: approvalPolicy });
+  console.log("✓ fork PR contributor approval policy set");
 
   const { branch, ...protection } = manifest.branch_protection;
   gh(["-X", "PUT", `repos/${repo}/branches/${branch}/protection`, "--input", "-"], protection);

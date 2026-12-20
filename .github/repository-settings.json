@@ -33,6 +33,9 @@
     "lock_branch": false,
     "allow_fork_syncing": false
   },
+  "actions_permissions": {
+    "fork_pr_contributor_approval": "all_external_contributors"
+  },
   "discussion_categories": [
     { "name": "Announcements", "slug": "announcements", "format": "ANNOUNCEMENTS" },
     { "name": "General", "slug": "general", "format": "OPEN_DISCUSSION" },

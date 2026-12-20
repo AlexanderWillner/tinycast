@@ -39,9 +39,13 @@ All workflow actions are pinned to full 40-character commit SHAs. `Scripts/check
 enforces the pin and also fails when a workflow triggered by `pull_request` references a
 `secrets.` expression, when a `pull_request_target` workflow checks out code, or when a
 `pull_request` workflow runs a self-hosted job without a trusted `push` or `workflow_dispatch`
-guard. Fork pull request jobs therefore run no repository secrets, no untrusted checkout in a
-trusted context and no code on the signing Mac. The release workflow keeps its signing,
-notarization and update-key secrets in the `release` environment, which deploys from `main` only.
+guard. Repository Actions settings require maintainer approval before workflow runs from all
+outside collaborators start, so fork pull requests wait for a maintainer's approval. That approval
+is a gate, not a boundary: because a pull request controls its workflow files, review workflow
+changes before approving them. Fork pull request jobs receive no repository secrets and run no
+untrusted checkout in a trusted context, and the guard keeps `swift-tests` and `builds` off
+`pull_request` runs. The release workflow keeps its signing, notarization and update-key secrets in
+the `release` environment, which deploys from `main` only.
 
 ## Runner for Swift tests and builds
 
@@ -68,8 +72,12 @@ for the repository:
    use the identity.
 
 `swift-tests` and `builds` run only on trusted `push` events and maintainer-dispatched
-`workflow_dispatch` runs, never on `pull_request`, so untrusted fork code cannot run on the signing
-Mac. To get Swift CI for a branch, a maintainer dispatches the **CI** workflow on that branch.
+`workflow_dispatch` runs, never on `pull_request`. Because a fork pull request controls its
+workflow files, repository Actions settings also require maintainer approval for workflow runs from
+all outside collaborators (`all_external_contributors` in
+[`.github/repository-settings.json`](../.github/repository-settings.json)); this gate keeps
+untrusted fork runs from starting automatically on the signing Mac while keeping the macOS 26
+runner. To get Swift CI for a branch, a maintainer dispatches the **CI** workflow on that branch.
 
 The hosted `lint` job uses the `macos-26` image's preinstalled SwiftLint and Node. The Linux jobs use
 Node 24 through `actions/setup-node`.
