@@ -185,8 +185,8 @@ Xcode's re-indent (⌃I), as it always has been. Two consequences worth knowing:
 - `force_try` is an error; `force_cast` only warns, because the AX and AppKit bridges have four
   legitimate ones.
 
-Errors block, warnings do not. No CI runs this script, so run it locally before you open a
-PR.
+Errors block, warnings do not. CI runs this script on pull requests and pushes to `main`;
+run it locally before you open a PR for faster feedback.
 
 ## Generated data
 

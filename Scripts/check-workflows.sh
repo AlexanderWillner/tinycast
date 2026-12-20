@@ -46,7 +46,9 @@ for workflow in "${workflows[@]}"; do
         if grep -nE 'secrets\.|secrets\[' "$workflow" >/dev/null 2>&1; then
             fail "$workflow uses secrets in a pull_request workflow"
         fi
+    fi
 
+    if grep -qE '^[[:space:]]*pull_request(_[a-z_]+)?:' "$workflow"; then
         while IFS=$'\t' read -r job runner condition; do
             [ -n "$job" ] || continue
             case "$runner" in
@@ -55,6 +57,8 @@ for workflow in "${workflows[@]}"; do
             if ! grep -qE "github\.event_name[[:space:]]*==[[:space:]]*['\"]push['\"]" <<< "$condition" ||
                 ! grep -qE "github\.event_name[[:space:]]*==[[:space:]]*['\"]workflow_dispatch['\"]" <<< "$condition"; then
                 fail "$workflow: job '$job' runs on '$runner' in a pull_request workflow without a trusted push or workflow_dispatch guard"
+            elif grep -qE "github\.event_name[[:space:]]*==[[:space:]]*['\"]pull_request(_[a-z_]+)?['\"]" <<< "$condition"; then
+                fail "$workflow: job '$job' runs on '$runner' in a pull_request workflow with a condition that allows pull_request events"
             fi
         done < <(awk '
 function emit() {

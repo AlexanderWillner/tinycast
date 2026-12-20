@@ -39,8 +39,8 @@ jobs:
             const actions = github.rest.actions
 
             const { data } = await actions.listJobsForWorkflowRunAttempt({ ...params, attempt_number: 1 })
-            const [job] = data.jobs
-            if (data.total_count !== 1 || job?.name !== 'build' || job.labels?.join() !== 'xcode-27') return
+            const job = (data.jobs ?? []).find((entry) => entry.name === 'build')
+            if (!job || job.labels?.join() !== 'xcode-27') return
             if (job.head_sha !== run.head_sha || job.status !== 'completed' || job.conclusion !== 'cancelled') return
             if (![0, null].includes(job.runner_id) || !['', null].includes(job.runner_name) || job.steps?.length !== 0) return
 

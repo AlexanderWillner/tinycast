@@ -17,9 +17,10 @@ if [ "${1:-}" = "--approved" ]; then
     APPROVED=1
     shift
 fi
-if [ "$APPROVED" != 1 ] && [ "$APPROVED" != true ]; then
-    APPROVED=0
-fi
+case "$APPROVED" in
+    1|true) APPROVED=1 ;;
+    *) APPROVED=0 ;;
+esac
 
 if [ "$#" -ne 2 ]; then
     echo "usage: check-upstream-sync.sh [--approved] <base> <head>" >&2
@@ -34,7 +35,7 @@ HEAD="$(git rev-parse --verify "$2^{commit}" 2>/dev/null)" || {
     exit 1
 }
 
-if [ "$APPROVED" -ne 1 ]; then
+if [ "$APPROVED" != 1 ]; then
     fail "upstream sync is not approved; label the PR upstream-sync or pass --approved after maintainer approval"
 fi
 
