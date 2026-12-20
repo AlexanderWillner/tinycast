@@ -13,7 +13,7 @@ fail() {
 
 files() {
     git ls-files --cached --others --exclude-standard -- "$@" 2>/dev/null |
-        grep -vE '^Scripts/(check-branding|check-appstore|check-raycast-runtime|check-workflows|check-upstream-sync|preflight)\.sh$|^Scripts/check-markdown-links\.mjs$' || true
+        grep -vE '^Scripts/(check-branding|check-appstore|check-raycast-runtime|check-workflows|check-upstream-sync|preflight)\.sh$|^Scripts/(check-markdown-links\.mjs|check_brand_assets\.py)$' || true
 }
 
 scan() {
