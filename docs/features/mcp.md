@@ -138,24 +138,40 @@ not read MCP settings. `AIChatCoordinator.send` is the one place the two meet.
   routes them through approval (codex-rs `spec_plan.rs`, `read_mcp_resource.rs`, 0.156). So on
   Codex **Ask Each Chat** covers a server's tools, not its resources; **Never Allow** still keeps
   the server out, because it is never passed.
-- **Larchcast exposes nothing back.** A server request (sampling, elicitation, roots) is declined
-  with a JSON-RPC error. The client advertises no capabilities in `initialize`.
-- **`Model/` stays Foundation-only.** `MCPTests` pins the shipped models' framing,
-  handles, tool names, output flattening, trust and addressing; `MCPStdioTests` drives a real
-  subprocess. `MCPOAuthTests` pins OAuth parsing, PKCE, endpoint binding, callback lifetime,
-  dynamic and supplied client registration, refresh coalescing, redirects and bounded 401 recovery.
+- **Larchcast exposes nothing back except a ping.** A server `ping` is answered with an empty result
+  so a server that waits on it keeps talking; every other server request (sampling, elicitation,
+  roots) is declined with a JSON-RPC error. The client advertises no capabilities in `initialize`.
+- **`Model/` stays Foundation-only.** `MCPTests` pins the shipped models' framing, negotiated
+  versions, `nextCursor` paging, handles, wire-name lookup, named SSE events, clipboard import,
+  output flattening, trust and addressing; `MCPStdioTests` drives a real subprocess; `MCPHTTPTests`
+  drives a loopback HTTP stub over both HTTP shapes. `MCPOAuthTests` pins OAuth parsing, PKCE,
+  endpoint binding, callback lifetime, dynamic and supplied client registration, refresh coalescing,
+  redirects and bounded 401 recovery.
 
 ## Transports
 
 Both speak JSON-RPC 2.0 through one encoder, `MCPProtocol`; only the framing differs.
 
-|          | `MCPHTTPTransport`                                                 | `MCPStdioTransport`                               |
-| -------- | ------------------------------------------------------------------ | ------------------------------------------------- |
-| Shape    | one POST per message                                               | newline-delimited over the process's stdin/stdout |
-| Reply    | a JSON body, or an SSE stream read with the AI layer's `SSEParser` | a line, matched by id                             |
-| Session  | `Mcp-Session-Id` captured from any response and replayed           | the process itself                                |
-| Timeouts | 15 s, 60 s for `tools/call`                                        | the same, per pending request                     |
-| Teardown | the session is dropped                                             | stdin closed, SIGTERM a second later              |
+|            | `MCPHTTPTransport`                                                       | `MCPStdioTransport`                               |
+| ---------- | ------------------------------------------------------------------------ | ------------------------------------------------- |
+| Shape      | one POST per message; a 400/404/405 to the first POST falls back to HTTP+SSE | newline-delimited over the process's stdin/stdout |
+| Reply      | a JSON body, or an SSE stream read as it arrives (with `ping` answered)  | a line, matched by id                             |
+| Session    | `Mcp-Session-Id` captured and replayed; 404 re-initializes once          | the process itself                                |
+| Timeouts   | 120 s `initialize`, 300 s `tools/call`, 30 s otherwise                   | the same, per pending request                     |
+| Teardown   | the session is dropped                                                   | stdin closed, SIGTERM a second later              |
+
+The handshake negotiates the version the server picks from `MCPProtocol.supportedVersions` and names
+it on every later HTTP request. `notifications/initialized` is awaited before `tools/list`; pages
+are followed through `nextCursor` up to `maxListPages` (50). A first `npx -y` or `uvx` download gets
+two minutes, so a slow first launch connects. A cancelled start returns to `stopped` rather than
+sticking at `connecting`.
+
+Streamable HTTP answers may arrive on an SSE stream the server never closes; the reader returns as
+soon as the matching response frame arrives and answers a mid-stream `ping` with its own POST. When
+a server from before Streamable HTTP answers the first POST with 400, 404 or 405,
+`MCPLegacySSETransport` opens the long-lived `GET` event stream, takes the `endpoint` event's URL
+only on the same origin as the stream, and correlates `message` events on that stream; a closed
+stream fails the connection. The 2024-11-05 event parser is `MCPEventStream`.
 
 `MCPStdioTransport` is `CodexAppServerClient`'s mechanism applied to a second protocol: a pending-id
 map with per-request watchdogs, an 8 MB guard on an unterminated line, and a `cleanup` that fails
@@ -208,9 +224,15 @@ sign-in; it does not revoke the provider-side grant.
 
 `MCPToolName` is the one place a server's handle and a tool's own name become a single identifier the
 providers accept: `slug__tool`, sanitized to `[A-Za-z0-9_-]` and capped at 64 characters, OpenAI's
-limit and the tighter of the two. When it has to trim, the handle is the half that survives, because
-it is what routes the call back. `MCPTool.aiTool` also carries the display pair (the server's title
-and the tool's own name), so the AI layer renders a row without ever parsing a wire name.
+limit and the tighter of the two. A name that survives untouched stays readable; one that had to be
+sanitized or trimmed carries an 8-character FNV-1a fingerprint of the original, so two long names or
+`get.file` and `get_file` never share a wire name. `MCPToolRoutes` maps each wire name back to the
+listing that produced it, and `MCPServerManager.route` resolves a model's call by that lookup, never
+by parsing the name; the coordinator calls the tool by its own name and the dialog names it that way.
+`MCPSlug` transliterates a non-ASCII name to Latin (`文件` → `wen-jian`) and strips diacritics, and a
+non-ASCII handle saved before that still routes because nothing parses the slug back out of a wire
+name. `MCPTool.aiTool` also carries the display pair (the server's title and the tool's own name), so
+the AI layer renders a row without ever parsing a wire name.
 
 ## The loop
 
@@ -339,6 +361,15 @@ transport. `MCPServerEditor` reaches `MCPCoordinator` through its environment. T
 HTTP or command, Header or OAuth authentication, optional client ID/secret, one Sign In / Cancel / Sign Out button and live
 sign-in status, enabled, trust, and a Test Connection button that runs a real handshake so a typo is
 caught there rather than in the middle of a conversation.
+
+**Import from Clipboard** reads the `mcpServers` JSON Raycast, Claude Desktop, Cursor and VS Code
+export (`mcpServers`, `servers`, a bare map, or a single server with a command or URL).
+`MCPServerImport` turns a command, args and env into a stdio server with its environment saved to the
+Keychain, and a URL and headers into an HTTP server keeping `Authorization` (or the first header);
+`disabled: true` imports disabled, and `"npx -y pkg"` with no args is split. A server already set up
+with the same command or URL is skipped, and what has nowhere to go (extra headers, `cwd`) is named
+in the summary under the button. The Settings process sends the text to the main app through
+`MCPSettingsCall.importServers`, so the Keychain and the server list keep one owner.
 
 ## Manual sweep
 

@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct MCPSettingsSection: View {
@@ -8,6 +9,7 @@ struct MCPSettingsSection: View {
     @State private var pendingRemoval: MCPServer?
     @State private var removing: MCPServer?
     @State private var removalError: String?
+    @State private var importResult: (message: String, failed: Bool)?
 
     var body: some View {
         @Bindable var appSettings = appSettings
@@ -36,6 +38,26 @@ struct MCPSettingsSection: View {
                         Image(systemName: "plus")
                             .foregroundStyle(.primary)
                     }
+                }
+                // Raycast, Claude Desktop, Cursor and VS Code all export the same `mcpServers` JSON.
+                Button(action: importFromClipboard) {
+                    Label {
+                        SettingsRowTitle(.aiMCPServers, "Import from Clipboard")
+                    } icon: {
+                        Image(systemName: "doc.on.clipboard")
+                            .foregroundStyle(.primary)
+                    }
+                }
+                .help("Paste the mcpServers JSON from Raycast, Claude Desktop, Cursor or VS Code")
+                if let importResult {
+                    Label(
+                        importResult.message,
+                        systemImage: importResult.failed
+                            ? "exclamationmark.triangle" : "checkmark.circle"
+                    )
+                    .foregroundStyle(
+                        importResult.failed
+                            ? AnyShapeStyle(Color.orange) : AnyShapeStyle(HierarchicalShapeStyle.secondary))
                 }
             }
             .settingsEnabled(appSettings.mcpEnabled)
@@ -86,6 +108,18 @@ struct MCPSettingsSection: View {
             return nil
         } catch {
             return String(localized: "The credentials could not be saved to your login Keychain.")
+        }
+    }
+
+    private func importFromClipboard() {
+        let text = NSPasteboard.general.string(forType: .string) ?? ""
+        Task {
+            do {
+                let summary = try await mainApp.importMCP(from: text)
+                importResult = (summary.message, false)
+            } catch {
+                importResult = (error.localizedDescription, true)
+            }
         }
     }
 

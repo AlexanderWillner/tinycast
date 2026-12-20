@@ -23,6 +23,7 @@ enum AIRequestBody {
         ]
         if let instructions = input.instructions?.nonEmpty { body["instructions"] = instructions }
         if let effort = configuration.requestedEffort { body["reasoning"] = ["effort": effort] }
+        if let temperature = input.temperature { body["temperature"] = min(max(temperature, 0), 2) }
         var tools: [[String: Any]] = input.tools.map {
             [
                 "type": "function", "name": $0.name, "description": $0.description,
@@ -85,6 +86,7 @@ enum AIRequestBody {
         if configuration.disablesThinking {
             body["thinking"] = ["type": "disabled"]
         }
+        if let temperature = input.temperature { body["temperature"] = min(max(temperature, 0), 2) }
         if !input.tools.isEmpty {
             body["tools"] = input.tools.map {
                 [
@@ -119,6 +121,8 @@ enum AIRequestBody {
         ]
         if !systemParts.isEmpty { body["system"] = systemParts.joined(separator: "\n\n") }
         if let effort = configuration.requestedEffort { body["output_config"] = ["effort": effort] }
+        // Anthropic's range is 0–1, so the shared 0–2 scale is halved rather than clipped.
+        if let temperature = input.temperature { body["temperature"] = min(max(temperature, 0), 2) / 2 }
         var tools: [[String: Any]] = input.tools.map {
             [
                 "name": $0.name, "description": $0.description,

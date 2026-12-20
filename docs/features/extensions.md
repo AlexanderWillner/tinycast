@@ -743,7 +743,7 @@ redirect lands. Leaving the command cancels its browser session and finishes the
 without waiting for a browser callback, so the sign-in hold cannot outlive the command. A browser
 session that refuses to start fails immediately; duplicate or late callbacks cannot finish it twice.
 
-**Node built-ins**: `path`, `fs` (+ `fs/promises`, `createReadStream`/`createWriteStream`, a snapshot-backed `opendir`, and
+**Node built-ins**: `path`, `fs` (+ `fs/promises`, including `open`/`close`, `createReadStream`/`createWriteStream`, a snapshot-backed `opendir`, and
 the descriptor calls `tar` unpacks through), `os` (`networkInterfaces` reports every MAC as zeros),
 `child_process` (`exec`, `execFile`, `execSync`, `execFileSync`, `spawnSync`, and a streaming `spawn`,
 each async form reporting the child's real `pid` for `process.kill`: Timers pauses that way; an
@@ -829,6 +829,23 @@ A request calls it only for an `http.Agent` subclass, which is where axios-cooki
 http-cookie-agent reads and writes its jar; Hide My Email is the reference case. URLSession folds
 repeated `Set-Cookie` headers into one line, so the response splits it back into Node's array.
 
+Node semantics that `got`-based extensions depend on are covered: `events.prependOnceListener`
+exists and shares the once ordering contract; `http.ClientRequest.end` accepts `(callback)` and
+`(chunk, encoding, callback)`, emits `finish` before the callback, and `http.ServerResponse` is an
+own enumerable export so esbuild's namespace snapshot and `instanceof` checks work; `Readable.read`
+on a paused stream still schedules the final `end` when draining to EOF; `_pull` treats a
+non-positive `highWaterMark` as one byte instead of deadlocking; and `stream.pipeline`/`pipe` work
+across those shapes. The `got` fixture in `Scripts/raycast-runtime/fixtures.mjs` pins each one.
+
+**AI**: `AI.ask` streams on the user's own Settings → AI routes; `AI.Model` is generated from
+`@raycast/api`'s types with a name-to-route fallback, `canAccess(AI)` follows `aiEnabled` and a
+resolvable selection, and `AI.Creativity` is a 0–2 temperature (Anthropic halves it to its 0–1
+scale; a route that rejects temperature is retried once without it). `AI.ask` throws the localized
+off sentence when AI is off or has no route, and an abort rejects with `AbortError`. No provider
+key leaves through the extension host to an upstream server: requests use the configured AI
+connections and the bridge's streaming host call. `ai-fixtures.mjs` pins `canAccess`, streaming,
+abort, host failures and the `useAI` hook.
+
 **WebSockets**: `WebSocket` is a global backed by `URLSessionWebSocketTask`. Swift owns the wire and
 the framing, and JS reads a socket by keeping one `receive` call outstanding, so an inbound message
 needs no push channel; sends are chained, because two host calls can otherwise settle out of order.
@@ -876,7 +893,7 @@ counts only when that run renders it.
 
 | Gap                                                          | Why                                                                                                                                                                                                                                                                                                                                         |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`AI`, `BrowserExtension`, `WindowManagement`**             | Raycast services with no local equivalent. Importing them works; calling one throws with a clear reason.                                                                                                                                                                                                                                    |
+| **`BrowserExtension`, `WindowManagement`**                   | Raycast services with no local equivalent. Importing them works; calling one throws with a clear reason.                                                                                                                                                                                                                                    |
 | **A WebSocket to a host with a certificate macOS distrusts** | `ws`'s `rejectUnauthorized: false` is ignored: URLSession validates the chain either way.                                                                                                                                                                                                                                                   |
 | **Aborting a `fetch` already in flight**                     | `AbortSignal` is complete (`timeout`, `abort` and `any` included), and `fetch` checks it on both sides of the host call, so a caller gets its `AbortError`. The request itself still runs to completion: the signal isn't carried across the bridge, so nothing cancels the `URLSessionTask`. A timeout bounds the caller, not the network. |
 | **Interactive `spawn` stdin**                                | stdout and stderr stream, but stdin is sent once as the child starts: whatever was written in the same tick. A later `stdin.write` is dropped.                                                                                                                                                                                              |

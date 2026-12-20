@@ -91,11 +91,13 @@ export class Readable extends Stream {
     const state = this._readableState;
     if (!state.buffer.length) {
       this._pull();
+      if (state.ended && !state.endEmitted) this._schedule();
       return null;
     }
     const chunk = state.buffer.shift();
     state.length -= sizeOf(chunk, state.objectMode);
     this._pull();
+    if (state.ended && !state.buffer.length && !state.endEmitted) this._schedule();
     return chunk;
   }
 
@@ -179,10 +181,11 @@ export class Readable extends Stream {
   _pull() {
     const state = this._readableState;
     if (state.reading || state.ended || state.destroyed) return;
-    if (state.length >= state.highWaterMark) return;
+    const highWaterMark = state.highWaterMark > 0 ? state.highWaterMark : 1;
+    if (state.length >= highWaterMark) return;
     state.reading = true;
     try {
-      this._read(state.highWaterMark);
+      this._read(highWaterMark);
     } catch (error) {
       state.reading = false;
       this.destroy(error);

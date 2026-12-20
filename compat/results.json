@@ -19,8 +19,8 @@
     "viewCommands": {
       "total": 147,
       "rendered": 114,
-      "failed": 33,
-      "timedOut": 0,
+      "failed": 28,
+      "timedOut": 5,
       "skipped": 0
     }
   },
@@ -205,7 +205,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "unread-chats",
@@ -213,7 +213,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "awaiting-reply",
@@ -221,7 +221,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "contacts",
@@ -229,7 +229,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "search-messages",
@@ -237,7 +237,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "list-accounts",
@@ -245,7 +245,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         }
       ]
     },
@@ -820,40 +820,40 @@
           "status": "failed",
           "rendered": false,
           "root": null,
-          "category": "javascript-error",
-          "reason": "TypeError: (0 , en.open) is not a function"
+          "category": "unsupported-api",
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "add",
           "status": "failed",
           "rendered": false,
           "root": null,
-          "category": "javascript-error",
-          "reason": "TypeError: (0 , gn.open) is not a function"
+          "category": "unsupported-api",
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "ask",
           "status": "failed",
           "rendered": false,
           "root": null,
-          "category": "javascript-error",
-          "reason": "TypeError: (0 , Me.open) is not a function"
+          "category": "unsupported-api",
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "inbox",
-          "status": "failed",
+          "status": "timed-out",
           "rendered": false,
           "root": null,
-          "category": "javascript-error",
-          "reason": "TypeError: (0 , Me.open) is not a function"
+          "category": "timeout",
+          "reason": "no render or failure within 1500 ms"
         },
         {
           "name": "search",
           "status": "failed",
           "rendered": false,
           "root": null,
-          "category": "javascript-error",
-          "reason": "TypeError: (0 , oe.open) is not a function"
+          "category": "unsupported-api",
+          "reason": "Error: harness: no async stub for oauth.authorize"
         }
       ]
     },
@@ -925,7 +925,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "transfer-spl",
@@ -933,7 +933,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "get-wallet",
@@ -941,7 +941,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "sell-token",
@@ -949,7 +949,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "get-token-overview",
@@ -957,7 +957,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "get-trending-tokens",
@@ -965,15 +965,15 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "get-portfolio",
-          "status": "failed",
+          "status": "timed-out",
           "rendered": false,
           "root": null,
-          "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "category": "timeout",
+          "reason": "no render or failure within 1500 ms"
         },
         {
           "name": "create-dca",
@@ -981,7 +981,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "create-limit-order",
@@ -989,7 +989,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "show-limit-orders",
@@ -997,7 +997,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "show-dca-orders",
@@ -1005,7 +1005,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "launch-token",
@@ -1013,7 +1013,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "transaction-history",
@@ -1021,7 +1021,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         }
       ]
     },
@@ -1081,7 +1081,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "save-file",
@@ -1089,7 +1089,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "search-library",
@@ -1097,7 +1097,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "search-collections",
@@ -1105,7 +1105,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "see-related",
@@ -1113,7 +1113,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         },
         {
           "name": "save-text",
@@ -1121,7 +1121,7 @@
           "rendered": false,
           "root": null,
           "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "reason": "Error: harness: no async stub for oauth.authorize"
         }
       ]
     },
@@ -1313,27 +1313,27 @@
       "viewCommands": [
         {
           "name": "today",
-          "status": "failed",
+          "status": "timed-out",
           "rendered": false,
           "root": null,
-          "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "category": "timeout",
+          "reason": "no render or failure within 1500 ms"
         },
         {
           "name": "search-products",
-          "status": "failed",
+          "status": "timed-out",
           "rendered": false,
           "root": null,
-          "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "category": "timeout",
+          "reason": "no render or failure within 1500 ms"
         },
         {
           "name": "projects",
-          "status": "failed",
+          "status": "timed-out",
           "rendered": false,
           "root": null,
-          "category": "unsupported-api",
-          "reason": "Error: \"harness: no async stub for oauth.getTokens\""
+          "category": "timeout",
+          "reason": "no render or failure within 1500 ms"
         }
       ]
     },

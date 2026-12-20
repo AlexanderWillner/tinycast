@@ -74,6 +74,31 @@ The complete path list relative to `v0.22.0` is at the end of this file.
   iCloud Sync disabled in the fork (PR #1255), `fix/issue-1389`, dictation live insertion and the
   pinned-only clipboard number-slot policy. `docs/PORTING.md` records each decision and check.
 
+## Runtime compatibility wave
+
+- Ported the five Node-semantics fixes for got-based extensions from upstream issue #1592
+  (Lark Documents repro): `EventEmitter.prependOnceListener`, `ClientRequest.end` callback and
+  encoding overloads with `finish`, paused `Readable.read` EOF emission, `_pull` with a zero
+  high-water mark, and `stream.pipeline` across an `http.ServerResponse` `instanceof` check; added
+  the got runtime fixture.
+- Ported the missing pieces of upstream PR #1465 for MCP: wire-name fingerprint lookup,
+  negotiated initialize handshake, streamable HTTP with SSE answers and session recovery, legacy
+  HTTP+SSE fallback, paged tool discovery, protocol timeouts, and clipboard import of
+  `mcpServers` configuration; added Swift and Node HTTP fixtures and Settings search/import copy.
+- Ported upstream PR #1464 `AI.ask`, `AI.Model` and `environment.canAccess(AI)` against the user's
+  configured Settings → AI routes, with streaming progress, cancellation, model matching and
+  temperature retries; no provider key is sent to an upstream server. Added JS and Swift tests.
+- Added `fs/promises.open` with a closable handle and `fs.constants.O_NONBLOCK` to the Node shim,
+  defaulted the test harness `oauth.getTokens` to an empty account, and rebuilt
+  `Larchcast/Resources/RaycastRuntime.generated.js`.
+- Reran the pinned compatibility corpus: 32 of 37 extensions and 114 of 147 view commands render.
+  The 34/37 and 125/147 target is not met because the five remaining extensions (`beeper`,
+  `reassign`, `send-ai`, `sublime`, `twelfth`) start OAuth sign-in before their first screen and
+  the corpus has no signed-in account; the gap is documented in `docs/COMPATIBILITY.md`.
+- Updated `docs/COMPATIBILITY.md`, `docs/features/extensions.md`, `docs/features/mcp.md`,
+  `docs/testing.md`, `compat/results.json` and the localization catalog. See
+  `docs/PROVENANCE.md` for the upstream credits.
+
 ## Extension TCP client and notes numbering
 
 - Ported the extension TCP client and `node:net` address helpers from Pipcast PR #53
@@ -310,7 +335,7 @@ A	Larchcast.xcodeproj/project.pbxproj
 R100	Tinycast.xcodeproj/project.xcworkspace/contents.xcworkspacedata	Larchcast.xcodeproj/project.xcworkspace/contents.xcworkspacedata
 R071	Tinycast.xcodeproj/xcshareddata/xcschemes/Tinycast.xcscheme	Larchcast.xcodeproj/xcshareddata/xcschemes/Larchcast.xcscheme
 R100	Tinycast/App/AppCore+SettingsProcess.swift	Larchcast/App/AppCore+SettingsProcess.swift
-R095	Tinycast/App/AppCore.swift	Larchcast/App/AppCore.swift
+R092	Tinycast/App/AppCore.swift	Larchcast/App/AppCore.swift
 R100	Tinycast/App/AppDelegate.swift	Larchcast/App/AppDelegate.swift
 R097	Tinycast/App/TinycastApp.swift	Larchcast/App/LarchcastApp.swift
 R091	Tinycast/App/MenuBarItem.swift	Larchcast/App/MenuBarItem.swift
@@ -414,8 +439,8 @@ R100	Tinycast/Features/AI/Model/AIInstructions.swift	Larchcast/Features/AI/Model
 R100	Tinycast/Features/AI/Model/AIModelDiscovery.swift	Larchcast/Features/AI/Model/AIModelDiscovery.swift
 R074	Tinycast/Features/AI/Model/AIPreamble.swift	Larchcast/Features/AI/Model/AIPreamble.swift
 R099	Tinycast/Features/AI/Model/AIProviderFailure.swift	Larchcast/Features/AI/Model/AIProviderFailure.swift
-R100	Tinycast/Features/AI/Model/AIRequest.swift	Larchcast/Features/AI/Model/AIRequest.swift
-R100	Tinycast/Features/AI/Model/AIRequestBody.swift	Larchcast/Features/AI/Model/AIRequestBody.swift
+R096	Tinycast/Features/AI/Model/AIRequest.swift	Larchcast/Features/AI/Model/AIRequest.swift
+R096	Tinycast/Features/AI/Model/AIRequestBody.swift	Larchcast/Features/AI/Model/AIRequestBody.swift
 R100	Tinycast/Features/AI/Model/AIRequestHeaders.swift	Larchcast/Features/AI/Model/AIRequestHeaders.swift
 R100	Tinycast/Features/AI/Model/AIResponsesDecoder.swift	Larchcast/Features/AI/Model/AIResponsesDecoder.swift
 R100	Tinycast/Features/AI/Model/AIRetention.swift	Larchcast/Features/AI/Model/AIRetention.swift
@@ -458,6 +483,7 @@ R100	Tinycast/Features/AI/Model/PlanUsageAlertPolicy.swift	Larchcast/Features/AI
 R100	Tinycast/Features/AI/Model/PlanUsageEntry.swift	Larchcast/Features/AI/Model/PlanUsageEntry.swift
 R100	Tinycast/Features/AI/Model/PlanUsageFormat.swift	Larchcast/Features/AI/Model/PlanUsageFormat.swift
 R100	Tinycast/Features/AI/Model/PlanUsagePin.swift	Larchcast/Features/AI/Model/PlanUsagePin.swift
+A	Larchcast/Features/AI/Model/RaycastAIModelMatch.swift
 R100	Tinycast/Features/AI/Model/SyntaxGrammar.swift	Larchcast/Features/AI/Model/SyntaxGrammar.swift
 R100	Tinycast/Features/AI/Model/SyntaxHighlighter.swift	Larchcast/Features/AI/Model/SyntaxHighlighter.swift
 R100	Tinycast/Features/AI/Model/SyntaxStructuredLexers.swift	Larchcast/Features/AI/Model/SyntaxStructuredLexers.swift
@@ -491,7 +517,7 @@ R098	Tinycast/Features/AI/Settings/AISettingsView.swift	Larchcast/Features/AI/Se
 R100	Tinycast/Features/AI/Settings/ChatPresetEditorPanel.swift	Larchcast/Features/AI/Settings/ChatPresetEditorPanel.swift
 R100	Tinycast/Features/AI/Settings/ChatPresetsSection.swift	Larchcast/Features/AI/Settings/ChatPresetsSection.swift
 R100	Tinycast/Features/AI/Settings/SystemPromptEditor.swift	Larchcast/Features/AI/Settings/SystemPromptEditor.swift
-R099	Tinycast/Features/AI/UI/AIChatCoordinator.swift	Larchcast/Features/AI/UI/AIChatCoordinator.swift
+R098	Tinycast/Features/AI/UI/AIChatCoordinator.swift	Larchcast/Features/AI/UI/AIChatCoordinator.swift
 R099	Tinycast/Features/AI/UI/AIChatDetailView.swift	Larchcast/Features/AI/UI/AIChatDetailView.swift
 R100	Tinycast/Features/AI/UI/AIChatSidebarView.swift	Larchcast/Features/AI/UI/AIChatSidebarView.swift
 R100	Tinycast/Features/AI/UI/AIChatSplitViewController.swift	Larchcast/Features/AI/UI/AIChatSplitViewController.swift
@@ -752,7 +778,7 @@ R100	Tinycast/Features/Emoji/UI/EmojiCoordinator.swift	Larchcast/Features/Emoji/
 R100	Tinycast/Features/Emoji/UI/EmojiGridView.swift	Larchcast/Features/Emoji/UI/EmojiGridView.swift
 R100	Tinycast/Features/Emoji/UI/EmojiScreen.swift	Larchcast/Features/Emoji/UI/EmojiScreen.swift
 R100	Tinycast/Features/Extensions/Model/ExtensionAppearance.swift	Larchcast/Features/Extensions/Model/ExtensionAppearance.swift
-R100	Tinycast/Features/Extensions/Model/ExtensionBootConfig.swift	Larchcast/Features/Extensions/Model/ExtensionBootConfig.swift
+R095	Tinycast/Features/Extensions/Model/ExtensionBootConfig.swift	Larchcast/Features/Extensions/Model/ExtensionBootConfig.swift
 R100	Tinycast/Features/Extensions/Model/ExtensionCommandMetadata.swift	Larchcast/Features/Extensions/Model/ExtensionCommandMetadata.swift
 R100	Tinycast/Features/Extensions/Model/ExtensionDateExpression.swift	Larchcast/Features/Extensions/Model/ExtensionDateExpression.swift
 R098	Tinycast/Features/Extensions/Model/ExtensionDeepLink.swift	Larchcast/Features/Extensions/Model/ExtensionDeepLink.swift
@@ -775,20 +801,21 @@ R100	Tinycast/Features/Extensions/Model/ExtensionSearchAccessory.swift	Larchcast
 R100	Tinycast/Features/Extensions/Model/ExtensionSearchState.swift	Larchcast/Features/Extensions/Model/ExtensionSearchState.swift
 R100	Tinycast/Features/Extensions/Model/ExtensionStoreResponse.swift	Larchcast/Features/Extensions/Model/ExtensionStoreResponse.swift
 R100	Tinycast/Features/Extensions/Model/RenderNode.swift	Larchcast/Features/Extensions/Model/RenderNode.swift
+A	Larchcast/Features/Extensions/Service/ExtensionAIBridge.swift
 R100	Tinycast/Features/Extensions/Service/ExtensionAppearanceStore.swift	Larchcast/Features/Extensions/Service/ExtensionAppearanceStore.swift
 R097	Tinycast/Features/Extensions/Service/ExtensionCatalog.swift	Larchcast/Features/Extensions/Service/ExtensionCatalog.swift
 R098	Tinycast/Features/Extensions/Service/ExtensionCleanup.swift	Larchcast/Features/Extensions/Service/ExtensionCleanup.swift
 R067	Tinycast/Features/Extensions/Service/ExtensionCommandMetadataStore.swift	Larchcast/Features/Extensions/Service/ExtensionCommandMetadataStore.swift
 R099	Tinycast/Features/Extensions/Service/ExtensionFetcher.swift	Larchcast/Features/Extensions/Service/ExtensionFetcher.swift
-R095	Tinycast/Features/Extensions/Service/ExtensionHostBridge.swift	Larchcast/Features/Extensions/Service/ExtensionHostBridge.swift
+R093	Tinycast/Features/Extensions/Service/ExtensionHostBridge.swift	Larchcast/Features/Extensions/Service/ExtensionHostBridge.swift
 R100	Tinycast/Features/Extensions/Service/ExtensionIconCache.swift	Larchcast/Features/Extensions/Service/ExtensionIconCache.swift
 R100	Tinycast/Features/Extensions/Service/ExtensionInstaller.swift	Larchcast/Features/Extensions/Service/ExtensionInstaller.swift
-R090	Tinycast/Features/Extensions/Service/ExtensionManager.swift	Larchcast/Features/Extensions/Service/ExtensionManager.swift
+R089	Tinycast/Features/Extensions/Service/ExtensionManager.swift	Larchcast/Features/Extensions/Service/ExtensionManager.swift
 R090	Tinycast/Features/Extensions/Service/ExtensionMenuBarHost.swift	Larchcast/Features/Extensions/Service/ExtensionMenuBarHost.swift
-R099	Tinycast/Features/Extensions/Service/ExtensionMenuBarManager.swift	Larchcast/Features/Extensions/Service/ExtensionMenuBarManager.swift
+R098	Tinycast/Features/Extensions/Service/ExtensionMenuBarManager.swift	Larchcast/Features/Extensions/Service/ExtensionMenuBarManager.swift
 R100	Tinycast/Features/Extensions/Service/ExtensionNameResolver.swift	Larchcast/Features/Extensions/Service/ExtensionNameResolver.swift
 R099	Tinycast/Features/Extensions/Service/ExtensionNodeShims.swift	Larchcast/Features/Extensions/Service/ExtensionNodeShims.swift
-R094	Tinycast/Features/Extensions/Service/ExtensionRuntime.swift	Larchcast/Features/Extensions/Service/ExtensionRuntime.swift
+R085	Tinycast/Features/Extensions/Service/ExtensionRuntime.swift	Larchcast/Features/Extensions/Service/ExtensionRuntime.swift
 R100	Tinycast/Features/Extensions/Service/ExtensionSignInSession.swift	Larchcast/Features/Extensions/Service/ExtensionSignInSession.swift
 A	Larchcast/Features/Extensions/Service/ExtensionSocketBridge.swift
 R087	Tinycast/Features/Extensions/Service/ExtensionStorage.swift	Larchcast/Features/Extensions/Service/ExtensionStorage.swift
@@ -941,28 +968,31 @@ R100	Tinycast/Features/Launcher/UI/LauncherScreen.swift	Larchcast/Features/Launc
 R100	Tinycast/Features/Launcher/UI/LeadCard.swift	Larchcast/Features/Launcher/UI/LeadCard.swift
 R100	Tinycast/Features/Launcher/UI/SectionHeader.swift	Larchcast/Features/Launcher/UI/SectionHeader.swift
 R100	Tinycast/Features/MCP/Model/MCPComposerAddress.swift	Larchcast/Features/MCP/Model/MCPComposerAddress.swift
+A	Larchcast/Features/MCP/Model/MCPEventStream.swift
 R099	Tinycast/Features/MCP/Model/MCPOAuth.swift	Larchcast/Features/MCP/Model/MCPOAuth.swift
 R100	Tinycast/Features/MCP/Model/MCPOAuthChallenge.swift	Larchcast/Features/MCP/Model/MCPOAuthChallenge.swift
 R096	Tinycast/Features/MCP/Model/MCPOAuthRequest.swift	Larchcast/Features/MCP/Model/MCPOAuthRequest.swift
-R093	Tinycast/Features/MCP/Model/MCPProtocol.swift	Larchcast/Features/MCP/Model/MCPProtocol.swift
-R096	Tinycast/Features/MCP/Model/MCPServer.swift	Larchcast/Features/MCP/Model/MCPServer.swift
-R100	Tinycast/Features/MCP/Model/MCPTool.swift	Larchcast/Features/MCP/Model/MCPTool.swift
+R057	Tinycast/Features/MCP/Model/MCPProtocol.swift	Larchcast/Features/MCP/Model/MCPProtocol.swift
+R087	Tinycast/Features/MCP/Model/MCPServer.swift	Larchcast/Features/MCP/Model/MCPServer.swift
+A	Larchcast/Features/MCP/Model/MCPServerImport.swift
+R068	Tinycast/Features/MCP/Model/MCPTool.swift	Larchcast/Features/MCP/Model/MCPTool.swift
 R100	Tinycast/Features/MCP/Model/MCPTrustPolicy.swift	Larchcast/Features/MCP/Model/MCPTrustPolicy.swift
-R098	Tinycast/Features/MCP/Service/MCPHTTPTransport.swift	Larchcast/Features/MCP/Service/MCPHTTPTransport.swift
+R051	Tinycast/Features/MCP/Service/MCPHTTPTransport.swift	Larchcast/Features/MCP/Service/MCPHTTPTransport.swift
+A	Larchcast/Features/MCP/Service/MCPLegacySSETransport.swift
 R100	Tinycast/Features/MCP/Service/MCPOAuthHTTP.swift	Larchcast/Features/MCP/Service/MCPOAuthHTTP.swift
 R098	Tinycast/Features/MCP/Service/MCPOAuthListener.swift	Larchcast/Features/MCP/Service/MCPOAuthListener.swift
 R100	Tinycast/Features/MCP/Service/MCPOAuthManager.swift	Larchcast/Features/MCP/Service/MCPOAuthManager.swift
 R098	Tinycast/Features/MCP/Service/MCPOAuthService.swift	Larchcast/Features/MCP/Service/MCPOAuthService.swift
 R100	Tinycast/Features/MCP/Service/MCPSecretStore.swift	Larchcast/Features/MCP/Service/MCPSecretStore.swift
-R099	Tinycast/Features/MCP/Service/MCPServerConnection.swift	Larchcast/Features/MCP/Service/MCPServerConnection.swift
-R100	Tinycast/Features/MCP/Service/MCPServerManager.swift	Larchcast/Features/MCP/Service/MCPServerManager.swift
+A	Larchcast/Features/MCP/Service/MCPServerConnection.swift
+R084	Tinycast/Features/MCP/Service/MCPServerManager.swift	Larchcast/Features/MCP/Service/MCPServerManager.swift
 R100	Tinycast/Features/MCP/Service/MCPServerSyncSource.swift	Larchcast/Features/MCP/Service/MCPServerSyncSource.swift
-R099	Tinycast/Features/MCP/Service/MCPStdioTransport.swift	Larchcast/Features/MCP/Service/MCPStdioTransport.swift
-R098	Tinycast/Features/MCP/Service/MCPTransport.swift	Larchcast/Features/MCP/Service/MCPTransport.swift
+R096	Tinycast/Features/MCP/Service/MCPStdioTransport.swift	Larchcast/Features/MCP/Service/MCPStdioTransport.swift
+R068	Tinycast/Features/MCP/Service/MCPTransport.swift	Larchcast/Features/MCP/Service/MCPTransport.swift
 R100	Tinycast/Features/MCP/Settings/MCPServerEditor.swift	Larchcast/Features/MCP/Settings/MCPServerEditor.swift
-R100	Tinycast/Features/MCP/Settings/MCPSettingsSection.swift	Larchcast/Features/MCP/Settings/MCPSettingsSection.swift
-R100	Tinycast/Features/MCP/Settings/MCPSettingsStore.swift	Larchcast/Features/MCP/Settings/MCPSettingsStore.swift
-R097	Tinycast/Features/MCP/UI/MCPCoordinator.swift	Larchcast/Features/MCP/UI/MCPCoordinator.swift
+R077	Tinycast/Features/MCP/Settings/MCPSettingsSection.swift	Larchcast/Features/MCP/Settings/MCPSettingsSection.swift
+R084	Tinycast/Features/MCP/Settings/MCPSettingsStore.swift	Larchcast/Features/MCP/Settings/MCPSettingsStore.swift
+R082	Tinycast/Features/MCP/UI/MCPCoordinator.swift	Larchcast/Features/MCP/UI/MCPCoordinator.swift
 R100	Tinycast/Features/MenuSearch/Model/MenuSearchItem.swift	Larchcast/Features/MenuSearch/Model/MenuSearchItem.swift
 R100	Tinycast/Features/MenuSearch/Model/MenuSearchQuery.swift	Larchcast/Features/MenuSearch/Model/MenuSearchQuery.swift
 R100	Tinycast/Features/MenuSearch/Model/MenuSearchShortcut.swift	Larchcast/Features/MenuSearch/Model/MenuSearchShortcut.swift
@@ -1093,7 +1123,7 @@ R100	Tinycast/Features/Settings/Panes/CompactShortcutsSection.swift	Larchcast/Fe
 R096	Tinycast/Features/Settings/Panes/GeneralSettingsView.swift	Larchcast/Features/Settings/Panes/GeneralSettingsView.swift
 R100	Tinycast/Features/Settings/Panes/NavigationSettingsView.swift	Larchcast/Features/Settings/Panes/NavigationSettingsView.swift
 R099	Tinycast/Features/Settings/Panes/PermissionsSettingsView.swift	Larchcast/Features/Settings/Panes/PermissionsSettingsView.swift
-R100	Tinycast/Features/Settings/Service/MainAppLink.swift	Larchcast/Features/Settings/Service/MainAppLink.swift
+R096	Tinycast/Features/Settings/Service/MainAppLink.swift	Larchcast/Features/Settings/Service/MainAppLink.swift
 R100	Tinycast/Features/Settings/Service/MainAppStatus.swift	Larchcast/Features/Settings/Service/MainAppStatus.swift
 R095	Tinycast/Features/Settings/Service/SettingsAction.swift	Larchcast/Features/Settings/Service/SettingsAction.swift
 R100	Tinycast/Features/Settings/Service/SettingsBindingSet.swift	Larchcast/Features/Settings/Service/SettingsBindingSet.swift
@@ -1101,7 +1131,7 @@ R100	Tinycast/Features/Settings/Service/SettingsFileMonitor.swift	Larchcast/Feat
 R100	Tinycast/Features/Settings/Service/SettingsFileRepository.swift	Larchcast/Features/Settings/Service/SettingsFileRepository.swift
 R098	Tinycast/Features/Settings/Service/SettingsProcessController.swift	Larchcast/Features/Settings/Service/SettingsProcessController.swift
 R098	Tinycast/Features/Settings/Service/SettingsSyncSource.swift	Larchcast/Features/Settings/Service/SettingsSyncSource.swift
-R098	Tinycast/Features/Settings/Service/SettingsWire.swift	Larchcast/Features/Settings/Service/SettingsWire.swift
+R095	Tinycast/Features/Settings/Service/SettingsWire.swift	Larchcast/Features/Settings/Service/SettingsWire.swift
 R094	Tinycast/Features/Settings/SettingsAnchor.swift	Larchcast/Features/Settings/SettingsAnchor.swift
 R100	Tinycast/Features/Settings/SettingsCoordinator.swift	Larchcast/Features/Settings/SettingsCoordinator.swift
 R097	Tinycast/Features/Settings/SettingsDetailView.swift	Larchcast/Features/Settings/SettingsDetailView.swift
@@ -1379,7 +1409,7 @@ R100	Tinycast/Resources/EmojiKeywords/pt.txt	Larchcast/Resources/EmojiKeywords/p
 R100	Tinycast/Resources/EmojiKeywords/ru.txt	Larchcast/Resources/EmojiKeywords/ru.txt
 R100	Tinycast/Resources/EmojiKeywords/zh-Hans.txt	Larchcast/Resources/EmojiKeywords/zh-Hans.txt
 A	Larchcast/Resources/InfoPlist.xcstrings
-R095	Tinycast/Resources/Localizable.xcstrings	Larchcast/Resources/Localizable.xcstrings
+R093	Tinycast/Resources/Localizable.xcstrings	Larchcast/Resources/Localizable.xcstrings
 R100	Tinycast/Resources/NowPlaying.js	Larchcast/Resources/NowPlaying.js
 A	Larchcast/Resources/RaycastRuntime.generated.js
 R089	Tinycast/Windows/About/AboutView.swift	Larchcast/Windows/About/AboutView.swift
@@ -1426,14 +1456,20 @@ M	Scripts/gen-countries.js
 M	Scripts/gen-currencies.js
 M	Scripts/gen-emoji.js
 A	Scripts/preflight.sh
+A	Scripts/raycast-runtime/ai-fixtures.mjs
 M	Scripts/raycast-runtime/build.mjs
 M	Scripts/raycast-runtime/fixtures.mjs
+M	Scripts/raycast-runtime/gen-enums.mjs
 M	Scripts/raycast-runtime/modules-fixtures.mjs
 M	Scripts/raycast-runtime/package.json
+M	Scripts/raycast-runtime/pnpm-lock.yaml
+A	Scripts/raycast-runtime/src/api/ai.js
 M	Scripts/raycast-runtime/src/api/components.js
+M	Scripts/raycast-runtime/src/api/enums.generated.js
 M	Scripts/raycast-runtime/src/api/index.js
 M	Scripts/raycast-runtime/src/api/system.js
 M	Scripts/raycast-runtime/src/dgram.js
+M	Scripts/raycast-runtime/src/events.js
 M	Scripts/raycast-runtime/src/host.js
 M	Scripts/raycast-runtime/src/index.js
 M	Scripts/raycast-runtime/src/modules.js
@@ -1441,6 +1477,7 @@ A	Scripts/raycast-runtime/src/net.js
 M	Scripts/raycast-runtime/src/node-shims.js
 M	Scripts/raycast-runtime/src/polyfills.js
 M	Scripts/raycast-runtime/src/reconciler.js
+M	Scripts/raycast-runtime/src/streams.js
 M	Scripts/raycast-runtime/src/url.js
 M	Scripts/raycast-runtime/test.mjs
 M	Scripts/release-notes.sh
@@ -1472,6 +1509,7 @@ R099	Tests/TinycastTests/AI/ChatMarkdownTests.swift	Tests/LarchcastTests/AI/Chat
 R099	Tests/TinycastTests/AI/OpenCodeCatalogTests.swift	Tests/LarchcastTests/AI/OpenCodeCatalogTests.swift
 R098	Tests/TinycastTests/AI/OpenCodeMCPTests.swift	Tests/LarchcastTests/AI/OpenCodeMCPTests.swift
 R099	Tests/TinycastTests/AI/PlanUsageTests.swift	Tests/LarchcastTests/AI/PlanUsageTests.swift
+A	Tests/LarchcastTests/AI/RaycastAITests.swift
 R099	Tests/TinycastTests/AI/SyntaxHighlightTests.swift	Tests/LarchcastTests/AI/SyntaxHighlightTests.swift
 R099	Tests/TinycastTests/App/SharedStateMirrorTests.swift	Tests/LarchcastTests/App/SharedStateMirrorTests.swift
 R099	Tests/TinycastTests/AppleShortcuts/AppleShortcutTests.swift	Tests/LarchcastTests/AppleShortcuts/AppleShortcutTests.swift
@@ -1542,8 +1580,9 @@ A	Tests/LarchcastTests/Fixtures/Clipboard/og-image.png
 A	Tests/LarchcastTests/Fixtures/Clipboard/og-stub.js
 R100	Tests/TinycastTests/Fixtures/Clipboard/thumbnail-helper.sh	Tests/LarchcastTests/Fixtures/Clipboard/thumbnail-helper.sh
 R100	Tests/TinycastTests/Fixtures/Dictation/dictation-worker-stub.js	Tests/LarchcastTests/Fixtures/Dictation/dictation-worker-stub.js
+A	Tests/LarchcastTests/Fixtures/MCP/mcp-http-stub.js
 R100	Tests/TinycastTests/Fixtures/MCP/mcp-oauth-stub.js	Tests/LarchcastTests/Fixtures/MCP/mcp-oauth-stub.js
-R100	Tests/TinycastTests/Fixtures/MCP/mcp-stub.js	Tests/LarchcastTests/Fixtures/MCP/mcp-stub.js
+R073	Tests/TinycastTests/Fixtures/MCP/mcp-stub.js	Tests/LarchcastTests/Fixtures/MCP/mcp-stub.js
 R100	Tests/TinycastTests/Fixtures/Platform/process-link-peer.js	Tests/LarchcastTests/Fixtures/Platform/process-link-peer.js
 R099	Tests/TinycastTests/HotKeys/CalloutTests.swift	Tests/LarchcastTests/HotKeys/CalloutTests.swift
 R099	Tests/TinycastTests/HotKeys/HotKeyDispatchTests.swift	Tests/LarchcastTests/HotKeys/HotKeyDispatchTests.swift
@@ -1560,11 +1599,12 @@ R098	Tests/TinycastTests/Launcher/LauncherFileTests.swift	Tests/LarchcastTests/L
 R099	Tests/TinycastTests/Launcher/LauncherSettingsFileTests.swift	Tests/LarchcastTests/Launcher/LauncherSettingsFileTests.swift
 R099	Tests/TinycastTests/Launcher/RankingTests.swift	Tests/LarchcastTests/Launcher/RankingTests.swift
 R099	Tests/TinycastTests/Launcher/ScopesTests.swift	Tests/LarchcastTests/Launcher/ScopesTests.swift
+A	Tests/LarchcastTests/MCP/MCPHTTPTests.swift
 R099	Tests/TinycastTests/MCP/MCPOAuthTests+Listener.swift	Tests/LarchcastTests/MCP/MCPOAuthTests+Listener.swift
 R099	Tests/TinycastTests/MCP/MCPOAuthTests+Network.swift	Tests/LarchcastTests/MCP/MCPOAuthTests+Network.swift
 R099	Tests/TinycastTests/MCP/MCPOAuthTests.swift	Tests/LarchcastTests/MCP/MCPOAuthTests.swift
-R096	Tests/TinycastTests/MCP/MCPStdioTests.swift	Tests/LarchcastTests/MCP/MCPStdioTests.swift
-R098	Tests/TinycastTests/MCP/MCPTests.swift	Tests/LarchcastTests/MCP/MCPTests.swift
+R080	Tests/TinycastTests/MCP/MCPStdioTests.swift	Tests/LarchcastTests/MCP/MCPStdioTests.swift
+R060	Tests/TinycastTests/MCP/MCPTests.swift	Tests/LarchcastTests/MCP/MCPTests.swift
 R099	Tests/TinycastTests/MenuSearch/MenuSearchTests.swift	Tests/LarchcastTests/MenuSearch/MenuSearchTests.swift
 A	Tests/LarchcastTests/Migration/MigrationTests.swift
 R099	Tests/TinycastTests/Notes/NotesEditorTests+Commands.swift	Tests/LarchcastTests/Notes/NotesEditorTests+Commands.swift
@@ -1652,6 +1692,7 @@ D	Tinycast/Features/CloudSync/Settings/CloudSyncCategoryRow.swift
 D	Tinycast/Features/CloudSync/Settings/CloudSyncDevicesSection.swift
 D	Tinycast/Features/CloudSync/Settings/CloudSyncSettingsView.swift
 D	Tinycast/Features/CloudSync/Settings/CloudSyncStatusLine.swift
+D	Tinycast/Features/MCP/Service/MCPServerConnection.swift
 D	Tinycast/Platform/AppURLScheme.swift
 D	Tinycast/Resources/InfoPlist.xcstrings
 D	Tinycast/Resources/RaycastRuntime.generated.js

@@ -23,12 +23,18 @@ export class EventEmitter {
     return this;
   }
   once(event, listener) {
+    return this._once(event, listener, false);
+  }
+  prependOnceListener(event, listener) {
+    return this._once(event, listener, true);
+  }
+  _once(event, listener, prepend) {
     const wrapper = (...args) => {
       this.off(event, wrapper);
       listener.apply(this, args);
     };
     wrapper.listener = listener;
-    return this.on(event, wrapper);
+    return prepend ? this.prependListener(event, wrapper) : this.on(event, wrapper);
   }
   off(event, listener) {
     const list = this._events?.get(event);

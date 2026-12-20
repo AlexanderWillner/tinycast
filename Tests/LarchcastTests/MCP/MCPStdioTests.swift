@@ -102,6 +102,32 @@ struct MCPStdioTests {
         #expect(connection.status == .ready(tools: 2))
     }
 
+    @Test func aServersPingIsAnswered() async throws {
+        let stub = try await StubServer(mode: "ping")
+        defer { stub.connection.stop() }
+        await stub.connection.start()
+        #expect(
+            stub.connection.status == .ready(tools: 3),
+            "a ping is answered rather than declined, so the server keeps talking")
+    }
+
+    @Test func everyToolPageIsListed() async throws {
+        let stub = try await StubServer(mode: "paged")
+        defer { stub.connection.stop() }
+        await stub.connection.start()
+        #expect(
+            stub.connection.tools.map(\.name) == ["read_file", "write_file"],
+            "tools/list follows nextCursor to the last page")
+    }
+
+    /// `npx -y` and `uvx` download on first launch; a 15 s handshake budget failed them.
+    @Test func aSlowFirstLaunchIsWaitedFor() async throws {
+        let stub = try await StubServer(mode: "slow-init")
+        defer { stub.connection.stop() }
+        await stub.connection.start()
+        #expect(stub.connection.status.isReady, "an initialize that takes 16 s still connects")
+    }
+
     private func hasSettled(_ status: MCPServerStatus) -> Bool {
         switch status {
         case .ready, .failed: true
