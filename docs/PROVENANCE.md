@@ -34,8 +34,9 @@ app and are not removed from source distributions.
 ## Ported PRs and work queue credit
 
 The work queue comes from the pre-migration Larchcast branches and the upstream Tinycast PRs listed
-below. All upstream Tinycast PRs below were checked on 2026-12-19 and are **closed and unmerged**
-upstream. Port from patches or branches with credit; never merge upstream `main`.
+below. All upstream Tinycast PRs below were checked on 2026-12-19 (with PRs #1863 and #1941 checked
+on 2026-12-21) and are **closed and unmerged** upstream. Port from patches or branches with credit;
+never merge upstream `main`.
 
 | Source | Author | Title | Planned work | Credit and provenance |
 | ------ | ------ | ----- | ------------ | --------------------- |
@@ -54,6 +55,8 @@ upstream. Port from patches or branches with credit; never merge upstream `main`
 | [abue-ammar/tinycast#1486](https://github.com/abue-ammar/tinycast/pull/1486) | [@gricials112](https://github.com/gricials112) | Show HUDs from scheduled background extension commands | Part 8 (design call) | Closed unmerged. Credit gricials112; decide and document the HUD behavior. |
 | [abue-ammar/tinycast#1396](https://github.com/abue-ammar/tinycast/pull/1396) | [@domainus](https://github.com/domainus) | Add a native Raycast-style extension store | Part 8 (verify) | Closed unmerged; present in v0.22.0. Credit domainus. Store search stays unofficial. |
 | [abue-ammar/tinycast#1255](https://github.com/abue-ammar/tinycast/pull/1255) | [@abue-ammar](https://github.com/abue-ammar) | Add iCloud Sync | Part 8 (verify; CloudSync disabled in fork) | Closed unmerged; present in v0.22.0 with CloudSync off until an own container exists. Credit Abue Ammar. |
+| [abue-ammar/tinycast#1863](https://github.com/abue-ammar/tinycast/pull/1863) | [@reycn](https://github.com/reycn) | Open launcher rows with ⌘1–9 behind a general toggle | Part 8 | Closed unmerged upstream. Ported as opt-in `numberShortcutsOpenItems`; credit reycn. |
+| [abue-ammar/tinycast#1941](https://github.com/abue-ammar/tinycast/pull/1941) | [@notkainoa](https://github.com/notkainoa) | Actions menu: jump to the first or last action with ⌘↑ and ⌘↓ | Part 8 | Closed unmerged upstream. Ported with credit to notkainoa. |
 
 ### Pre-migration Larchcast branches
 

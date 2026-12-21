@@ -6,10 +6,26 @@ Larchcast is a modified version of **Tinycast** by Abue Ammar. The upstream sour
 preserved in [LICENSE](LICENSE); third-party notices are in [NOTICE.md](NOTICE.md).
 
 **Fork modifications Copyright (C) 2026 Larchcast contributors.**
-**Modification date: 2026-12-20.**
+**Modification date: 2026-12-21.**
 
 Changes are listed newest first. Upstream names and links appear only for attribution and migration.
 The complete path list relative to `v0.22.0` is at the end of this file.
+
+## Launcher and palette keyboard ports
+
+- Ported the ⌘↑/⌘↓ actions-menu edge jump from upstream Tinycast PR #1941 by @notkainoa:
+  `RootPaletteView.moveMenu` can pick the first or last selectable row from both the AppKit menu
+  panel route and the SwiftUI key route, skipping headers and disabled rows; updated
+  `docs/features/palette.md` and `docs/testing.md`.
+- Ported the opt-in launcher row number shortcuts from upstream Tinycast PR #1863 by @reycn:
+  `Settings → General → Open items with ⌘1–9`, `AppSettings.numberShortcutsOpenItems`,
+  `FavoriteSlots.itemCount`, `LauncherList.itemSlots`, `LauncherScreen.itemRow`/`launchItem`,
+  settings.json binding, backup/migration coverage, `SyncSettingScope`, settings search catalog,
+  localization for all eight languages and feature docs. Removed the request from
+  `docs/not-planned.md`; added `LauncherScreen.itemRow` tests in `PaletteSelectionTests`.
+- Recorded both ports in `docs/PROVENANCE.md` and `docs/PORTING.md`.
+- Added a search alias so `Internet Sharing` finds the Sharing System Settings pane
+  (`SettingsPaneScanner.searchAliases`), addressing upstream discussion #1964.
 
 ## Automatic first-launch migration
 

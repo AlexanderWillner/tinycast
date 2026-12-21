@@ -221,6 +221,13 @@ final class AppSettings {
         didSet { defaults.set(escapeKeyBehavior.rawValue, forKey: Key.escapeKeyBehavior.rawValue) }
     }
 
+    /// On, ⌘1–⌘9 open the launcher's Nth row instead of its Nth favorite.
+    var numberShortcutsOpenItems: Bool {
+        didSet {
+            defaults.set(numberShortcutsOpenItems, forKey: Key.numberShortcutsOpenItems.rawValue)
+        }
+    }
+
     /// Follow macOS, or pin Larchcast to one appearance. Applied by `AppCore.applyAppearance()`.
     var appearance: AppAppearance {
         didSet { defaults.set(appearance.rawValue, forKey: Key.appearance.rawValue) }
@@ -772,6 +779,7 @@ final class AppSettings {
         case .automaticallyCheckForUpdates: adopt(\.automaticallyCheckForUpdates, from: stored)
         case .popToRootTimeout: adopt(\.popToRootTimeout, from: stored)
         case .escapeKeyBehavior: adopt(\.escapeKeyBehavior, from: stored)
+        case .numberShortcutsOpenItems: adopt(\.numberShortcutsOpenItems, from: stored)
         case .appearance: adopt(\.appearance, from: stored)
         case .language: adopt(\.language, from: stored)
         case .calcNumberStyle: adopt(\.calcNumberStyle, from: stored)
@@ -946,6 +954,7 @@ final class AppSettings {
         escapeKeyBehavior =
             defaults.string(forKey: Key.escapeKeyBehavior.rawValue).flatMap(EscapeKeyBehavior.init)
             ?? .navigateBackOrClose
+        numberShortcutsOpenItems = defaults.bool(forKey: Key.numberShortcutsOpenItems.rawValue)
         appearance =
             defaults.string(forKey: Key.appearance.rawValue).flatMap(AppAppearance.init) ?? .system
         language = Self.storedLanguage(in: defaults, domain: domain)

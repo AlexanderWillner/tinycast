@@ -67,6 +67,7 @@ enum MigrationLiveSettings {
         setField(bool(.automaticallyCheckForUpdates)) { $0.automaticallyCheckForUpdates = $1 }
         setField(rawInt(.popToRootTimeout, PopToRootTimeout.self)) { $0.popToRootSeconds = $1 }
         setField(rawString(.escapeKeyBehavior, EscapeKeyBehavior.self)) { $0.escapeKeyBehavior = $1 }
+        setField(bool(.numberShortcutsOpenItems)) { $0.numberShortcutsOpenItems = $1 }
         setField(rawString(.appearance, AppAppearance.self)) { $0.appearance = $1 }
         setField(rawString(.language, AppLanguage.self)) { $0.language = $1 }
         setField(rawString(.calcNumberStyle, CalcNumberStyle.self)) { $0.calcNumberStyle = $1 }
