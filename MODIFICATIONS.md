@@ -1409,7 +1409,7 @@ R100	Tinycast/Resources/EmojiKeywords/pt.txt	Larchcast/Resources/EmojiKeywords/p
 R100	Tinycast/Resources/EmojiKeywords/ru.txt	Larchcast/Resources/EmojiKeywords/ru.txt
 R100	Tinycast/Resources/EmojiKeywords/zh-Hans.txt	Larchcast/Resources/EmojiKeywords/zh-Hans.txt
 A	Larchcast/Resources/InfoPlist.xcstrings
-R093	Tinycast/Resources/Localizable.xcstrings	Larchcast/Resources/Localizable.xcstrings
+R095	Tinycast/Resources/Localizable.xcstrings	Larchcast/Resources/Localizable.xcstrings
 R100	Tinycast/Resources/NowPlaying.js	Larchcast/Resources/NowPlaying.js
 A	Larchcast/Resources/RaycastRuntime.generated.js
 R089	Tinycast/Windows/About/AboutView.swift	Larchcast/Windows/About/AboutView.swift
@@ -1430,7 +1430,7 @@ R100	Tinycast/Windows/WindowChrome.swift	Larchcast/Windows/WindowChrome.swift
 A	Larchcast/larchcast.icon/Assets/larchcast-icon.svg
 R082	Tinycast/tinycast.icon/icon.json	Larchcast/larchcast.icon/icon.json
 A	MAINTAINERS.md
-U	MODIFICATIONS.md
+A	MODIFICATIONS.md
 M	NOTICE.md
 A	PRIVACY.md
 M	README.md
