@@ -117,14 +117,13 @@ The setting is translated in every catalog language. Credit to
 Number shortcuts belong to Favorites in the launcher and to pinned Clipboard entries only. The
 Clipboard store and screen keep `pinnedItem(at:in:filter:)` / `activatePinned(at:)`, count only
 visible pins, and show digits only beside them; the documentation still says so. The settings
-search scope likewise does not bind number-row chords to its rows. Credit to the captain's
-`AlexanderWillner/pipcast` branch `feat/palette-number-slots` (`0a14712`) for the reference
-implementation.
+search scope likewise does not bind number-row chords to its rows. Credit to the pre-migration
+Larchcast branch `feat/palette-number-slots` (`0a14712`) for the reference implementation.
 
 ## Settings search scope
 
-**Decision:** ported from the captain's `AlexanderWillner/pipcast` branch
-`feat/settings-search-scope` (`e76e955`, authored in `mSarheed/pipcast`).
+**Decision:** ported from the pre-migration Larchcast branch `feat/settings-search-scope`
+(`e76e955`).
 
 - `SettingsSearchCatalog.scopeResults(for:limit:)` makes a bare `?` list every pane once and `?text`
   search rows and panes through the normal ranking.
@@ -134,7 +133,7 @@ implementation.
 - `RootPaletteView` routes a leading `?` query to the screen when the mode is launcher. Settings
   anchors and rows stay claimed; `Scripts/check-settings-search.js` passes.
 - `SettingsHistoryTests.scopeBareQueryBrowsesPanes` and `scopeSearchFindsRows` cover pane browse
-  and row search. Credit to the captain and branch author.
+  and row search. Credit to the branch author, Larchcast contributors.
 
 ## Scheduled background command HUD
 
@@ -155,7 +154,7 @@ implementation.
 
 ## Voice to Quick AI, localhost MCP and bearer auth
 
-Branch `AlexanderWillner/tinycast` `feat/voice-to-ai` (`850deda`, `8359f76`, `f0c9efc`) was
+The pre-migration Larchcast branch `feat/voice-to-ai` (`850deda`, `8359f76`, `f0c9efc`) was
 reviewed piece by piece.
 
 **Ported:** the **Ask AI** dictation destination. `DictationDestination.askAI` sends the finished
@@ -164,8 +163,8 @@ pastes or copies. It is shown and accepted only while `settings.aiEnabled` is on
 refused with "Turn on AI to dictate questions". No new endpoint, credential or background process
 is added, so the user's existing AI settings and consent govern the data. Tests:
 `askAIDestinationSendsTranscriptToQuickAIWithoutPastingOrCopying` and
-`askAIDestinationRefusesWhenAIIsDisabled` in `DictationFieldTests`. Credit to
-[@AlexanderWillner](https://github.com/AlexanderWillner).
+`askAIDestinationRefusesWhenAIIsDisabled` in `DictationFieldTests`. Credit to Larchcast
+contributors.
 
 **Rejected:** the localhost MCP server (`TinycastMCPServer`, port 4932), the built-in
 `TinycastTools` (`launcher_search` and `launcher_run`) and Basic/bearer auth for Codex URL servers.
@@ -193,7 +192,7 @@ is added, so the user's existing AI settings and consent govern the data. Tests:
 | [abue-ammar/tinycast#1660](https://github.com/abue-ammar/tinycast/pull/1660) — AI custom headers (@yidingww) | Present in the base: `AIRequestHeaders`, connection editor storage and `AIProviderTests+Catalog` cover replacement, validation and empty headers. No change. |
 | [abue-ammar/tinycast#1396](https://github.com/abue-ammar/tinycast/pull/1396) — extension store (@domainus) | Present in the base: `ExtensionStorePanel`, `ExtensionStoreResponse` and `ExtensionStoreClient`; the store remains the unofficial endpoint and is credited in `PROVENANCE.md`. No change. |
 | [abue-ammar/tinycast#1255](https://github.com/abue-ammar/tinycast/pull/1255) — iCloud Sync (@abue-ammar) | Present but disabled in the fork: `ForkFeatures.cloudSyncEnabled = false`, no iCloud entitlement, no iCloud settings pane. No change. |
-| `AlexanderWillner/tinycast` `fix/issue-1389` — fstat read fix | Present in the base: `ExtensionNodeShims` probes with `O_NONBLOCK`, classifies with `fstat`, and `ExtensionHostBridge` shares `targetURL(for:)`. No change. |
-| `AlexanderWillner/tinycast` `feat/dictation-live-insertion` | Present in the base and covered by the existing dictation suites. No change. |
-| `AlexanderWillner/pipcast` `fix/palette-memory-retention` | Ported the closure change from `b8f8fc4`: `ExtensionShortcutKeys` resolves the active extension command at fire time instead of capturing the render's screen snapshot. `docs/features/palette.md` notes the retention rule. |
-| `AlexanderWillner/tinycast` `rfc/address-row-by-digit` | Not ported and not in the queue. It gives every visible row a bare `⌘`-digit and moves favorites and pins to `⌥⌘`, which contradicts [not-planned.md](not-planned.md). |
+| `fix/issue-1389` — fstat read fix | Present in the base: `ExtensionNodeShims` probes with `O_NONBLOCK`, classifies with `fstat`, and `ExtensionHostBridge` shares `targetURL(for:)`. No change. |
+| `feat/dictation-live-insertion` | Present in the base and covered by the existing dictation suites. No change. |
+| `fix/palette-memory-retention` | Ported the closure change from `b8f8fc4`: `ExtensionShortcutKeys` resolves the active extension command at fire time instead of capturing the render's screen snapshot. `docs/features/palette.md` notes the retention rule. |
+| `rfc/address-row-by-digit` | Not ported and not in the queue. It gives every visible row a bare `⌘`-digit and moves favorites and pins to `⌥⌘`, which contradicts [not-planned.md](not-planned.md). |

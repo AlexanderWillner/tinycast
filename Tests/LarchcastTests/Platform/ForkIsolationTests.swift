@@ -53,7 +53,7 @@ struct ForkIsolationTests {
         let request = try #require(WeatherService.request(for: place, previous: nil))
         let userAgent = try #require(request.value(forHTTPHeaderField: "User-Agent"))
         #expect(userAgent.hasPrefix("Larchcast/"))
-        #expect(userAgent.hasSuffix(" https://larchcast.netcee.de"))
+        #expect(userAgent.hasSuffix(" https://www.larchcast.app"))
     }
 
     @Test func legacySettingsLocationsStayReadable() throws {

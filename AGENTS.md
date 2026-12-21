@@ -79,9 +79,9 @@ The public website at www.larchcast.app is maintained in its own repository, not
   AGPL-3.0-or-later. There is no CLA; the upstream Tinycast agreement does not apply.
 - AI help is disclosed in the PR template, and a human understands every line. AI co-author
   trailers are allowed and no workflow rejects them.
-- Maintainers decide every merge: one review normally, two for runtime, workflows, release and
-  migrations. See [MAINTAINERS.md](MAINTAINERS.md), [CODEOWNERS](.github/CODEOWNERS) and
-  [docs/GOVERNANCE.md](docs/GOVERNANCE.md).
+- Maintainers decide every merge; pull requests are squash-merged, and branch protection does not
+  require an approving or code-owner review. See [MAINTAINERS.md](MAINTAINERS.md),
+  [CODEOWNERS](.github/CODEOWNERS) and [docs/GOVERNANCE.md](docs/GOVERNANCE.md).
 - Do not add a workflow or template that gates PRs on a prior issue, auto-closes, or rejects AI
   co-authors. `Scripts/check-governance.js` fails if one reappears.
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Copyright (C) 2026 Alexander Willner and contributors. AGPL-3.0-or-later.
+# Copyright (C) 2026 Larchcast contributors. AGPL-3.0-or-later.
 # Regenerates every Larchcast raster brand asset from Brand/source. No network access.
 set -euo pipefail
 

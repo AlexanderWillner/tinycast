@@ -15,7 +15,7 @@ purchase and no Mac App Store listing.
 - **Security problems:** never in the public issue tracker; follow [`SECURITY.md`](SECURITY.md).
 - **Documentation and install help:** [`docs/INSTALL.md`](docs/INSTALL.md),
   [`docs/MIGRATION.md`](docs/MIGRATION.md), [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
-- **Email:** <info@netcee.de> for private support or code-of-conduct matters.
+- **Private matters:** use [GitHub Security Advisories](https://github.com/larchcast/larchcast/security/advisories/new) or [GitHub Discussions](https://github.com/larchcast/larchcast/discussions) for private support or code-of-conduct matters.
 
 ## What to include
 
@@ -26,7 +26,7 @@ purchase and no Mac App Store listing.
 - for a settings or migration problem: which source app the data came from, and whether any file
   was changed. Never paste API keys, tokens or passwords.
 
-The support link inside the app points to <https://larchcast.netcee.de/support>. The site is
+The support link inside the app points to <https://www.larchcast.app/support/>. The site is
 maintained separately from this repository; GitHub Issues and Discussions are the support desk.
 
 ## What we cannot help with

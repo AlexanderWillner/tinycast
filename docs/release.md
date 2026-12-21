@@ -51,13 +51,13 @@ Removing that line would reintroduce exactly those three problems. See
 
 Larchcast is open to every contributor: anyone can open an issue or a PR, with no vouch, no
 approved-issue gate and no auto-close. The review and merge rules are in
-[governance.md](GOVERNANCE.md): one maintainer review normally, two maintainer reviews for the
-Raycast runtime, workflows, release tooling and migrations, and squash merge only. Contributors run
+[governance.md](GOVERNANCE.md): pull requests are squash-merged, and branch protection does not
+require an approving or code-owner review. Contributors run
 the whole bar in [testing.md](testing.md#definition-of-done) locally before opening a PR and sign
 every commit with the DCO (`git commit -s`). Once the CI part is enabled, every PR also runs the
 lint, fixture, test, guard, preflight and DCO checks, and a pinned open-source AI reviewer comments
 advisories without approving or merging. Until then no workflow runs the full pull request check set.
-Both maintainers are listed in [MAINTAINERS.md](../MAINTAINERS.md) and
+The Larchcast maintainers are listed in [MAINTAINERS.md](../MAINTAINERS.md) and
 [CODEOWNERS](../.github/CODEOWNERS).
 
 ## Releasing

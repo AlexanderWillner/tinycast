@@ -2,7 +2,7 @@
 
 Larchcast is a free, open-source macOS launcher forked from [Tinycast](https://github.com/abue-ammar/tinycast) v0.22.0. It is a native SwiftUI and AppKit app: fast, lightweight, with no telemetry, and it keeps the Raycast extension runtime working.
 
-**Based on Tinycast by Abue Ammar. Larchcast modifications by Alexander Willner and contributors. Licensed under AGPL-3.0-or-later.**
+**Based on Tinycast by Abue Ammar. Larchcast modifications by Larchcast contributors. Licensed under AGPL-3.0-or-later.**
 
 This fork is distributed outside the Mac App Store. There is no Mac App Store target, no StoreKit and no in-app purchase or payment code.
 
@@ -10,7 +10,7 @@ This fork is distributed outside the Mac App Store. There is no Mac App Store ta
 - Source, issues and discussions: <https://github.com/larchcast/larchcast>
 - Support: <https://www.larchcast.app/support/> and [`SUPPORT.md`](SUPPORT.md)
 - Privacy: [`PRIVACY.md`](PRIVACY.md)
-- Email: <info@netcee.de>
+- Contact: [GitHub Discussions](https://github.com/larchcast/larchcast/discussions) and [GitHub Security Advisories](https://github.com/larchcast/larchcast/security/advisories/new) for private reports
 
 ## What the fork changes
 
@@ -83,4 +83,4 @@ maintainers do not control this fork and do not endorse it. More docs: [install]
 
 ---
 
-Copyright (C) 2026 Alexander Willner and contributors. Based on Tinycast, Copyright (C) 2026 Abue Ammar. AGPL-3.0-or-later.
+Copyright (C) 2026 Larchcast contributors. Based on Tinycast, Copyright (C) 2026 Abue Ammar. AGPL-3.0-or-later.

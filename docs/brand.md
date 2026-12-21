@@ -1,6 +1,6 @@
 # Larchcast brand guide
 
-Copyright (C) 2026 Alexander Willner and contributors. AGPL-3.0-or-later.
+Copyright (C) 2026 Larchcast contributors. AGPL-3.0-or-later.
 
 Larchcast is an independent fork of Tinycast. Its artwork is original: no Tinycast or Raycast
 logo, bolt, icon or screenshot is reused. Tinycast and Raycast are named only as factual provenance.
@@ -109,7 +109,7 @@ and tinted images above are channel proofs from that same bundle.
   three boughs and trunk stay visible through the thick strokes.
 - Website assets stay local: no external fonts, CDNs, analytics, cookies or remote images.
 - Provenance sentence wherever credit is given: “Based on Tinycast by Abue Ammar; Larchcast
-  modifications by Alexander Willner and contributors; AGPL-3.0-or-later.”
+  modifications by Larchcast contributors; AGPL-3.0-or-later.”
 - Check changes with `./Scripts/preflight.sh`; it rejects any upstream artwork hash, missing
   channels or a stale copyright year.
 

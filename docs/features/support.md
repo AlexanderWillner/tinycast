@@ -2,7 +2,7 @@
 
 One window, one support link, and a checkbox deciding whether it may ever reopen itself. The app's
 destination is written down once in `SupportCoordinator.supportPage`
-(`https://larchcast.netcee.de/support`) and every surface opens that URL. The fork has no checkout or
+(`https://www.larchcast.app/support/`) and every surface opens that URL. The fork has no checkout or
 payment code; the support page is served by the static site outside this repository.
 
 ## Invariants

@@ -1,5 +1,5 @@
 // Modified for the Larchcast fork on 2026-12-19.
-// Larchcast modifications Copyright (C) 2026 Alexander Willner.
+// Larchcast modifications Copyright (C) 2026 Larchcast contributors.
 // Based on Tinycast, Copyright (C) 2026 Abue Ammar, AGPL-3.0-or-later.
 import SwiftUI
 

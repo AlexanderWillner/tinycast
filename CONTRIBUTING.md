@@ -86,8 +86,8 @@ Read the [Code of Conduct](CODE_OF_CONDUCT.md) too. Read
   `./Scripts/format.sh` changed with no change in behaviour. List them under "Formatting-only
   changes".
 - **No auto-close.** Larchcast does not close PRs or issues automatically for age, missing
-  templates, or missing links. Maintainers decide every merge, normally after one review and after
-  two reviews for runtime, workflow, release and migration paths.
+  templates, or missing links. Maintainers decide every merge; pull requests are squash-merged, and
+  branch protection does not require an approving or code-owner review.
 
 ## Code style
 

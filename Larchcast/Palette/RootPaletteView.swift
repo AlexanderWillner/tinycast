@@ -231,7 +231,7 @@ struct RootPaletteView: View {
                     title: String(localized: "Changelog"),
                     systemImage: "clock.arrow.trianglehead.2.counterclockwise.rotate.90"
                 ) {
-                    if let url = URL(string: "https://larchcast.netcee.de/changelog/") {
+                    if let url = URL(string: "https://www.larchcast.app/changelog/") {
                         openURL(url)
                     }
                 },

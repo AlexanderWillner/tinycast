@@ -35,17 +35,17 @@ to take part.
 3. **The advisory AI reviewer comments.** Once enabled, a pinned open-source PR-Agent reviews PR and
    issue text only, on a fork-safe trigger that never checks out PR code. It is advisory: it cannot
    approve, merge, push or close anything.
-4. **Maintainers review and merge.** A normal change needs one maintainer approval. Changes to the
-   Raycast runtime, extension host, workflows, release tooling, signing/update path and migrations
-   need two maintainer approvals (see [`CODEOWNERS`](../.github/CODEOWNERS) and
-   [`MAINTAINERS.md`](../MAINTAINERS.md)). PRs are squash-merged.
+4. **Maintainers review and merge.** Pull requests are squash-merged; branch protection does not
+   require an approving or code-owner review (see [`CODEOWNERS`](../.github/CODEOWNERS) and
+   [`MAINTAINERS.md`](../MAINTAINERS.md)).
 
 ## Roles
 
 - **Contributors** open issues, discussions and PRs and own their changes through review.
-- **Maintainers** are listed in [`MAINTAINERS.md`](../MAINTAINERS.md) and
-  [`.github/CODEOWNERS`](../.github/CODEOWNERS). At least two maintainers are listed. Maintainers
-  have write access and decide merges, releases, security reports and conduct enforcement.
+- **Maintainers** are the members of the Larchcast maintainers group listed in
+  [`MAINTAINERS.md`](../MAINTAINERS.md) and [`.github/CODEOWNERS`](../.github/CODEOWNERS).
+  Maintainers have write access and decide merges, releases, security reports and conduct
+  enforcement.
 - **The AI reviewer** is a tool, not a maintainer. Its comments are suggestions; a maintainer reads
   them and decides.
 - **The lead maintainer** breaks a tie between maintainers when consensus does not settle a
@@ -56,10 +56,10 @@ to take part.
 - Maintainers decide by consensus, with the lead maintainer breaking a tie. Decisions are recorded
   in the relevant issue, PR or release notes so anyone can read why.
 - Anyone can propose a change to this document, [`MAINTAINERS.md`](../MAINTAINERS.md),
-  [`.github/CODEOWNERS`](../.github/CODEOWNERS) or the repository settings manifest with a PR. Both
-  maintainers review governance changes.
-- A maintainer can be added or removed by PR with both current maintainers' agreement in the thread;
-  the list always keeps at least two maintainers.
+  [`.github/CODEOWNERS`](../.github/CODEOWNERS) or the repository settings manifest with a PR.
+  Maintainers review governance changes.
+- A maintainer can be added or removed by a pull request approved by the maintainers; the list
+  always names the Larchcast maintainers group.
 - Security reports follow [`SECURITY.md`](../SECURITY.md), not the public tracker.
 - Code credit, upstream attribution and ported PR provenance live in
   [`docs/PROVENANCE.md`](PROVENANCE.md).
@@ -71,8 +71,8 @@ The desired GitHub repository settings live in [`.github/repository-settings.jso
 - `main` is the default branch, protected and linear; issues, discussions and forking are on;
 - squash merges are allowed, merge commits and rebase merges are off;
 - auto-merge may be enabled, branches delete on merge, and web commits should be signed off;
-- branch protection requires a pull request, code-owner review and conversation resolution, and
-  forbids force pushes and branch deletion;
+- branch protection requires a pull request and conversation resolution, does not require an
+  approving or code-owner review, and forbids force pushes and branch deletion;
 - there is no stale bot, auto-close app or AI co-author blocking workflow.
 
 Labels are listed in [`.github/labels.json`](../.github/labels.json). `Scripts/check-governance.js`
@@ -84,9 +84,8 @@ is created. Discussion categories are listed in the manifest and matched by the 
 
 ## Work queue
 
-The porting work queue seeded from `mSarheed/pipcast` issue #55, PRs #53 and #58, and the
-captain's branches is stored as ready-to-create issue files in
-[`.github/issue-seeds/`](../.github/issue-seeds/). `node Scripts/seed-issues.js --dry-run` lists them and
+The porting work queue seeded from the pre-migration Larchcast branches and the upstream Tinycast
+PRs is stored as ready-to-create issue files in [`.github/issue-seeds/`](../.github/issue-seeds/). `node Scripts/seed-issues.js --dry-run` lists them and
 `node Scripts/seed-issues.js --repo larchcast/larchcast` creates them with `gh issue create` once
 the repository exists. Provenance and credit for each source are in
 [`docs/PROVENANCE.md`](PROVENANCE.md).
