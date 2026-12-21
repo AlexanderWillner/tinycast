@@ -5,12 +5,12 @@ purchase and no Mac App Store listing.
 
 ## Where to ask
 
-- **Questions and general help:** [GitHub Discussions](https://github.com/AlexanderWillner/larchcast/discussions)
+- **Questions and general help:** [GitHub Discussions](https://github.com/larchcast/larchcast/discussions)
   (Q&A category).
-- **Bugs:** use the [bug report form](https://github.com/AlexanderWillner/larchcast/issues/new/choose).
+- **Bugs:** use the [bug report form](https://github.com/larchcast/larchcast/issues/new/choose).
   You do not need a prior issue or a maintainer's approval to report one.
 - **Raycast extension problems:** use the
-  [compatibility report form](https://github.com/AlexanderWillner/larchcast/issues/new/choose), with
+  [compatibility report form](https://github.com/larchcast/larchcast/issues/new/choose), with
   the extension name, version, source and the command that failed.
 - **Security problems:** never in the public issue tracker; follow [`SECURITY.md`](SECURITY.md).
 - **Documentation and install help:** [`docs/INSTALL.md`](docs/INSTALL.md),
@@ -26,8 +26,8 @@ purchase and no Mac App Store listing.
 - for a settings or migration problem: which source app the data came from, and whether any file
   was changed. Never paste API keys, tokens or passwords.
 
-The support link inside the app points to <https://larchcast.netcee.de/support>. The website is
-being built separately; until it is live, GitHub Issues and Discussions are the support desk.
+The support link inside the app points to <https://larchcast.netcee.de/support>. The site is
+maintained separately from this repository; GitHub Issues and Discussions are the support desk.
 
 ## What we cannot help with
 

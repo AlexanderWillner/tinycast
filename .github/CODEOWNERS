@@ -41,5 +41,5 @@
 
 # Branding and open-governance guards.
 /Scripts/check-branding.sh @AlexanderWillner @mSarheed
-/Scripts/check-governance.sh @AlexanderWillner @mSarheed
-/Scripts/repo-settings.sh @AlexanderWillner @mSarheed
+/Scripts/check-governance.js @AlexanderWillner @mSarheed
+/Scripts/repo-settings.js @AlexanderWillner @mSarheed

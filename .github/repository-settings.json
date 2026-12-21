@@ -36,7 +36,7 @@
   "discussion_categories": [
     { "name": "Announcements", "slug": "announcements", "format": "ANNOUNCEMENTS" },
     { "name": "General", "slug": "general", "format": "OPEN_DISCUSSION" },
-    { "name": "Ideas", "slug": "feature-requests-ideas", "format": "OPEN_DISCUSSION" },
+    { "name": "Feature requests & ideas", "slug": "feature-requests-ideas", "format": "OPEN_DISCUSSION" },
     { "name": "Q&A", "slug": "q-a", "format": "QUESTION_ANSWER" },
     { "name": "Issue triage", "slug": "issue-triage", "format": "OPEN_DISCUSSION" }
   ],

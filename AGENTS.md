@@ -39,7 +39,6 @@ system-wide chord, and HIToolbox's TIS APIs remain the public input-source mecha
 | Folder                   | Holds                                                                                  |
 | ------------------------ | -------------------------------------------------------------------------------------- |
 | `Brand/`                 | original brand sources and generated icon/social channel assets ([brand.md](docs/brand.md)) |
-| `website/`               | static English site for www.larchcast.app, Cloudflare Pages Direct Upload              |
 | `Larchcast/App/`          | `@main`, the process roles, `AppDelegate`, `AppCore` (the composition root)            |
 | `Larchcast/DesignSystem/` | shared visual primitives; `Theme.swift` is the only design-token source                |
 | `Larchcast/Platform/`     | system shims: `Permissions`, `AppPaths`, `Signposts`, `NotificationToken`, …           |
@@ -50,6 +49,8 @@ system-wide chord, and HIToolbox's TIS APIs remain the public input-source mecha
 | `Tests/LarchcastTests/`   | the `LarchcastTests` target: Swift Testing suites, one per file, mirroring `Larchcast/`  |
 | `Scripts/`               | every executable script: data generators, packaging, linting, editor setup             |
 | `.github/`               | issue forms, discussion templates, PR template, labels, CODEOWNERS, settings, seeds, workflows |
+
+The public website at www.larchcast.app is maintained in its own repository, not in this one.
 
 | Read it before you                                         | Doc                                                          |
 | ---------------------------------------------------------- | ------------------------------------------------------------ |
@@ -80,7 +81,7 @@ system-wide chord, and HIToolbox's TIS APIs remain the public input-source mecha
   migrations. See [MAINTAINERS.md](MAINTAINERS.md), [CODEOWNERS](.github/CODEOWNERS) and
   [docs/GOVERNANCE.md](docs/GOVERNANCE.md).
 - Do not add a workflow or template that gates PRs on a prior issue, auto-closes, or rejects AI
-  co-authors. `Scripts/check-governance.sh` fails if one reappears.
+  co-authors. `Scripts/check-governance.js` fails if one reappears.
 
 ## Non-negotiables
 
@@ -184,7 +185,7 @@ Follow the [definition of done](docs/testing.md#definition-of-done) for the file
 - For app and test changes, run the full suite and `./Scripts/lint.sh` once on the final inputs.
   The test action builds Debug. Check its output for **no new warnings**.
 - For docs, templates, labels, CODEOWNERS, issue seeds or repository settings changes, run
-  `./Scripts/check-governance.sh` and `./Scripts/check-branding.sh`, check changed links, commands
+  `node Scripts/check-governance.js` and `./Scripts/check-branding.sh`, check changed links, commands
   and `git diff --check`.
 - Keep `build/DerivedData` for normal builds. Use `test-without-building` only with matching test
   products. Reuse passing results when the inputs are unchanged.

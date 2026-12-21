@@ -14,9 +14,9 @@ verifying a change is [testing.md](testing.md).
 
 ## First-time setup
 
-Create the `Larchcast Self-Signed` code-signing identity once. Builds sign with it, which is what keeps
-macOS from forgetting the Accessibility grant on every rebuild. Follow **[signing.md](signing.md) §1**,
-a few `openssl`/`security` commands.
+Fresh clones build with ad-hoc signing. Run `./Scripts/setup-signing.sh` once to create and select the
+`Larchcast Self-Signed` code-signing identity; builds sign with it, which is what keeps macOS from
+forgetting the Accessibility grant on every rebuild. Details in **[signing.md](signing.md) §1**.
 
 CloudSync is disabled in the fork and builds carry no iCloud entitlements or provisioning profile,
 so the self-signed identity above is the only setup needed. See [signing.md](signing.md#icloud-sync).

@@ -122,7 +122,7 @@ while IFS= read -r file; do
             fail "upstream artwork remains ($label): $file"
         fi
     done
-done < <(files Larchcast docs website Brand | grep -E '\.(png|jpe?g|webp|svg|json|icns|ico)$' || true)
+done < <(files Larchcast docs Brand | grep -E '\.(png|jpe?g|webp|svg|json|icns|ico)$' || true)
 for required in \
     Larchcast/larchcast.icon/icon.json \
     Larchcast/larchcast.icon/Assets/larchcast-icon.svg \

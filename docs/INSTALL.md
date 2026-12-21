@@ -19,7 +19,7 @@ are:
 
 ```sh
 # Stable
-brew tap AlexanderWillner/larchcast
+brew tap larchcast/larchcast
 brew install --cask larchcast
 
 # Beta (side by side with stable)
@@ -28,7 +28,7 @@ brew install --cask larchcast@beta
 
 Direct downloads (signed and notarized DMG, updater ZIP, signature and AGPL source archive) will be
 published on the fork's GitHub Releases page:
-<https://github.com/AlexanderWillner/larchcast/releases>.
+<https://github.com/larchcast/larchcast/releases>.
 
 Casks declare `auto_updates true`: the app updates itself from its own GitHub release feed, and
 Homebrew does not fight or roll back that update. The Dev channel (`de.netcee.larchcast.app.dev`)
@@ -39,17 +39,19 @@ never updates itself.
 This is the working install path until the release pipeline and cask are published.
 
 ```sh
-git clone https://github.com/AlexanderWillner/larchcast.git
+git clone https://github.com/larchcast/larchcast.git
 cd larchcast
+brew install xcodegen
+./Scripts/setup-signing.sh
 ./Scripts/check-branding.sh
 xcodegen generate
 xcodebuild -project Larchcast.xcodeproj -scheme Larchcast -configuration Debug \
   -derivedDataPath build/DerivedData build
 ```
 
-The Debug build produces `Larchcast Dev.app` with bundle id `de.netcee.larchcast.app.dev`. It is
-self-signed with `Larchcast Self-Signed`; do the one-time signing setup in
-[`docs/signing.md`](signing.md) §1 so macOS keeps your permissions across rebuilds. Open
+The Debug build produces `Larchcast Dev.app` with bundle id `de.netcee.larchcast.app.dev`. Fresh
+clones build with ad-hoc signing; `./Scripts/setup-signing.sh` selects the stable
+`Larchcast Self-Signed` identity so macOS keeps your permissions across rebuilds. Open
 `Larchcast.xcodeproj` and press ⌘R if you prefer the IDE.
 
 ## First launch
@@ -68,7 +70,7 @@ self-signed with `Larchcast Self-Signed`; do the one-time signing setup in
 
 ## Update and uninstall
 
-- Releases update from the fork's own GitHub Releases feed (`AlexanderWillner/larchcast`), checking
+- Releases update from the fork's own GitHub Releases feed (`larchcast/larchcast`), checking
   about every 12 hours and installing at quit or relaunch. Settings → General can turn the automatic
   check off; manual checks stay available.
 - Uninstall an app and its leftovers from the launcher with ⌘K → **Uninstall Application**; the

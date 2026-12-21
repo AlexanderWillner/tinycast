@@ -6,7 +6,7 @@ discussion or open a pull request.
 
 | Maintainer | GitHub | Focus |
 | ---------- | ------ | ----- |
-| Alexander Willner | [@AlexanderWillner](https://github.com/AlexanderWillner) | Lead maintainer; release signing and notarization, security reports, repository administration, website |
+| Alexander Willner | [@AlexanderWillner](https://github.com/AlexanderWillner) | Lead maintainer; release signing and notarization, security reports, repository administration, website releases |
 | Mortada Sarheed | [@mSarheed](https://github.com/mSarheed) | Co-maintainer; Raycast runtime, extension host, compatibility and migration review |
 
 Both maintainers are listed in [`.github/CODEOWNERS`](.github/CODEOWNERS). The file is the

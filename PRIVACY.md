@@ -44,7 +44,7 @@ features:
   reach the network only after you turn extensions on and confirm that capability. Their authors'
   privacy practices apply to what they send.
 - **OAuth sign-in** for AI or MCP providers you connect: the provider's own page and policies apply.
-- **Updates**: Larchcast checks the GitHub Releases feed for `AlexanderWillner/larchcast` and
+- **Updates**: Larchcast checks the GitHub Releases feed for `larchcast/larchcast` and
   downloads a release only after you ask it to update. GitHub's policies apply to that request.
 - **Link previews**: when you select or hover a link in Clipboard History, Larchcast requests that
   page and its Open Graph image directly from the website to show its title, description and

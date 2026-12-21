@@ -13,7 +13,7 @@ const labels = JSON.parse(readFileSync(join(root, ".github", "labels.json"), "ut
 const args = process.argv.slice(2);
 const action = args[0] && !args[0].startsWith("--") ? args[0] : "verify";
 const repoIndex = args.indexOf("--repo");
-const repo = repoIndex >= 0 ? args[repoIndex + 1] : process.env.GITHUB_REPOSITORY || "AlexanderWillner/larchcast";
+const repo = repoIndex >= 0 ? args[repoIndex + 1] : process.env.GITHUB_REPOSITORY || "larchcast/larchcast";
 if (!["verify", "apply"].includes(action)) {
   console.error("usage: Scripts/repo-settings.js verify|apply [--repo owner/name]");
   process.exit(2);
@@ -132,8 +132,17 @@ function verify() {
 
 function apply() {
   console.log(`Applying repository settings to ${repo}`);
-  gh(["-X", "PATCH", `repos/${repo}`, "--input", "-"], manifest.repository);
-  console.log("✓ repository settings patched");
+  // GitHub rejects allow_forking on org-owned public repos even when unchanged.
+  const current = readJson([`repos/${repo}`]);
+  const repositoryPatch = Object.fromEntries(
+    Object.entries(manifest.repository).filter(([key, value]) => current[key] !== value),
+  );
+  if (Object.keys(repositoryPatch).length > 0) {
+    gh(["-X", "PATCH", `repos/${repo}`, "--input", "-"], repositoryPatch);
+    console.log("✓ repository settings patched");
+  } else {
+    console.log("✓ repository settings already match");
+  }
 
   const { branch, ...protection } = manifest.branch_protection;
   gh(["-X", "PUT", `repos/${repo}/branches/${branch}/protection`, "--input", "-"], protection);

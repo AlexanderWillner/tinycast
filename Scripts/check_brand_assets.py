@@ -100,7 +100,6 @@ for name, size in iconset.items():
 # System-styled dark and tinted renditions from Icon Composer keep transparency around the mask.
 check_png("Brand/app-icon/larchcast-icon-dark-1024.png", (1024, 1024), color_type=6)
 check_png("Brand/app-icon/larchcast-icon-tinted-1024.png", (1024, 1024), color_type=6)
-check_png("website/assets/app-icon.png", (512, 512), color_type=6)
 
 # Menu-bar template mark and asset catalog wiring.
 menubar_source = ROOT / "Brand/source/larchcast-menubar.svg"
@@ -128,20 +127,6 @@ check('"image-name": "larchcast-icon.svg"' in icon_json or '"image-name" : "larc
       "icon.json does not reference the original larchcast icon SVG")
 check("thunder" not in icon_json.lower(), "icon.json still uses upstream thunder artwork")
 check_png("docs/images/icon.png", (512, 512), color_type=6)
-
-# Web favicons, touch icon, social cards and source copies.
-check_png("website/favicon-16x16.png", (16, 16), color_type=6)
-check_png("website/favicon-32x32.png", (32, 32), color_type=6)
-check_png("website/apple-touch-icon.png", (180, 180), color_type=6)
-check_png("website/og.png", (1200, 630), color_type=2)
-check_png("website/og-en.png", (1200, 630), color_type=2)
-ico = (ROOT / "website/favicon.ico").read_bytes()
-check(ico[:4] == b"\x00\x00\x01\x00" and struct.unpack("<H", ico[4:6])[0] >= 2,
-      "website/favicon.ico does not contain multiple icon sizes")
-check((ROOT / "website/assets/mark.svg").read_bytes() == (ROOT / "Brand/source/larchcast-mark.svg").read_bytes(),
-      "website mark differs from Brand/source")
-check((ROOT / "website/favicon.svg").read_bytes() == (ROOT / "Brand/source/larchcast-favicon.svg").read_bytes(),
-      "website favicon SVG differs from Brand/source")
 
 # Original window-mode preview art (not upstream screenshots).
 for rel in ("Larchcast/Assets.xcassets/WindowModeCompact.imageset/compact.jpg",
@@ -179,21 +164,20 @@ if guide_path.is_file():
                    "1024", "favicon", "open graph", "menu-bar", "dark", "tinted"):
         check(phrase in guide.lower(), f"brand guide lacks required record: {phrase}")
 
-# Current copyright year in notices, metadata and website.
+# Current copyright year in notices and metadata.
 info_plist = (ROOT / "Larchcast/Info.plist").read_text(encoding="utf-8")
 check(f"Copyright © {YEAR}" in info_plist, f"Info.plist copyright does not name {YEAR}")
 for rel in ("LICENSE", "NOTICE.md", "MODIFICATIONS.md", "docs/brand.md", "README.md"):
     path = ROOT / rel
     if path.is_file():
         check(YEAR in path.read_text(encoding="utf-8"), f"{rel} does not name the current year {YEAR}")
-for rel in ("website/assets/site.css", "website/assets/site.js", "website/assets/theme-init.js",
-            "Scripts/gen-brand-assets.sh", "Scripts/check_brand_assets.py", "Scripts/preflight.sh"):
+for rel in ("Scripts/gen-brand-assets.sh", "Scripts/check_brand_assets.py", "Scripts/preflight.sh"):
     path = ROOT / rel
     if path.is_file():
         check(YEAR in path.read_text(encoding="utf-8"), f"{rel} lacks the current copyright year {YEAR}")
 
 # No App Store metadata or target belongs to the fork.
-for forbidden in ("docs/AppStore.md", "AppStore", "fastlane", "website/app-store"):
+for forbidden in ("docs/AppStore.md", "AppStore", "fastlane"):
     check(not (ROOT / forbidden).exists(), f"App Store artefact present in a non-store fork: {forbidden}")
 project_text = (ROOT / "project.yml").read_text(encoding="utf-8")
 check(("Store" "Kit") not in project_text, "project.yml mentions the app-store purchase framework")

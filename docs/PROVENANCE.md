@@ -79,7 +79,7 @@ queue. Where a port lands, the PR or commit credits the branch and its author, a
 | `AlexanderWillner/pipcast` `docs/agents-contributing` | `1444afe` | Part 3 (this governance work): AGENTS points outside contributors at CONTRIBUTING; commit-style rule simplified |
 
 The ready-to-create issue files for these items are in
-[`.github/issue-seeds/`](../.github/issue-seeds/); `Scripts/seed-issues.sh` creates them after the
+[`.github/issue-seeds/`](../.github/issue-seeds/); `node Scripts/seed-issues.js` creates them after the
 repository exists. Decisions, rejected pieces and verification for Part 8 are recorded in
 [`PORTING.md`](PORTING.md).
 

@@ -75,9 +75,9 @@ The desired GitHub repository settings live in [`.github/repository-settings.jso
   forbids force pushes and branch deletion;
 - there is no stale bot, auto-close app or AI co-author blocking workflow.
 
-Labels are listed in [`.github/labels.json`](../.github/labels.json). `Scripts/check-governance.sh`
-verifies the local open-governance files and workflows. `Scripts/repo-settings.sh verify --repo
-AlexanderWillner/larchcast` compares the live repository, branch protection, labels and discussion
+Labels are listed in [`.github/labels.json`](../.github/labels.json). `Scripts/check-governance.js`
+verifies the local open-governance files and workflows. `node Scripts/repo-settings.js verify --repo
+larchcast/larchcast` compares the live repository, branch protection, labels and discussion
 settings against the manifest through the GitHub API; `--apply` applies them after the repository
 is created. Discussion categories are listed in the manifest and matched by the templates under
 [`.github/DISCUSSION_TEMPLATE/`](../.github/DISCUSSION_TEMPLATE/).
@@ -86,8 +86,8 @@ is created. Discussion categories are listed in the manifest and matched by the 
 
 The porting work queue seeded from `mSarheed/pipcast` issue #55, PRs #53 and #58, and the
 captain's branches is stored as ready-to-create issue files in
-[`.github/issue-seeds/`](../.github/issue-seeds/). `Scripts/seed-issues.sh --dry-run` lists them and
-`Scripts/seed-issues.sh --repo AlexanderWillner/larchcast` creates them with `gh issue create` once
+[`.github/issue-seeds/`](../.github/issue-seeds/). `node Scripts/seed-issues.js --dry-run` lists them and
+`node Scripts/seed-issues.js --repo larchcast/larchcast` creates them with `gh issue create` once
 the repository exists. Provenance and credit for each source are in
 [`docs/PROVENANCE.md`](PROVENANCE.md).
 

@@ -15,8 +15,9 @@ settings:
     SWIFT_VERSION: "6.0"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Manual
-    # A stable self-signed identity keeps the Accessibility grant across rebuilds. docs/signing.md
-    CODE_SIGN_IDENTITY: "Larchcast Self-Signed"
+    # Ad-hoc so a fresh clone builds; Scripts/setup-signing.sh selects a stable self-signed
+    # identity in Config/Local.xcconfig, which keeps the Accessibility grant across rebuilds.
+    CODE_SIGN_IDENTITY: "-"
     SWIFT_STRICT_CONCURRENCY: complete
     LARCHCAST_BUNDLE_IDENTIFIER: de.netcee.larchcast.app
     LARCHCAST_URL_SCHEME: larchcast

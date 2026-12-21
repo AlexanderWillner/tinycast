@@ -2,37 +2,26 @@
 
 Larchcast has two signing identities:
 
-- **Local builds** sign with a **stable self-signed identity** called `Larchcast Self-Signed`.
-  Keeping the _same_ identity on every build is what makes macOS remember the Accessibility
-  permission across rebuilds; ad-hoc signing changes every build and macOS forgets the grant. Each
-  contributor creates their own, once (§1).
+- **Local builds** are ad-hoc signed by default, so a fresh clone builds with no setup. Running
+  `./Scripts/setup-signing.sh` once selects a **stable self-signed identity** called
+  `Larchcast Self-Signed`. Keeping the _same_ identity on every build is what makes macOS remember
+  the Accessibility permission across rebuilds; ad-hoc signing changes every build and macOS forgets
+  the grant. Each contributor creates their own, once (§1).
 - **Releases** sign with the team's **Developer ID** and are notarized. That identity exists only in
   the release workflow's secrets (§2), so a contributor never needs it.
 
 ## 1. Create the `Larchcast Self-Signed` identity (once)
 
-Run these in a terminal. They generate a self-signed code-signing certificate and import it into your
-login keychain:
+Run this in the repository root:
 
 ```sh
-# Generate a self-signed code-signing cert (10-year, codeSigning use).
-openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
-  -keyout /tmp/tc-key.pem -out /tmp/tc-cert.pem \
-  -subj "/CN=Larchcast Self-Signed" \
-  -addext "basicConstraints=critical,CA:false" \
-  -addext "keyUsage=critical,digitalSignature" \
-  -addext "extendedKeyUsage=critical,codeSigning"
-
-# Bundle it as a .p12 (the non-empty password keeps `security import` happy).
-openssl pkcs12 -export -inkey /tmp/tc-key.pem -in /tmp/tc-cert.pem \
-  -name "Larchcast Self-Signed" -out /tmp/tc.p12 -passout pass:larchcast
-
-# Import into the login keychain so codesign can use it without prompting.
-security import /tmp/tc.p12 -k ~/Library/Keychains/login.keychain-db \
-  -P larchcast -A -T /usr/bin/codesign
-
-rm -f /tmp/tc-key.pem /tmp/tc-cert.pem /tmp/tc.p12
+./Scripts/setup-signing.sh
 ```
+
+The script creates a self-signed code-signing certificate called `Larchcast Self-Signed`, imports it
+into your login keychain and writes `CODE_SIGN_IDENTITY = Larchcast Self-Signed` to the gitignored
+`Config/Local.xcconfig`. It is safe to re-run and never overwrites a `CODE_SIGN_IDENTITY` you already
+set there. Its commands are readable in [`Scripts/setup-signing.sh`](../Scripts/setup-signing.sh).
 
 Verify it's there:
 
@@ -64,12 +53,12 @@ the keychain. In Keychain Access, open **My Certificates**, select
 **File → Export Items…** and save a `.p12` with a password. Then:
 
 ```sh
-base64 -i DeveloperID.p12 | gh secret set DEVELOPER_ID_P12_BASE64 --env release --repo AlexanderWillner/larchcast
-gh secret set DEVELOPER_ID_P12_PASSWORD --env release --repo AlexanderWillner/larchcast
-base64 -i AuthKey_<key-id>.p8 | gh secret set NOTARY_KEY_P8_BASE64 --env release --repo AlexanderWillner/larchcast
-gh secret set NOTARY_KEY_ID --env release --repo AlexanderWillner/larchcast --body "<key-id>"
-gh secret set NOTARY_ISSUER_ID --env release --repo AlexanderWillner/larchcast --body "<issuer-id>"
-gh secret set UPDATE_SIGNING_KEY --env release --repo AlexanderWillner/larchcast
+base64 -i DeveloperID.p12 | gh secret set DEVELOPER_ID_P12_BASE64 --env release --repo larchcast/larchcast
+gh secret set DEVELOPER_ID_P12_PASSWORD --env release --repo larchcast/larchcast
+base64 -i AuthKey_<key-id>.p8 | gh secret set NOTARY_KEY_P8_BASE64 --env release --repo larchcast/larchcast
+gh secret set NOTARY_KEY_ID --env release --repo larchcast/larchcast --body "<key-id>"
+gh secret set NOTARY_ISSUER_ID --env release --repo larchcast/larchcast --body "<issuer-id>"
+gh secret set UPDATE_SIGNING_KEY --env release --repo larchcast/larchcast
 ```
 
 The password and the private key go in at `gh`'s prompt, never through `--body`, which would leave

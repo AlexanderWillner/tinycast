@@ -21,7 +21,7 @@ contradicts the code is a defect, so fix it in the commit that made it wrong.
 | [porting.md](PORTING.md)           | Feature-queue decisions: what was ported, verified or rejected, with reasons and checks              | a queue item is ported, verified or rejected    |
 | [signing.md](signing.md)           | The local self-signed identity, the release Developer ID and notary secrets                             | the signing setup changes                       |
 | [ui.md](ui.md)                     | The design system: tokens, panel chrome, row grammar, glass, dialogs and HUDs                           | a token or a presentation rule changes          |
-| [brand.md](brand.md)               | Original Larchcast mark, icon channels, palette, sources, generation and website brand assets           | icon, brand asset, palette or generation changes |
+| [brand.md](brand.md)               | Original Larchcast mark, icon channels, palette, sources and generation                                 | icon, brand asset, palette or generation changes |
 
 ## Features
 
