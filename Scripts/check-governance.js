@@ -41,11 +41,13 @@ const requiredFiles = [
   "docs/MIGRATION.md",
   "docs/COMPATIBILITY.md",
   "docs/GOVERNANCE.md",
+  "docs/AI-REVIEW.md",
   "docs/release.md",
   "docs/PROVENANCE.md",
   "docs/README.md",
   ".github/PULL_REQUEST_TEMPLATE.md",
   ".github/CODEOWNERS",
+  ".coderabbit.yaml",
   ".github/labels.json",
   ".github/repository-settings.json",
   ".github/ISSUE_TEMPLATE/config.yml",
@@ -78,11 +80,37 @@ for (const name of workflowFiles) {
     [/closeIssue|closePullRequest/i, "auto-closing PR or issue"],
     [/tinycast:ai-coauthors|AI tool as a co-author/i, "AI co-author ban"],
     [/only maintainers open issues/i, "maintainer-only issue gate"],
+    [/\bLLM_API_KEY\b/, "self-hosted model key"],
+    [/PR-Agent|Qodo/i, "self-hosted AI reviewer"],
   ];
   for (const [pattern, label] of forbidden) {
     check(!pattern.test(body), `workflow ${name}: no ${label}`);
   }
 }
+
+has("docs/AI-REVIEW.md", /CodeRabbit/, "AI review: CodeRabbit provider");
+has("docs/AI-REVIEW.md", /open.source/i, "AI review: open-source plan");
+has("docs/AI-REVIEW.md", /1[–-]10/, "AI review: plan rate limits");
+has("docs/AI-REVIEW.md", /never\s+approves, merges, pushes commits, closes pull requests or resolves review threads/i, "AI review: advisory only");
+has("docs/AI-REVIEW.md", /organization\s+owner/i, "AI review: organization owner installation");
+has("docs/AI-REVIEW.md", /Installed GitHub Apps/, "AI review: installation verification");
+has("CONTRIBUTING.md", /AI-REVIEW\.md/, "CONTRIBUTING links AI review");
+has("docs/GOVERNANCE.md", /AI-REVIEW\.md/, "GOVERNANCE links AI review");
+for (const file of ["CONTRIBUTING.md", "MAINTAINERS.md", "docs/GOVERNANCE.md", "docs/release.md"]) {
+  lacks(file, /PR-Agent|Qodo/i, "no stale self-hosted reviewer reference");
+}
+
+const coderabbit = text(".coderabbit.yaml");
+check(/^language:\s*en-US$/m.test(coderabbit), ".coderabbit.yaml: language en-US");
+check(/^  auto_approvals:\n    enabled: false\n    allow_author_approval: false$/m.test(coderabbit), ".coderabbit.yaml: automatic and author approvals off");
+check(!/^\s*request_changes_workflow:/m.test(coderabbit), ".coderabbit.yaml: no deprecated approval alias");
+for (const touch of ["unit_tests", "simplify", "autofix", "fix_ci", "resolve_merge_conflict"]) {
+  check(new RegExp(`^    ${touch}:\\n      enabled: false$`, "m").test(coderabbit), `.coderabbit.yaml: ${touch} finishing touch off`);
+}
+for (const key of ["auto_apply_labels", "auto_assign_reviewers", "review_progress", "commit_status", "fail_commit_status"]) {
+  check(new RegExp(`^  ${key}: false$`, "m").test(coderabbit), `.coderabbit.yaml: ${key} off`);
+}
+check(/^  disable_cache: true$/m.test(coderabbit), ".coderabbit.yaml: review cache off");
 
 has("CONTRIBUTING.md", /Developer Certificate of Origin/, "DCO");
 has("CONTRIBUTING.md", /Signed-off-by/, "sign-off trailer");
@@ -296,6 +324,7 @@ const linkFiles = [
   "docs/MIGRATION.md",
   "docs/COMPATIBILITY.md",
   "docs/GOVERNANCE.md",
+  "docs/AI-REVIEW.md",
   "docs/PROVENANCE.md",
   "docs/release.md",
 ];
