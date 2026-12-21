@@ -4,10 +4,8 @@ Larchcast is a free, open-source macOS launcher. It is local-first: there is no 
 no analytics, no advertising, no tracking and no crash-reporting service. The app does
 not send your data anywhere unless you enable and use a feature that needs the network.
 
-This policy covers the Larchcast app and its repository. The website at
-<https://larchcast.netcee.de> and the netcee.de family are described at
-<https://netcee.de/privacy> and <https://netcee.de/datenschutz>; the fork uses those pages as its
-privacy notice.
+This policy covers the Larchcast app, the website at <https://www.larchcast.app> and the
+repository at <https://github.com/larchcast/larchcast>.
 
 ## Data the app stores on your Mac
 
@@ -37,7 +35,7 @@ features:
   coordinates or place you ask about and a `User-Agent` naming the app version and site; no account
   or API key is needed.
 - **AI providers**: requests go directly from your Mac to the provider endpoint you configure, with
-  the key you stored in the Keychain. Larchcast does not proxy AI requests through a netcee server.
+  the key you stored in the Keychain. Larchcast does not proxy AI requests.
 - **MCP servers**: connections go directly to the server endpoints you add, with the credentials you
   configured.
 - **Raycast extensions**: the JavaScriptCore host runs third-party extension code. Extensions can
@@ -104,6 +102,6 @@ Tinycast, Raycast, Alfred and Pipcast data is untouched.
 ## Changes
 
 This policy is versioned in the repository at [`PRIVACY.md`](PRIVACY.md). Material changes are made
-by pull request and noted in the release changes. Questions can go to <info@netcee.de>.
+by pull request and noted in the release changes. Questions can go to <https://github.com/larchcast/larchcast/discussions>.
 
 Last updated: 2026-12-20.

@@ -4,13 +4,13 @@ labels: ["ported", "enhancement"]
 ---
 ## Source and credit
 
-- Branch: `AlexanderWillner/pipcast` `feat/settings-search-scope` (`e76e955`)
+- Branch: `feat/settings-search-scope` (`e76e955`)
 - Plan part: 8 (feature queue)
 
 ## Work
 
 Port the settings search scope feature from Pipcast with its tests. Keep `Scripts/check-settings-search.js`
-green so no settings anchor or row goes unclaimed. Credit @AlexanderWillner.
+green so no settings anchor or row goes unclaimed. Credit Larchcast contributors.
 
 ## Done when
 

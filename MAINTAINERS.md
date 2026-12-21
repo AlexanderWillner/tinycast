@@ -1,21 +1,20 @@
 # Maintainers
 
-Larchcast is maintained by at least two people. Maintainers have write access to the repository and
-decide merges. Contributors do not need a maintainer's permission to open an issue, start a
-discussion or open a pull request.
+Larchcast is maintained by the Larchcast maintainers, contributors with write access to the
+repository who decide merges. Contributors do not need a maintainer's permission to open an issue,
+start a discussion or open a pull request.
 
-| Maintainer | GitHub | Focus |
-| ---------- | ------ | ----- |
-| Alexander Willner | [@AlexanderWillner](https://github.com/AlexanderWillner) | Lead maintainer; release signing and notarization, security reports, repository administration, website releases |
-| Mortada Sarheed | [@mSarheed](https://github.com/mSarheed) | Co-maintainer; Raycast runtime, extension host, compatibility and migration review |
+| Maintainer group | GitHub | Focus |
+| ---------------- | ------ | ----- |
+| Larchcast maintainers | [larchcast/maintainers](https://github.com/orgs/larchcast/teams/maintainers) | Maintainer; release signing and notarization, security reports, repository administration, website releases |
 
-Both maintainers are listed in [`.github/CODEOWNERS`](.github/CODEOWNERS). The file is the
+The maintainer group is listed in [`.github/CODEOWNERS`](.github/CODEOWNERS). The file is the
 authoritative list of code owners for runtime, workflow, release and migration paths.
 
 ## What maintainers do
 
-- Review pull requests and decide merges. One maintainer review is normal. **Two maintainer reviews
-  are required for the Raycast runtime, extensions, workflows, release tooling and migrations.**
+- Review pull requests and decide merges. Pull requests are squash-merged; branch protection does
+  not require an approving or code-owner review.
 - Keep `main` building and tested, and run the release process in [`docs/release.md`](docs/release.md).
 - Enforce the [Code of Conduct](CODE_OF_CONDUCT.md) and handle private reports under
   [`SECURITY.md`](SECURITY.md).
@@ -25,16 +24,14 @@ authoritative list of code owners for runtime, workflow, release and migration p
 
 ## Decisions
 
-- Maintainers decide by consensus, with the lead maintainer breaking a tie if needed.
+- Maintainers decide by consensus and break any tie in project decisions.
 - The advisory AI reviewer comments on issues and pull requests. It never approves, merges, pushes or
   closes anything, and a maintainer makes every merge decision.
-- Nobody merges their own change without review unless it is an emergency fix to a broken release;
-  the merge is recorded in the open so another maintainer can review it afterwards.
+- Merges are recorded in the open so anyone can review the result.
 - PRs are squash-merged. `main` is protected and linear; direct pushes are reserved for release
   recovery by a maintainer.
-- A new maintainer is added by a pull request that names them, with agreement from both existing
-  maintainers shown in the thread. A maintainer who steps down is removed by a pull request that
-  keeps at least two maintainers listed.
+- A new maintainer is added by a pull request that names them; a maintainer who steps down is
+  removed by a pull request.
 - Changes to this file, [`docs/GOVERNANCE.md`](docs/GOVERNANCE.md) and
-  [`.github/CODEOWNERS`](.github/CODEOWNERS) need both maintainers' review.
-- Private matters can be sent to <info@netcee.de>.
+  [`.github/CODEOWNERS`](.github/CODEOWNERS) are made by pull request.
+- Private matters can be sent through [GitHub Security Advisories](https://github.com/larchcast/larchcast/security/advisories/new).

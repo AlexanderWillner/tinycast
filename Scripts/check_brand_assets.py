@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (C) 2026 Alexander Willner and contributors. AGPL-3.0-or-later.
+# Copyright (C) 2026 Larchcast contributors. AGPL-3.0-or-later.
 """Read-only preflight for Larchcast brand assets, notices and year."""
 from __future__ import annotations
 

@@ -79,5 +79,5 @@ hotkey becomes the command's chord.
 domain values only. Each feature owns its mapping: `AlfredSnippetImport`, `AlfredQuicklinkImport`,
 `AlfredWorkflowImport` and `AlfredHotkeyImport`. `AlfredMigrationReader` turns that result into a
 migration payload, and `MigrationApplier` merges it through the same confirmation as the other
-sources. The reader was ported from the `feat/alfred-import` branch by Alexander Willner with
+sources. The reader was ported from the `feat/alfred-import` branch by Larchcast contributors with
 credit in [`docs/PROVENANCE.md`](../../docs/PROVENANCE.md).

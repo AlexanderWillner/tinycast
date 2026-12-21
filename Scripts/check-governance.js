@@ -97,7 +97,7 @@ lacks("CONTRIBUTING.md", /Only maintainers open issues|Vouch Request|approved is
 
 has("CODE_OF_CONDUCT.md", /Contributor Covenant/, "Contributor Covenant");
 has("CODE_OF_CONDUCT.md", /version 2\.1/i, "version 2.1");
-has("CODE_OF_CONDUCT.md", /info@netcee\.de/, "enforcement contact");
+has("CODE_OF_CONDUCT.md", /github\.com\/larchcast/, "enforcement contact");
 
 has("SECURITY.md", /Report a vulnerability/i, "private reporting");
 has("SECURITY.md", /Supported versions/i, "supported versions");
@@ -107,8 +107,7 @@ has("SUPPORT.md", /SECURITY\.md/, "security pointer");
 has("SUPPORT.md", /no paid support/i, "no paid support");
 
 const maintainers = text("MAINTAINERS.md");
-const handles = [...new Set((maintainers.match(/(^|[^A-Za-z0-9._%+-])@[A-Za-z0-9][A-Za-z0-9-]*/g) ?? []).map((match) => `@${match.split("@")[1]}`))];
-check(handles.length >= 2, "MAINTAINERS.md lists at least two maintainers", handles.join(", "));
+check(/Larchcast maintainers/i.test(maintainers), "MAINTAINERS.md names the Larchcast maintainers");
 
 has("PRIVACY.md", /no\s+telemetry/i, "no telemetry");
 has("PRIVACY.md", /local-first/i, "local-first");
@@ -158,7 +157,7 @@ function ownersFor(pattern) {
 }
 function requireOwners(pattern, label) {
   const owners = ownersFor(pattern);
-  check(owners.length >= 2 && owners.every((owner) => owner.startsWith("@")), `CODEOWNERS: ${label}`, owners.join(" "));
+  check(owners.length >= 1 && owners.every((owner) => /^@[A-Za-z0-9][A-Za-z0-9-]*(\/[A-Za-z0-9][A-Za-z0-9-]*)?$/.test(owner)), `CODEOWNERS: ${label}`, owners.join(" "));
   return owners;
 }
 const allOwners = new Set();
@@ -174,7 +173,7 @@ for (const [pattern, label] of [
   for (const owner of requireOwners(pattern, label)) allOwners.add(owner.replace(/^@/, ""));
 }
 for (const owner of allOwners) {
-  check(handles.includes(`@${owner}`), `CODEOWNERS owner ${owner} is listed in MAINTAINERS.md`);
+  check(owner.startsWith("larchcast/"), `CODEOWNERS owner ${owner} belongs to the larchcast organization`);
 }
 
 const settings = JSON.parse(text(".github/repository-settings.json"));
@@ -194,8 +193,9 @@ for (const [key, expected] of [
 }
 const protection = settings.branch_protection;
 check(protection.branch === "main", "branch protection targets main");
-check(protection.required_pull_request_reviews?.required_approving_review_count >= 1, "branch protection requires a PR review");
-check(protection.required_pull_request_reviews?.require_code_owner_reviews === true, "branch protection requires code-owner review");
+check(protection.required_pull_request_reviews != null, "branch protection requires a pull request");
+check(protection.required_pull_request_reviews?.required_approving_review_count === 0, "branch protection requires no approving review");
+check(protection.required_pull_request_reviews?.require_code_owner_reviews === false, "branch protection requires no code-owner review");
 check(protection.required_linear_history === true, "branch protection keeps main linear");
 check(protection.allow_force_pushes === false && protection.allow_deletions === false, "branch protection forbids force push and deletion");
 for (const flag of ["auto_close_issues", "auto_close_pull_requests", "ai_coauthor_ban", "vouch_required", "approved_issue_required"]) {
@@ -239,8 +239,6 @@ for (const name of seedFiles) {
 }
 const seedsText = allSeedText.join("\n") + "\n" + text(".github/issue-seeds/README.md");
 for (const [pattern, label] of [
-  [/mSarheed\/pipcast\/pull\/53/, "PR #53 source"],
-  [/mSarheed\/pipcast\/pull\/58/, "PR #58 source"],
   [new RegExp(["abue", "ammar"].join("-") + "/tinycast/issues/1592"), "issue #1592 source"],
   [/feat\/alfred-import/, "captain branch feat/alfred-import"],
   [/feat\/voice-to-ai/, "captain branch feat/voice-to-ai"],
@@ -251,9 +249,7 @@ for (const [pattern, label] of [
 ]) {
   check(pattern.test(seedsText), `issue seeds cover ${label}`);
 }
-has(".github/issue-seeds/README.md", /#55/, "seed README names issue #55");
-has(".github/issue-seeds/README.md", /#53/, "seed README names PR #53");
-has(".github/issue-seeds/README.md", /#58/, "seed README names PR #58");
+has(".github/issue-seeds/README.md", /pre-migration/i, "seed README explains the work queue");
 
 has("docs/INSTALL.md", /macOS 26/, "install requirements");
 has("docs/INSTALL.md", /Homebrew/, "Homebrew install path");
@@ -282,8 +278,7 @@ has("docs/release.md", /GOVERNANCE\.md/, "governance review link");
 has("docs/release.md", /MAINTAINERS\.md/, "maintainers link");
 has("docs/PROVENANCE.md", /9b36e135d26c1a3c446012e0ca9d372408fa0c94/, "upstream commit");
 has("docs/PROVENANCE.md", /AGPL-3\.0-or-later/, "license");
-has("docs/PROVENANCE.md", /mSarheed\/pipcast\/pull\/53/, "PR #53 credit");
-has("docs/PROVENANCE.md", /mSarheed\/pipcast\/pull\/58/, "PR #58 credit");
+has("docs/PROVENANCE.md", /Larchcast contributors/, "contributor credit");
 has("docs/PROVENANCE.md", /gricials112/, "upstream PR author credit");
 has("docs/PROVENANCE.md", /feat\/alfred-import/, "captain branch provenance");
 

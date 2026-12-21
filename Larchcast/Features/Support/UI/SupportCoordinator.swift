@@ -1,5 +1,5 @@
 // Modified for the Larchcast fork on 2026-12-19.
-// Larchcast modifications Copyright (C) 2026 Alexander Willner.
+// Larchcast modifications Copyright (C) 2026 Larchcast contributors.
 // Based on Tinycast, Copyright (C) 2026 Abue Ammar, AGPL-3.0-or-later.
 import AppKit
 import SwiftUI
@@ -8,7 +8,7 @@ import SwiftUI
 @MainActor
 final class SupportCoordinator {
     /// The one place the support page URL is written down; every surface links to this.
-    static let supportPage = URL(string: "https://larchcast.netcee.de/support")!
+    static let supportPage = URL(string: "https://www.larchcast.app/support/")!
 
     private let store: SupportReminderStore
     /// Environment injection and activity reads only — never for state this type owns.

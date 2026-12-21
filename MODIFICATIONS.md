@@ -5,7 +5,7 @@ Larchcast is a modified version of **Tinycast** by Abue Ammar. The upstream sour
 `9b36e135d26c1a3c446012e0ca9d372408fa0c94`. The upstream copyright and AGPL-3.0-or-later licence are
 preserved in [LICENSE](LICENSE); third-party notices are in [NOTICE.md](NOTICE.md).
 
-**Fork modifications Copyright (C) 2026 Alexander Willner.**
+**Fork modifications Copyright (C) 2026 Larchcast contributors.**
 **Modification date: 2026-12-20.**
 
 Changes are listed newest first. Upstream names and links appear only for attribution and migration.
@@ -36,10 +36,11 @@ The complete path list relative to `v0.22.0` is at the end of this file.
   untouched-checked extension store and command metadata adoption to the extension services, and
   extension-data adoption over the same extension channel selected by the extension code.
 - Ported the Alfred reader, snippet template conversion, quicklink mapping, workflow conversion and
-  chord mapping from `AlexanderWillner/tinycast` `feat/alfred-import` (`a38dfd5`, credit
-  @AlexanderWillner), and the extension store staging, untouched checks and channel adoption model
-  from `AlexanderWillner/pipcast` `feat/tinycast-switch` (`9154061`, credit @AlexanderWillner).
-  Adapted paths, names, app types and tests to Larchcast and added `docs/features/alfred-import.md`.
+  chord mapping from the pre-migration Larchcast branch `feat/alfred-import` (`a38dfd5`, credit
+  Larchcast contributors), and the extension store staging, untouched checks and channel adoption
+  model from the pre-migration Larchcast branch `feat/tinycast-switch` (`9154061`, credit
+  Larchcast contributors). Adapted paths, names, app types and tests to Larchcast and added
+  `docs/features/alfred-import.md`.
 - Added `Tests/LarchcastTests/Migration/MigrationTests.swift` covering discovery, live Tinycast and
   Pipcast reading, Raycast passphrase and in-process container fixtures, Alfred package reading,
   format 1 backup archives, conflict reporting, marker one-shot behavior, Keychain hints without
@@ -101,17 +102,16 @@ The complete path list relative to `v0.22.0` is at the end of this file.
 
 ## Extension TCP client and notes numbering
 
-- Ported the extension TCP client and `node:net` address helpers from Pipcast PR #53
-  (<https://github.com/mSarheed/pipcast/pull/53>, head commit
-  `d34ea2575431aa5d6135b9e65b372ce0535a748a`): added `Scripts/raycast-runtime/src/net.js`,
-  `Larchcast/Features/Extensions/Service/ExtensionSocketBridge.swift`, wired `socket.*` in
-  `ExtensionHostBridge` with session teardown, rebuilt `Larchcast/Resources/RaycastRuntime.generated.js`,
-  added JS fixtures and Swift Testing coverage, and updated `docs/features/extensions.md`.
-  `net.createServer` and `tls` still refuse; server sockets stay out of scope.
-- Ported the nested ordered-list numbering fix from Pipcast PR #58
-  (<https://github.com/mSarheed/pipcast/pull/58>, head commit
-  `7ca727c071d0d9808c57be79e0b3dcde47b9f65d`, fixing issue #57): nested ordered lists restart at 1
-  under their parent while a top-level run keeps its first number, with updated Swift Testing cases.
+- Ported the extension TCP client and `node:net` address helpers from a pre-migration Larchcast
+  branch (head commit `d34ea2575431aa5d6135b9e65b372ce0535a748a`): added
+  `Scripts/raycast-runtime/src/net.js`, `Larchcast/Features/Extensions/Service/ExtensionSocketBridge.swift`,
+  wired `socket.*` in `ExtensionHostBridge` with session teardown, rebuilt
+  `Larchcast/Resources/RaycastRuntime.generated.js`, added JS fixtures and Swift Testing coverage,
+  and updated `docs/features/extensions.md`. `net.createServer` and `tls` still refuse; server
+  sockets stay out of scope.
+- Ported the nested ordered-list numbering fix from a pre-migration Larchcast branch (head commit
+  `7ca727c071d0d9808c57be79e0b3dcde47b9f65d`): nested ordered lists restart at 1 under their
+  parent while a top-level run keeps its first number, with updated Swift Testing cases.
 - Paths, names, queue labels and test harnesses were adapted to Larchcast's v0.22.0 base.
 
 ## Fork and identity isolation
@@ -130,10 +130,10 @@ The complete path list relative to `v0.22.0` is at the end of this file.
 - Replaced `TINYCAST_*` build settings with `LARCHCAST_*` and the `Tinycast` Xcode scheme with
   `Larchcast`. Config paths now use `~/.config/larchcast` and `~/.config/larchcast-dev`.
 - Updated visible copy, Localizable.xcstrings, Info.plist strings, docs, scripts and workflows to
-  Larchcast and `larchcast.netcee.de`. The fork's links are
-  <https://larchcast.netcee.de>, <https://github.com/larchcast/larchcast>,
-  <https://larchcast.netcee.de/support> and <info@netcee.de>. Upstream Discord, X and support
-  contacts were removed.
+  Larchcast and `www.larchcast.app`. The fork's links are
+  <https://www.larchcast.app>, <https://github.com/larchcast/larchcast>,
+  <https://www.larchcast.app/support/> and <https://github.com/larchcast/larchcast/discussions>.
+  Upstream Discord, X and support contacts were removed.
 - Kept `Larchcast/Platform/LegacyDataLocations.swift` as the read-only list of earlier data
   locations: Tinycast bundle-ID support directories, `~/.config/tinycast*`, Raycast config and
   extensions, Alfred preferences and Pipcast settings. Nothing there is deleted or modified.
@@ -157,7 +157,7 @@ The complete path list relative to `v0.22.0` is at the end of this file.
   builds no request, `FlightService.lookup` returns `.unavailable`, the flight widget is left out of
   the gallery and its settings section and active flight lookup are gated.
 - **Weather:** kept MET Norway forecasts with the fork's User-Agent
-  `Larchcast/<version> https://larchcast.netcee.de` and a visible MET Norway (CC BY 4.0) credit in
+  `Larchcast/<version> https://www.larchcast.app` and a visible MET Norway (CC BY 4.0) credit in
   Weather settings and docs.
 
 ## Original brand and static website
@@ -176,7 +176,7 @@ The complete path list relative to `v0.22.0` is at the end of this file.
   icons in `Assets.xcassets/AIBrand*` and social-brand icons remain third-party marks, not upstream
   Tinycast art.
 - Rebuilt `website/` as a hand-written, no-build static German/English site for
-  <https://larchcast.netcee.de>: German at `/`, English at `/en/`, covering product, features,
+  <https://www.larchcast.app>: German at `/`, English at `/en/`, covering product, features,
   install and planned Homebrew casks, measured compatibility (pending Larchcast run; recorded
   upstream baseline and target labelled separately), changelog, docs, privacy, imprint, support
   and contributing, plus a bilingual 404 page. It has local system fonts, no CDNs, analytics,
@@ -230,16 +230,17 @@ The complete path list relative to `v0.22.0` is at the end of this file.
 - Rewrote `CONTRIBUTING.md` for DCO sign-off, inbound = outbound AGPL-3.0-or-later (no CLA; upstream
   agreement not applicable), tests, AI help disclosure and open PRs. Replaced the project code of
   conduct with Contributor Covenant 2.1 (`CODE_OF_CONDUCT.md`), and added `SECURITY.md`,
-  `SUPPORT.md`, `MAINTAINERS.md` (two maintainers), `PRIVACY.md` and `AGENTS.md` open-rule guidance.
+  `SUPPORT.md`, `MAINTAINERS.md` (Larchcast maintainers), `PRIVACY.md` and `AGENTS.md` open-rule
+  guidance.
 - Added issue forms (`bug_report.yml`, `feature_request.yml`, `compatibility_report.yml`) and open
   `config.yml`, updated the PR template and discussion templates, `.github/labels.json`,
   `.github/CODEOWNERS` for runtime, workflows, release and migration paths, and
   `.github/repository-settings.json` for the open repository settings.
 - Added docs: `docs/INSTALL.md`, `docs/MIGRATION.md`, `docs/COMPATIBILITY.md`, `docs/GOVERNANCE.md` and
   `docs/PROVENANCE.md`; updated `docs/README.md`, `docs/release.md`, `README.md` and `AGENTS.md`.
-- Added `.github/issue-seeds/` with 25 work-queue issues from `mSarheed/pipcast` issue #55, PRs #53
-  and #58, the upstream PRs and the captain's branches, plus `Scripts/seed-issues.js`.
-  Recorded upstream attribution and ported PR authors, branches and credit in `docs/PROVENANCE.md`.
+- Added `.github/issue-seeds/` with 25 work-queue issues from the pre-migration Larchcast branches,
+  the upstream PRs and the maintainers' branches, plus `Scripts/seed-issues.js`. Recorded upstream
+  attribution and ported PR authors, branches and credit in `docs/PROVENANCE.md`.
 - Added `Scripts/check-governance.js` (local open-governance gate), `Scripts/repo-settings.js`
   (GitHub API verify/apply for settings, branch protection, labels and discussion categories) and
   `Scripts/test-fork-pr.sh` (local unsolicited-fork-PR simulation).

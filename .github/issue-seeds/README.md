@@ -1,8 +1,7 @@
 # Issue seeds for the porting work queue
 
-These files are ready-to-create issues for the work audited from `mSarheed/pipcast` issue #55, PRs
-#53 and #58, the upstream Tinycast PRs listed there, and the captain's branches in
-`AlexanderWillner/tinycast` and `AlexanderWillner/pipcast`.
+These files are ready-to-create issues for the work audited from the pre-migration
+Larchcast branches and the upstream Tinycast PRs listed in [`docs/PROVENANCE.md`](../../docs/PROVENANCE.md).
 
 Each `.md` file has YAML-style front matter with `title` and `labels`, followed by the issue body.
 Credit and source links match [`docs/PROVENANCE.md`](../../docs/PROVENANCE.md); the contact for

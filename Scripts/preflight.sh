@@ -1,5 +1,5 @@
 #!/bin/bash
-# Copyright (C) 2026 Alexander Willner and contributors. AGPL-3.0-or-later.
+# Copyright (C) 2026 Larchcast contributors. AGPL-3.0-or-later.
 # Fork preflight for the non-store Larchcast repository: branding, notices,
 # brand assets and copyright year. Never changes files.
 set -euo pipefail

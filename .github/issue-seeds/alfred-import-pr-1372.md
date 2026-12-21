@@ -4,8 +4,8 @@ labels: ["ported", "migration", "enhancement"]
 ---
 ## Source and credit
 
-- Source: https://github.com/abue-ammar/tinycast/pull/1372 by @AlexanderWillner (closed, unmerged)
-- Branch: `AlexanderWillner/tinycast` `feat/alfred-import` (`a38dfd5`, 7 commits)
+- Source: https://github.com/abue-ammar/tinycast/pull/1372 by Larchcast contributors (closed, unmerged)
+- Branch: `feat/alfred-import` (`a38dfd5`, 7 commits)
 - Plan parts: 7 (automatic migration) and 8 (quicklink keyword aliases)
 
 ## Work
@@ -18,4 +18,4 @@ ask for a passphrase. Use fixtures for normal, empty and corrupt Alfred preferen
 
 Alfred shortcuts, search scope, snippets, bookmarks, searches and compatible workflows migrate
 automatically or are reported as skipped; tests prove one run, idempotency and preserved originals.
-Credit @AlexanderWillner and link the source PR and branch.
+Credit Larchcast contributors and link the source PR and branch.

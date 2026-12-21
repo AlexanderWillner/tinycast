@@ -1,5 +1,5 @@
 // Modified for the Larchcast fork on 2026-12-19.
-// Larchcast modifications Copyright (C) 2026 Alexander Willner.
+// Larchcast modifications Copyright (C) 2026 Larchcast contributors.
 // Based on Tinycast, Copyright (C) 2026 Abue Ammar, AGPL-3.0-or-later.
 import AppKit
 import SwiftUI
@@ -158,7 +158,7 @@ struct AboutView: View {
     private var footer: some View {
         Text(
             verbatim:
-                "Based on Tinycast by Abue Ammar · Larchcast modifications by Alexander Willner and contributors · AGPL-3.0-or-later"
+                "Based on Tinycast by Abue Ammar · Larchcast modifications by Larchcast contributors · AGPL-3.0-or-later"
         )
         .font(.caption2)
         .foregroundStyle(.tertiary)
@@ -181,8 +181,8 @@ private struct AboutLink: Identifiable {
     static let all: [AboutLink] = [
         AboutLink(
             id: "website", glyph: .symbol("globe"), title: String(localized: "Website"),
-            detail: "larchcast.netcee.de",
-            url: URL(string: "https://larchcast.netcee.de/")!),
+            detail: "www.larchcast.app",
+            url: URL(string: "https://www.larchcast.app/")!),
         AboutLink(
             id: "github", glyph: .brand("BrandGitHub"), title: "GitHub",
             detail: "github.com/larchcast/larchcast",
@@ -192,8 +192,9 @@ private struct AboutLink: Identifiable {
             detail: "github.com/larchcast/larchcast/issues",
             url: URL(string: "https://github.com/larchcast/larchcast/issues")!),
         AboutLink(
-            id: "email", glyph: .symbol("envelope"), title: String(localized: "Email"),
-            detail: "info@netcee.de", url: URL(string: "mailto:info@netcee.de")!)
+            id: "support", glyph: .symbol("heart"), title: "Support",
+            detail: "www.larchcast.app/support",
+            url: URL(string: "https://www.larchcast.app/support/")!)
     ]
 }
 

@@ -4,7 +4,7 @@ labels: ["documentation", "governance", "ported"]
 ---
 ## Source and credit
 
-- Branch: `AlexanderWillner/pipcast` `docs/agents-contributing` (`1444afe`)
+- Branch: `docs/agents-contributing` (`1444afe`)
 - Plan part: 3 (governance docs)
 
 ## Work
@@ -13,7 +13,7 @@ The branch points `AGENTS.md` at the contribution rules for outside contributors
 commit-message guidance. Part 3's governance docs incorporate both: `AGENTS.md` links
 `CONTRIBUTING.md`, and contributors are told to rebase and keep coherent commits while PRs are
 squash-merged. Verify the equivalent is present, then close this seed after creation. Credit
-@AlexanderWillner.
+Larchcast contributors.
 
 ## Done when
 

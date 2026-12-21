@@ -4,8 +4,8 @@ labels: ["ported", "bug"]
 ---
 ## Source and credit
 
-- Source: https://github.com/mSarheed/pipcast/pull/58 by @AlexanderWillner (captain-owned)
-- Branch: `AlexanderWillner:fix/notes-nested-numbering` (1 commit), fixes issue #57
+- Source: pre-migration Larchcast branch `fix/notes-nested-numbering` (Larchcast contributors)
+- Branch: `fix/notes-nested-numbering` (1 commit), fixes issue #57
 - Plan part: 6 (runtime port)
 
 ## Work
@@ -16,5 +16,5 @@ expectations, and add a test that fails on the old behavior.
 
 ## Done when
 
-The notes test fails without the fix and passes with it; credit @AlexanderWillner and link the source
+The notes test fails without the fix and passes with it; credit Larchcast contributors and link the source
 PR. The compatibility doc and `MODIFICATIONS.md` record the change.

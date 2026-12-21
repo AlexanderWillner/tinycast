@@ -11,8 +11,9 @@ a supported release.
 Report privately through GitHub: open the repository's **Security** tab and choose
 **Report a vulnerability**, or use
 <https://github.com/larchcast/larchcast/security/advisories/new>. If private reporting is
-unavailable, email <info@netcee.de> with "Security" in the subject. Please do not disclose a
-vulnerability publicly until a fix is available.
+unavailable, contact the maintainers through
+<https://github.com/larchcast/larchcast/discussions> without disclosing vulnerability details.
+Please do not disclose a vulnerability publicly until a fix is available.
 
 Include:
 

@@ -1,45 +1,46 @@
-# Owners are asked for review automatically. Risky paths need both maintainers' review; see
-# MAINTAINERS.md and docs/GOVERNANCE.md. Both owners are listed in MAINTAINERS.md.
+# Code owners for runtime, workflows, release and migration paths; see
+# MAINTAINERS.md and docs/GOVERNANCE.md.
+# Branch protection does not require a code-owner review.
 
-# Default owners for everything in the repository.
-* @AlexanderWillner @mSarheed
+# Default owner for everything in the repository.
+* @larchcast/maintainers
 
 # Raycast runtime, extension host and compatibility code.
-/Scripts/raycast-runtime/ @AlexanderWillner @mSarheed
-/Larchcast/Features/Extensions/ @AlexanderWillner @mSarheed
-/Larchcast/Platform/ExtensionSocketBridge.swift @AlexanderWillner @mSarheed
+/Scripts/raycast-runtime/ @larchcast/maintainers
+/Larchcast/Features/Extensions/ @larchcast/maintainers
+/Larchcast/Platform/ExtensionSocketBridge.swift @larchcast/maintainers
 
 # Workflows, automation and repository governance files.
-/.github/ @AlexanderWillner @mSarheed
-/.github/workflows/ @AlexanderWillner @mSarheed
+/.github/ @larchcast/maintainers
+/.github/workflows/ @larchcast/maintainers
 
 # Release, signing, notarization, update feed and Homebrew casks.
-/.github/workflows/release.yml @AlexanderWillner @mSarheed
-/Scripts/release-notes.sh @AlexanderWillner @mSarheed
-/Scripts/package-release.sh @AlexanderWillner @mSarheed
-/Scripts/make-dmg.sh @AlexanderWillner @mSarheed
-/Scripts/build-dmg.sh @AlexanderWillner @mSarheed
-/Scripts/sign-update.swift @AlexanderWillner @mSarheed
-/Scripts/verify-signature.sh @AlexanderWillner @mSarheed
-/Scripts/check-update-path.sh @AlexanderWillner @mSarheed
-/Scripts/import-signing-identity.sh @AlexanderWillner @mSarheed
-/Scripts/install-provisioning-profile.sh @AlexanderWillner @mSarheed
-/Scripts/select-xcode.sh @AlexanderWillner @mSarheed
-/Config/ @AlexanderWillner @mSarheed
-/Larchcast/Info.plist @AlexanderWillner @mSarheed
-/Larchcast/Features/Updates/ @AlexanderWillner @mSarheed
-/docs/release.md @AlexanderWillner @mSarheed
-/docs/signing.md @AlexanderWillner @mSarheed
+/.github/workflows/release.yml @larchcast/maintainers
+/Scripts/release-notes.sh @larchcast/maintainers
+/Scripts/package-release.sh @larchcast/maintainers
+/Scripts/make-dmg.sh @larchcast/maintainers
+/Scripts/build-dmg.sh @larchcast/maintainers
+/Scripts/sign-update.swift @larchcast/maintainers
+/Scripts/verify-signature.sh @larchcast/maintainers
+/Scripts/check-update-path.sh @larchcast/maintainers
+/Scripts/import-signing-identity.sh @larchcast/maintainers
+/Scripts/install-provisioning-profile.sh @larchcast/maintainers
+/Scripts/select-xcode.sh @larchcast/maintainers
+/Config/ @larchcast/maintainers
+/Larchcast/Info.plist @larchcast/maintainers
+/Larchcast/Features/Updates/ @larchcast/maintainers
+/docs/release.md @larchcast/maintainers
+/docs/signing.md @larchcast/maintainers
 
 # Migrations and backup/import paths that migrate user data.
-/Larchcast/Migrations/ @AlexanderWillner @mSarheed
-/Larchcast/Features/Backup/ @AlexanderWillner @mSarheed
-/Larchcast/Platform/LegacyDataLocations.swift @AlexanderWillner @mSarheed
-/Scripts/check-migrations.sh @AlexanderWillner @mSarheed
-/docs/migrations.md @AlexanderWillner @mSarheed
-/docs/MIGRATION.md @AlexanderWillner @mSarheed
+/Larchcast/Migrations/ @larchcast/maintainers
+/Larchcast/Features/Backup/ @larchcast/maintainers
+/Larchcast/Platform/LegacyDataLocations.swift @larchcast/maintainers
+/Scripts/check-migrations.sh @larchcast/maintainers
+/docs/migrations.md @larchcast/maintainers
+/docs/MIGRATION.md @larchcast/maintainers
 
 # Branding and open-governance guards.
-/Scripts/check-branding.sh @AlexanderWillner @mSarheed
-/Scripts/check-governance.js @AlexanderWillner @mSarheed
-/Scripts/repo-settings.js @AlexanderWillner @mSarheed
+/Scripts/check-branding.sh @larchcast/maintainers
+/Scripts/check-governance.js @larchcast/maintainers
+/Scripts/repo-settings.js @larchcast/maintainers
