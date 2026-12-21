@@ -168,9 +168,9 @@ struct LauncherList: View {
             }
         }
         return Dictionary(
-            uniqueKeysWithValues: items.prefix(FavoriteSlots.itemCount).enumerated().compactMap { index, row in
+            items.prefix(FavoriteSlots.itemCount).enumerated().compactMap { index, row in
                 FavoriteSlots.digit(at: index).map { (row.id, $0) }
-            })
+            }, uniquingKeysWith: { first, _ in first })
     }
 
     var body: some View {
