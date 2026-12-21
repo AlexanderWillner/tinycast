@@ -6,6 +6,7 @@
 import { createHarness, bootConfig, describeTree } from "./test.mjs";
 import { createServer } from "node:net";
 import { statSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { transformSync } from "esbuild";
 import { runModuleFixtures } from "./modules-fixtures.mjs";
 import { runOAuthFixtures } from "./oauth-fixtures.mjs";
@@ -2320,7 +2321,7 @@ export async function runFixtures() {
   failures += await runAIFixtures();
 
   console.log(failures === 0 ? "\nAll runtime fixtures passed." : `\n${failures} check(s) failed.`);
-  if (import.meta.url === `file://${process.argv[1]}`) process.exit(failures === 0 ? 0 : 1);
+  if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) process.exit(failures === 0 ? 0 : 1);
   return failures;
 }
 
@@ -2339,4 +2340,4 @@ function findNode(tree, type) {
   return undefined;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) await runFixtures();
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) await runFixtures();
