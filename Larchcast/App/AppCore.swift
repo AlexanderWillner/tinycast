@@ -356,6 +356,7 @@ final class AppCore {
 
             clipboardCoordinator.applyEnabled()
             extensions.start(appIndex: appIndex, coordinator: extensionCoordinator)
+            extensions.setAIAccess(extensionAIAccess)
             extensionCoordinator.applyEnabled()
             fileSearchCoordinator.applyEnabled()
             windowSwitchCoordinator.applyEnabled()
@@ -839,6 +840,46 @@ final class AppCore {
             selection: selection, settings: aiSettings, subscription: chatGPTSubscription,
             installedAI: installedAI,
             guardrails: .permissiveContentTransformations)
+    }
+
+    /// `AI.ask` from a Raycast extension runs on the reader's own routes, never a hosted one.
+    private var extensionAIAccess: ExtensionAIAccess {
+        ExtensionAIAccess(
+            isAvailable: { [weak self] in
+                guard let self, self.settings.aiEnabled else { return false }
+                return self.extensionAISelection(for: nil) != nil
+            },
+            provider: { [weak self] model in
+                guard let self, self.settings.aiEnabled else {
+                    throw AIProviderError.unavailable(ExtensionAIBridge.offMessage)
+                }
+                guard let selection = self.extensionAISelection(for: model) else {
+                    throw AIProviderError.unavailable(
+                        String(localized: "Choose a default AI model in Settings."))
+                }
+                return try AIProviderFactory.make(
+                    selection: selection, settings: self.aiSettings,
+                    subscription: self.chatGPTSubscription, installedAI: self.installedAI)
+            })
+    }
+
+    /// Every route a picker offers, so a model id an extension names maps onto one the reader has.
+    private func extensionAISelection(for requestedModel: String?) -> AIModelSelection? {
+        let candidates = AIModelOption.availableGroups(
+            settings: aiSettings, subscription: chatGPTSubscription, installedAI: installedAI
+        )
+        .flatMap(\.options)
+        .map { option in
+            var provider: AIProviderKind?
+            if case .api(let connection, _, _) = option.selection {
+                provider = aiSettings.connection(id: connection)?.provider
+            }
+            return RaycastAIModelMatch.Candidate(
+                selection: option.selection,
+                vendor: RaycastAIModelMatch.vendor(of: option.selection, provider: provider))
+        }
+        return RaycastAIModelMatch.choose(
+            requested: requestedModel, candidates: candidates, fallback: aiSettings.defaultModel)
     }
 
     // MARK: - Feature switches

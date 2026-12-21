@@ -34,6 +34,7 @@ enum SettingsWire {
     enum Reply: Codable, Sendable {
         case extensions(ExtensionCallResult)
         case mcp(MCPServerStatus?)
+        case mcpImport(MCPServerImport.Summary)
         case backupPreview(BackupPreview)
         case backupReport(BackupReport)
         case failure(String)
@@ -55,6 +56,7 @@ enum MCPSettingsCall: Codable, Sendable {
     case test(MCPServer, MCPSecretStore.Secrets)
     case save(MCPServer, MCPSecretStore.Secrets)
     case remove(UUID)
+    case importServers(String)
 }
 
 enum BackupSettingsCall: Codable, Sendable {

@@ -108,23 +108,28 @@ final class MCPCoordinator {
     }
 
     func invoke(_ call: AIToolCall, in chat: UUID) async -> AIToolResult {
-        guard let route = MCPToolName.parse(call.name),
-            let server = server(slug: route.slug),
-            let connection = manager.connection(slug: route.slug)
+        guard isActive, let route = manager.route(call.name),
+            let server = store.server(id: route.tool.serverID), server.isEnabled
         else {
             return .failure(call.id, "That tool is no longer connected.")
         }
-        guard await isPermitted(server, tool: route.tool, in: chat) else {
+        // The dialog and the call both name the tool as its server listed it, never the wire name.
+        guard await isPermitted(server, tool: route.tool.name, in: chat) else {
             return .failure(call.id, "The user declined this tool call.")
         }
         manager.markUsed()
         do {
-            let (content, isError) = try await connection.call(
-                route.tool, arguments: JSONValue(data: Data(call.arguments.utf8)) ?? .object([:]))
+            let (content, isError) = try await route.connection.call(
+                route.tool.name, arguments: JSONValue(data: Data(call.arguments.utf8)) ?? .object([:]))
             return AIToolResult(callID: call.id, content: content, isError: isError)
         } catch {
             return .failure(call.id, error.localizedDescription)
         }
+    }
+
+    /// The server a wire name belongs to, for a chat's per-server tool switches.
+    func serverSlug(forTool wireName: String) -> String? {
+        manager.route(wireName).map { $0.tool.serverSlug }
     }
 
     func signIn(_ server: MCPServer, credentials: MCPOAuth.Credentials) async throws {
@@ -173,6 +178,50 @@ final class MCPCoordinator {
         manager.disconnect(server.id)
         store.save(server)
         applyEnabled()
+    }
+
+    /// Servers read from pasted `mcpServers` JSON; answers how many were added and what was not.
+    func importServers(from text: String) throws -> MCPServerImport.Summary {
+        let entries = try MCPServerImport.parse(text)
+        let fresh = store.newEntries(in: entries)
+        let secrets = MCPSecretStore()
+        let staged = try Self.stageImport(
+            fresh,
+            saveSecrets: { try secrets.save($0, for: $1) },
+            removeSecrets: { try secrets.remove(for: $0) },
+            saveServer: { store.save($0) })
+        if staged.added > 0 { applyEnabled() }
+        return MCPServerImport.Summary(
+            added: staged.added, skipped: entries.count - fresh.count, dropped: staged.dropped)
+    }
+
+    /// Saves every credential before saving any server, rolling back on failure.
+    static func stageImport(
+        _ entries: [MCPServerImport.Entry],
+        saveSecrets: (MCPSecretStore.Secrets, UUID) throws -> Void,
+        removeSecrets: (UUID) throws -> Void,
+        saveServer: (MCPServer) -> Void
+    ) throws -> (added: Int, dropped: [String]) {
+        var written: [UUID] = []
+        do {
+            for entry in entries {
+                try saveSecrets(
+                    MCPSecretStore.Secrets(
+                        headerValue: entry.headerValue, environment: entry.environment),
+                    entry.server.id)
+                written.append(entry.server.id)
+            }
+        } catch {
+            for id in written { try? removeSecrets(id) }
+            throw MCPServerImport.Failure.credentials
+        }
+        for entry in entries { saveServer(entry.server) }
+        return (
+            entries.count,
+            entries.flatMap { entry in
+                entry.dropped.map { "\(entry.server.name): \($0)" }
+            }
+        )
     }
 
     func remove(_ id: UUID) throws {

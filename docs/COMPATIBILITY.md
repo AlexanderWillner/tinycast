@@ -1,7 +1,7 @@
 # Compatibility
 
 Larchcast keeps Tinycast's JavaScriptCore Raycast extension runtime and the extension host under
-`Larchcast/Features/Extensions/` (80 source files) with `Scripts/raycast-runtime/` (28 files). Keeping
+`Larchcast/Features/Extensions/` (82 source files) with `Scripts/raycast-runtime/` (31 files). Keeping
 Raycast extensions working is the main reason this fork exists. This page records what is measured,
 what is targeted, and what is not supported.
 
@@ -41,7 +41,7 @@ The upstream Tinycast v0.22.0 compatibility page recorded 32 of 37 extensions an
 | Raycast Arcade (`raycast-arcade`) | `17515b2545ff` | 6 | 6 | open |
 | Raycast Explorer (`raycast-explorer`) | `17515b2545ff` | 5 | 5 | open |
 | Reading Time (`reading-time`) | `17515b2545ff` | 1 | 1 | open |
-| Reassign (`reassign`) | `17515b2545ff` | 5 | 0 | javascript-error |
+| Reassign (`reassign`) | `17515b2545ff` | 5 | 0 | unsupported-api |
 | Search Browser (`search-browser`) | `17515b2545ff` | 5 | 5 | open |
 | SendAI (`send-ai`) | `17515b2545ff` | 13 | 0 | unsupported-api |
 | Spell (`spell`) | `17515b2545ff` | 1 | 1 | open |
@@ -64,43 +64,48 @@ The upstream Tinycast v0.22.0 compatibility page recorded 32 of 37 extensions an
 
 | Extension | Command | Status | Reason |
 | --------- | ------- | ------ | ------ |
-| `beeper` | `chat` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `beeper` | `unread-chats` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `beeper` | `awaiting-reply` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `beeper` | `contacts` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `beeper` | `search-messages` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `beeper` | `list-accounts` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `reassign` | `agenda` | failed | `javascript-error` TypeError: (0 , en.open) is not a function |
-| `reassign` | `add` | failed | `javascript-error` TypeError: (0 , gn.open) is not a function |
-| `reassign` | `ask` | failed | `javascript-error` TypeError: (0 , Me.open) is not a function |
-| `reassign` | `inbox` | failed | `javascript-error` TypeError: (0 , Me.open) is not a function |
-| `reassign` | `search` | failed | `javascript-error` TypeError: (0 , oe.open) is not a function |
-| `send-ai` | `buy-token` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `send-ai` | `transfer-spl` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `send-ai` | `get-wallet` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `send-ai` | `sell-token` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `send-ai` | `get-token-overview` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `send-ai` | `get-trending-tokens` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `send-ai` | `get-portfolio` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `send-ai` | `create-dca` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `send-ai` | `create-limit-order` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `send-ai` | `show-limit-orders` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `send-ai` | `show-dca-orders` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `send-ai` | `launch-token` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `send-ai` | `transaction-history` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `sublime` | `save-link` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `sublime` | `save-file` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `sublime` | `search-library` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `sublime` | `search-collections` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `sublime` | `see-related` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `sublime` | `save-text` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `twelfth` | `today` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `twelfth` | `search-products` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
-| `twelfth` | `projects` | failed | `unsupported-api` Error: "harness: no async stub for oauth.getTokens" |
+| `beeper` | `chat` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `beeper` | `unread-chats` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `beeper` | `awaiting-reply` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `beeper` | `contacts` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `beeper` | `search-messages` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `beeper` | `list-accounts` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `reassign` | `agenda` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `reassign` | `add` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `reassign` | `ask` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `reassign` | `inbox` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `reassign` | `search` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `send-ai` | `buy-token` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `send-ai` | `transfer-spl` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `send-ai` | `get-wallet` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `send-ai` | `sell-token` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `send-ai` | `get-token-overview` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `send-ai` | `get-trending-tokens` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `send-ai` | `get-portfolio` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `send-ai` | `create-dca` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `send-ai` | `create-limit-order` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `send-ai` | `show-limit-orders` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `send-ai` | `show-dca-orders` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `send-ai` | `launch-token` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `send-ai` | `transaction-history` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `sublime` | `save-link` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `sublime` | `save-file` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `sublime` | `search-library` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `sublime` | `search-collections` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `sublime` | `see-related` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `sublime` | `save-text` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `twelfth` | `today` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `twelfth` | `search-products` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `twelfth` | `projects` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
 <!-- compat:measured:end -->
 
-The target after the planned runtime fixes is 34 / 37 extensions and at least 125 / 147 view
-commands. A target is a goal, not a measurement: it counts only once a measured run confirms it.
+The target after parts 6 and 9 was 34 / 37 extensions and at least 125 / 147 view commands. The
+measured run after this wave remains 32 / 37 extensions and 114 / 147 view commands: all five
+remaining extensions (`beeper`, `reassign`, `send-ai`, `sublime`, `twelfth`) start an OAuth sign-in
+before their first screen, and the corpus runs with no signed-in account. The got Node-semantics,
+MCP and AI fixes are covered by their fixtures and Swift tests; none of them reaches these five
+OAuth-gated first screens. A target is a goal, not a measurement: it counts only once a measured run
+confirms it.
 
 ## Run the matrix
 
@@ -120,8 +125,9 @@ environment variables and how to add a fixture.
 
 These Raycast APIs remain unsupported or deliberately refused in the first beta:
 
-- **AI**: `AI.ask`, `AI.Model` and `canAccess` support arrives with the compatibility wave; a key is
-  never sent to an upstream server.
+- **AI**: `AI.ask`, `AI.Model` and `canAccess(AI)` run on the user's configured Settings → AI routes;
+  a provider key is never sent to an upstream server. Unsupported Raycast-only models fall back to
+  the reader's closest route or default.
 - **BrowserExtension**: unsupported.
 - **WindowManagement**: unsupported.
 - **TLS**: `tls` still refuses (an inert `TLSSocket` exists for module import compatibility).
@@ -138,7 +144,7 @@ The full API table lives in [`docs/features/extensions.md`](features/extensions.
 
 | Layer | What it checks | When |
 | ----- | -------------- | ---- |
-| L1 JS fixtures | `node Scripts/raycast-runtime/fixtures.mjs`, `modules-fixtures.mjs`, `oauth-fixtures.mjs` (180 checks) | Every PR |
+| L1 JS fixtures | `node Scripts/raycast-runtime/fixtures.mjs`, `modules-fixtures.mjs`, `oauth-fixtures.mjs` (342 checks) | Every PR |
 | L2 Swift tests | `xcodebuild test` on the `Larchcast` scheme (`LarchcastTests`) | Every PR |
 | L3 Guards | Required runtime files and markers, no removal/cleanup commits (#2143, #2144), no upstream identity outside attribution, no StoreKit/App Store/payment code, branding and docs preflight | Every PR |
 | L4 Compatibility corpus | Pinned 37 extensions and 147 view commands on a disposable profile | PRs touching runtime, corpus or runner; weekly schedule; manual dispatch |

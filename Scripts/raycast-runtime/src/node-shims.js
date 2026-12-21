@@ -379,7 +379,7 @@ function fsMode(mode) {
 }
 
 const FILE_STREAM_CHUNK = 64 * 1024;
-const FS_CONSTANTS = { F_OK: 0, R_OK: 4, W_OK: 2, X_OK: 1, O_RDONLY: 0, O_WRONLY: 1, O_RDWR: 2, O_APPEND: 8, O_NOFOLLOW: 256, O_CREAT: 512, O_TRUNC: 1024, O_EXCL: 2048 };
+const FS_CONSTANTS = { F_OK: 0, R_OK: 4, W_OK: 2, X_OK: 1, O_RDONLY: 0, O_WRONLY: 1, O_RDWR: 2, O_APPEND: 8, O_NONBLOCK: 4, O_NOFOLLOW: 256, O_CREAT: 512, O_TRUNC: 1024, O_EXCL: 2048 };
 const { O_RDONLY, O_WRONLY, O_RDWR, O_APPEND, O_CREAT, O_TRUNC, O_EXCL } = FS_CONSTANTS;
 const OPEN_FLAGS = {
   r: O_RDONLY, "r+": O_RDWR,
@@ -649,6 +649,18 @@ function promisify1(syncFn) {
 }
 
 const fsPromises = {
+  open: async (file, flags = "r", mode = 0o666) => {
+    const fd = fs.openSync(file, flags, mode);
+    let closed = false;
+    return {
+      fd,
+      async close() {
+        if (closed) return;
+        closed = true;
+        fs.closeSync(fd);
+      },
+    };
+  },
   readFile: promisify1(fs.readFileSync),
   writeFile: promisify1(fs.writeFileSync),
   appendFile: promisify1(fs.appendFileSync),
@@ -1337,16 +1349,40 @@ class ClientRequest extends EventEmitter {
     this._headers.delete(String(name).toLowerCase());
   }
 
-  write(chunk) {
-    this._chunks.push(Buffer.from(chunk));
+  write(chunk, encoding, callback) {
+    if (typeof encoding === "function") {
+      callback = encoding;
+      encoding = undefined;
+    }
+    this._chunks.push(
+      typeof chunk === "string"
+        ? Buffer.from(chunk, typeof encoding === "string" ? encoding : "utf8")
+        : Buffer.from(chunk),
+    );
+    if (callback) queueMicrotask(() => callback(null));
     return true;
   }
 
-  end(chunk) {
-    if (chunk !== undefined && chunk !== null) this.write(chunk);
+  end(chunk, encoding, callback) {
+    if (typeof chunk === "function") {
+      callback = chunk;
+      chunk = undefined;
+      encoding = undefined;
+    } else if (typeof encoding === "function") {
+      callback = encoding;
+      encoding = undefined;
+    }
+    if (chunk !== undefined && chunk !== null) this.write(chunk, encoding);
+    if (callback) this.once("finish", callback);
     this._implicitHeader();
     this.writableEnded = true;
     this._send();
+    if (!this._finishScheduled) {
+      this._finishScheduled = true;
+      queueMicrotask(() => {
+        if (!this._destroyed) this.emit("finish");
+      });
+    }
     return this;
   }
 
@@ -1733,6 +1769,7 @@ const httpLike = (name) =>
     validateHeaderName,
     validateHeaderValue,
     IncomingMessage,
+    ServerResponse: makeUnsupported("http.ServerResponse"),
     ClientRequest,
     Agent,
     globalAgent: new Agent(),

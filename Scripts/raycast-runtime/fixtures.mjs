@@ -364,6 +364,107 @@ module.exports.default = () => {
 };
 `;
 
+// got drives these directly: http-timer prepends a once listener, the Request Duplex asks for
+// highWaterMark 0, get-stream pipelines it, and @szmarczak/http-timer ends with a callback.
+const gotRuntimeSource = `
+import http from "node:http";
+import { EventEmitter } from "node:events";
+import { Duplex, PassThrough, Readable, pipeline } from "node:stream";
+
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export default async function Command() {
+  const emitter = new EventEmitter();
+  const prependOrder = [];
+  emitter.on("tick", () => prependOrder.push("on"));
+  emitter.prependOnceListener("tick", () => prependOrder.push("once-first"));
+  emitter.prependOnceListener("tick", () => prependOrder.push("once-second"));
+  emitter.emit("tick");
+  emitter.emit("tick");
+
+  const snapshot = {};
+  for (const key of Object.keys(http)) snapshot[key] = http[key];
+  const ServerResponse = snapshot.ServerResponse;
+
+  const send = (setup) => new Promise((resolve, reject) => {
+    const events = [];
+    const request = new http.ClientRequest("http://example.test/upload", { method: "POST", headers: {} });
+    let sentHex = "";
+    request._send = () => { sentHex = Buffer.concat(request._chunks).toString("hex"); };
+    request.on("finish", () => events.push("finish"));
+    request.on("error", reject);
+    setup(request, events, () => resolve({ sentHex, events }));
+  });
+
+  const endOnly = await send((request, events, done) => {
+    request.end(() => { events.push("callback"); done(); });
+  });
+  const encoded = await send((request, events, done) => {
+    request.end("caf\u00e9", "latin1", () => { events.push("callback"); done(); });
+  });
+  const writeThenEnd = await send((request, events, done) => {
+    request.write("ok", () => events.push("write"));
+    request.end("!", () => { events.push("callback"); done(); });
+  });
+
+  const paused = new Readable({ read() {} });
+  let pausedEnded = false;
+  paused.on("end", () => { pausedEnded = true; });
+  paused.push("x");
+  paused.push(null);
+  await delay(5);
+  paused.read();
+  await delay(10);
+
+  let pulls = 0;
+  const zero = new Readable({
+    highWaterMark: 0,
+    read() {
+      pulls++;
+      this.push("zero");
+      this.push(null);
+    },
+  });
+  const zeroChunks = [];
+  zero.on("readable", () => {
+    let chunk;
+    while ((chunk = zero.read()) !== null) zeroChunks.push(chunk.toString());
+  });
+  zero.read();
+  await delay(10);
+
+  const source = new (class GotLikeRequest extends Duplex {
+    constructor() {
+      super({ highWaterMark: 0, read() {}, write(chunk, encoding, callback) { callback(); } });
+    }
+    pipe(destination, options) {
+      if (destination instanceof ServerResponse) throw new Error("unexpected server response");
+      return super.pipe(destination, options);
+    }
+  })();
+  const sink = new PassThrough();
+  const pipelineResult = await new Promise((resolve) => {
+    pipeline(source, sink, (error) => resolve(error ? error.message : "ok"));
+    source.push("piped");
+    source.push(null);
+  });
+  const piped = sink.read()?.toString();
+
+  globalThis.__gotRuntime = {
+    prependOrder,
+    serverResponse: typeof ServerResponse === "function",
+    endOnly,
+    encoded,
+    writeThenEnd,
+    pausedEnded,
+    pulls,
+    zeroChunks,
+    pipelineResult,
+    piped,
+  };
+};
+`;
+
 // isexe v3's POSIX check, which `which` runs on every PATH candidate.
 const isexeSource = `
 const fs = require("fs");
@@ -445,6 +546,58 @@ export default async function Command() {
     responseBlob: [responseBlob.size, responseBlob.type, await responseBlob.text()],
     domException: [abort.name, abort.message, abort instanceof Error, abort instanceof DOMException, new DOMException().name],
   };
+}
+`;
+
+const fsPromisesOpenSource = `
+import { closeSync, constants } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { open, rm, stat } from "node:fs/promises";
+
+export default async function Command() {
+  const base = "/tmp/larchcast-runtime-open-" + Math.random().toString(36).slice(2);
+  const path = base + ".txt";
+  const fifo = base + ".fifo";
+  const flags = constants.O_CREAT | constants.O_RDWR | constants.O_NONBLOCK | constants.O_NOFOLLOW | 0x20;
+  let first;
+  let second;
+  try {
+    first = await open(path, flags, 0o600);
+    const fd = first.fd;
+    let lockCode = "open";
+    try {
+      second = await open(path, flags, 0o600);
+      lockCode = "unlocked";
+    } catch (error) {
+      lockCode = error && error.code;
+    }
+    if (second) await second.close();
+    await first.close();
+    let closedCode = "still-open";
+    try {
+      closeSync(fd);
+    } catch (error) {
+      closedCode = error && error.code;
+    }
+    const reopened = await open(path, flags, 0o600);
+    await reopened.close();
+    execFileSync("/usr/bin/mkfifo", [fifo]);
+    const reader = await open(fifo, constants.O_RDONLY | constants.O_NONBLOCK);
+    await reader.close();
+    globalThis.__fsOpen = {
+      fd: Number.isInteger(fd) && fd >= 0,
+      lockCode,
+      closedCode,
+      reopened: true,
+      opened: (await stat(path)).isFile(),
+      fifoOpened: true,
+    };
+  } catch (thrown) {
+    globalThis.__fsOpen = { error: String((thrown && thrown.message) || thrown) };
+  } finally {
+    await rm(path, { force: true });
+    await rm(fifo, { force: true });
+  }
 }
 `;
 
@@ -1599,6 +1752,26 @@ export async function runFixtures() {
     check("ordinary listeners retain their receiver and repeated delivery", JSON.stringify(result?.ordinary) === "[[true,1],[true,2]]");
   });
 
+  await run("got's Node stream and HTTP semantics", gotRuntimeSource, "no-view", async (harness) => {
+    const result = harness.call("globalThis.__gotRuntime");
+    check("prependOnceListener runs before regular listeners and only once", JSON.stringify(result?.prependOrder) === '["once-second","once-first","on","on"]', JSON.stringify(result?.prependOrder));
+    check("http exposes ServerResponse for instanceof checks", result?.serverResponse === true);
+    check("end(callback) fires finish before its callback", JSON.stringify(result?.endOnly) === '{"sentHex":"","events":["finish","callback"]}', JSON.stringify(result?.endOnly));
+    check("end(chunk, encoding, callback) encodes the chunk", result?.encoded?.sentHex === "636166e9", JSON.stringify(result?.encoded));
+    check("write and end callbacks observe finish", JSON.stringify(result?.writeThenEnd) === '{"sentHex":"6f6b21","events":["write","finish","callback"]}', JSON.stringify(result?.writeThenEnd));
+    check("paused read emits end after draining EOF", result?.pausedEnded === true);
+    check("highWaterMark zero still pulls from _read", result?.pulls >= 1 && JSON.stringify(result?.zeroChunks) === '["zero"]', JSON.stringify({ pulls: result?.pulls, chunks: result?.zeroChunks }));
+    check("pipeline works across an instanceof ServerResponse check", result?.pipelineResult === "ok" && result?.piped === "piped", JSON.stringify({ result: result?.pipelineResult, piped: result?.piped }));
+  }, { settle: 500 });
+
+  await run("fs/promises open returns a closable FileHandle", fsPromisesOpenSource, "no-view", async (harness) => {
+    const result = harness.call("globalThis.__fsOpen");
+    check("fs/promises.open resolves a numeric descriptor", result?.fd === true, JSON.stringify(result));
+    check("a held non-blocking lock refuses a second open", ["EAGAIN", "EWOULDBLOCK"].includes(result?.lockCode), JSON.stringify(result));
+    check("closing the handle closes the descriptor", result?.closedCode === "EBADF", JSON.stringify(result));
+    check("the file reopens and a FIFO opens without blocking", result?.reopened === true && result?.opened === true && result?.fifoOpened === true, JSON.stringify(result));
+  }, { settle: 500 });
+
   await run("which/isexe sees the user's ids and file owners", isexeSource, "no-view", async (harness) => {
     const result = harness.call("globalThis.__isexe");
     const hostIds = [process.getuid(), process.getgid(), process.geteuid(), process.getegid(), process.getgroups()];
@@ -2142,6 +2315,9 @@ export async function runFixtures() {
 
   await runModuleFixtures(check);
   await runOAuthFixtures(check);
+
+  const { runAIFixtures } = await import("./ai-fixtures.mjs");
+  failures += await runAIFixtures();
 
   console.log(failures === 0 ? "\nAll runtime fixtures passed." : `\n${failures} check(s) failed.`);
   if (import.meta.url === `file://${process.argv[1]}`) process.exit(failures === 0 ? 0 : 1);

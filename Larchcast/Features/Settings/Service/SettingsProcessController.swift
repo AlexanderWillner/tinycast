@@ -328,6 +328,8 @@ final class SettingsProcessController {
             unsavedMCPServers.remove(server.id)
         case .remove(let id):
             try coordinator.remove(id)
+        case .importServers(let text):
+            return .mcpImport(try coordinator.importServers(from: text))
         }
         return .mcp(nil)
     }

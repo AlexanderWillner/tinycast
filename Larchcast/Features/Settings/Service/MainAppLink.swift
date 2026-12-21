@@ -83,6 +83,13 @@ final class MainAppLink {
         return status
     }
 
+    func importMCP(from text: String) async throws -> MCPServerImport.Summary {
+        guard case .mcpImport(let summary) = try await request(.mcp(.importServers(text))) else {
+            throw CocoaError(.coderReadCorrupt)
+        }
+        return summary
+    }
+
     func prepareBackup(at url: URL) async throws -> BackupPreview {
         guard case .backupPreview(let preview) = try await request(.backup(.prepare(url))) else {
             throw CocoaError(.coderReadCorrupt)
