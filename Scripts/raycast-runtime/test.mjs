@@ -341,8 +341,6 @@ async function stubHostCall(api, method, args) {
   switch (`${api}.${method}`) {
     case "storage.get":
       return null;
-    case "oauth.getTokens":
-      return null;
     case "storage.all":
       return {};
     case "clipboard.readText":

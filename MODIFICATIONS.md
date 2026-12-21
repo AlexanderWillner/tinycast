@@ -89,8 +89,7 @@ The complete path list relative to `v0.22.0` is at the end of this file.
   configured Settings → AI routes, with streaming progress, cancellation, model matching and
   temperature retries; no provider key is sent to an upstream server. Added JS and Swift tests.
 - Added `fs/promises.open` with a closable handle, `fs.constants.O_NONBLOCK`, and Node-style
-  lock flags alongside `O_NONBLOCK` (blocking lock flags are refused with `EINVAL`); defaulted
-  the test harness `oauth.getTokens` to an empty account, and rebuilt
+  lock flags alongside `O_NONBLOCK` (blocking lock flags are refused with `EINVAL`), and rebuilt
   `Larchcast/Resources/RaycastRuntime.generated.js`.
 - Reran the pinned compatibility corpus: 32 of 37 extensions and 114 of 147 view commands render.
   The 34/37 and 125/147 target is not met because the five remaining extensions (`beeper`,
