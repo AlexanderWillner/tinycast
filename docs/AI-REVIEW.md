@@ -30,10 +30,11 @@ Larchcast does not rely on that plan. The free open-source plan needs no payment
 setup or repository secret.
 
 Every pull request event CodeRabbit evaluates can use one included review: opening a pull request,
-a reviewed push, a force-push or reopen, marking a draft ready, editing a file in the web interface,
-or posting `@coderabbitai review` or `@coderabbitai full review`. Pushing several commits together
-counts as one review. The configuration reduces use by skipping drafts and `WIP` or `Draft` titles,
-pausing incremental reviews after 2 reviewed pushes, excluding generated and binary assets through
+a reviewed push, a force-push, rebase or reopen, marking a draft ready, editing a file in the web
+interface, GitHub's **Update branch** or **Resolve conflicts** button, or posting
+`@coderabbitai review` or `@coderabbitai full review`. Pushing several commits together counts as
+one review. The configuration reduces use by skipping drafts and `WIP` or `Draft` titles, pausing
+incremental reviews after 2 reviewed pushes, excluding generated and binary assets through
 `path_filters`, and leaving issue enrichment and planning off. The limits and included features can
 change; the linked CodeRabbit pages are authoritative.
 
@@ -54,8 +55,7 @@ request adds; fork pull requests read the file from the base branch.
 | Review style     | `reviews.profile: chill`, path instructions for Model files, Swift, JavaScript, `.github` and docs |
 | Excluded paths   | `Brand/**`, emoji keyword resources, the generated Raycast runtime and `**/*.generated.swift`    |
 | Knowledge base   | `AGENTS.md`, `docs/standards.md`, `docs/testing.md` and `docs/GOVERNANCE.md` as code guidelines   |
-| Privacy controls | `disable_cache: true`; web search off; learnings, issues and pull requests
-  limited to this repo; MCP, Jira and Linear disabled; automatic linking disabled                 |
+| Privacy controls | `disable_cache: true`; web search off; learnings, issues and pull requests limited to this repo; MCP, Jira and Linear disabled; automatic linking disabled |
 | Issues           | `issue_enrichment.auto_enrich.enabled: false`, `planning.enabled: false`, no automatic labels    |
 
 Review comments come from the `coderabbitai[bot]` account. Ask it to show the effective settings by
@@ -86,12 +86,18 @@ The configuration enforces that posture where CodeRabbit exposes a setting:
   `CodeRabbit` check run or commit status that could be required to merge.
 - Pre-merge checks are `warning` only, and `disable_cache: true` keeps its review cache off.
 
-Two platform behaviors are outside what YAML can remove. CodeRabbit's documented commands still
-exist: with Automatic Approvals off, a maintainer posting `@coderabbitai approve` resolves
-CodeRabbit threads without approving, and `@coderabbitai resolve` resolves CodeRabbit threads;
-neither is part of Larchcast's workflow, and maintainers resolve discussions themselves. Also, when
-a later push appears to fix a finding, CodeRabbit's hosted service can mark its own thread
-**Addressed in commit** by itself; see
+Some platform behaviors and commands are outside what YAML can remove. With Automatic Approvals
+off, a maintainer posting `@coderabbitai approve` resolves CodeRabbit threads without approving,
+and `@coderabbitai resolve` resolves CodeRabbit threads; a pull request author can still resolve
+one CodeRabbit thread by replying `@coderabbitai resolve` inside that thread even with
+`allow_author_approval: false`, although top-level author commands are blocked. Neither is part of
+Larchcast's workflow, and maintainers resolve discussions themselves. Users with write access can
+also post commands that change the pull request despite the finishing-touch settings:
+`@coderabbitai local commit` commits a proposed change to the branch and
+`@coderabbitai emit path instructions` opens a pull request that edits `.coderabbit.yaml`.
+Larchcast does not use those commands either; the configuration turns off only the automatic
+paths. Also, when a later push appears to fix a finding, CodeRabbit's hosted service can mark its
+own thread **Addressed in commit** by itself; see
 [what happens after a push](https://docs.coderabbit.ai/guides/code-review-overview#what-happens-to-review-comments-after-a-push).
 That is the bot closing its own comment, not an approval, merge or maintainer decision. Review
 approvals and merges stay with people.
@@ -123,10 +129,12 @@ installation.
 The GitHub App asks for read-and-write repository permissions for checks, contents, issues, pull
 requests, statuses and workflows, plus read-only actions, discussions, members and metadata; that is
 what lets it publish review comments and check information. This repository's configuration turns
-off the features that would write code, and no key or secret is supplied to the app. Code review
-content is processed by CodeRabbit's hosted service under its own privacy terms; do not put
-credentials in pull requests, issues or review comments, and keep private material out of this
-public repository. CodeRabbit can resolve addressed threads on a later push as noted above.
+off the automatic features that write code and its finishing touches, and no key or secret is
+supplied to the app; explicit commands such as `@coderabbitai local commit` and
+`@coderabbitai emit path instructions` can still write and are not used here. Code review content
+is processed by CodeRabbit's hosted service under its own privacy terms; do not put credentials in
+pull requests, issues or review comments, and keep private material out of this public repository.
+CodeRabbit can resolve addressed threads on a later push as noted above.
 
 To remove the reviewer, uninstall the app from the organization. There is no repository secret to
 rotate and `.coderabbit.yaml` simply stops having an effect.
