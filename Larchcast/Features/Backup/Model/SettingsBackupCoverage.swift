@@ -24,6 +24,7 @@ enum SettingsBackupCoverage {
         "calcNumberStyle": .calcNumberStyle,
         "interfaceSize": .interfaceSize,
         "compactMode": .compactMode,
+        "showWidgetsInCompactMode": .showWidgetsInCompactMode,
         "widgetLayout": .widgetLayout,
         "compactBarCommands": .compactBarCommands,
         "searchScopes": .searchScopes,

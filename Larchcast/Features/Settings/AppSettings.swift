@@ -264,6 +264,10 @@ final class AppSettings {
         didSet { defaults.set(compactMode, forKey: Key.compactMode.rawValue) }
     }
 
+    var showWidgetsInCompactMode: Bool {
+        didSet { defaults.set(showWidgetsInCompactMode, forKey: Key.showWidgetsInCompactMode.rawValue) }
+    }
+
     var widgetLayout: WidgetLayout {
         didSet { defaults.set(try? JSONEncoder().encode(widgetLayout), forKey: Key.widgetLayout.rawValue) }
     }
@@ -822,6 +826,7 @@ final class AppSettings {
         case .calcNumberStyle: adopt(\.calcNumberStyle, from: stored)
         case .interfaceSize: adopt(\.interfaceSize, from: stored)
         case .compactMode: adopt(\.compactMode, from: stored)
+        case .showWidgetsInCompactMode: adopt(\.showWidgetsInCompactMode, from: stored)
         case .widgetLayout: adopt(\.widgetLayout, from: stored)
         case .weatherPlace: adopt(\.weatherPlace, from: stored)
         case .widgetFlight: adopt(\.widgetFlight, from: stored)
@@ -1012,6 +1017,7 @@ final class AppSettings {
         compactMode =
             defaults.object(forKey: Key.compactMode.rawValue) == nil
             || defaults.bool(forKey: Key.compactMode.rawValue)
+        showWidgetsInCompactMode = defaults.bool(forKey: Key.showWidgetsInCompactMode.rawValue)
         if let data = defaults.data(forKey: Key.widgetLayout.rawValue),
             let layout = try? JSONDecoder().decode(WidgetLayout.self, from: data), WidgetLayout.valid(layout)
         {

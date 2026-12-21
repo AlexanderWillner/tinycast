@@ -5,6 +5,7 @@ import SwiftUI
 
 struct WidgetsSettingsView: View {
     @Environment(AppSettings.self) private var settings
+    @Environment(SettingsNavigationState.self) private var navigation
     @State private var undo: Edit?
 
     private struct Edit {
@@ -36,6 +37,7 @@ struct WidgetsSettingsView: View {
                         .toggleStyle(.switch)
                     }
                 }
+                compactModeRow
                 if !layout.slots.isEmpty {
                     WidgetStrip(slots: layout.slots) { slot in
                         WidgetSample(
@@ -83,6 +85,28 @@ struct WidgetsSettingsView: View {
         .releasesFocusOnOutsideClick()
         .onChange(of: layout) {
             if undo?.after != layout { undo = nil }
+        }
+    }
+
+    private var compactModeRow: some View {
+        @Bindable var settings = settings
+        return VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
+            Toggle(isOn: $settings.showWidgetsInCompactMode) {
+                Text("Show Widgets in Compact Mode")
+                if settings.compactMode {
+                    Text("When search is empty, widgets replace the shortcut buttons.")
+                }
+            }
+            .toggleStyle(.switch)
+            .settingsEnabled(settings.compactMode)
+            if !settings.compactMode {
+                Button("Choose Compact in General → Window mode to enable this option.") {
+                    navigation.select(
+                        .general, revealing: .row(.generalAppearance, String(localized: "Window mode")))
+                }
+                .buttonStyle(.link)
+                .font(.caption)
+            }
         }
     }
 

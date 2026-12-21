@@ -12,7 +12,7 @@ struct WidgetPlaceholder: View {
         HStack(spacing: metrics.spacing.lg) {
             if status.icon == .play {
                 SymbolImage(
-                    name: "play.circle.fill", size: metrics.scaled(21), monochrome: true, fitsBounds: true
+                    name: "play.circle.fill", size: metrics.scaled(21), monochrome: true
                 )
                 .accessibilityHidden(true)
             }

@@ -25,6 +25,7 @@ enum AppSettingsKey: String, CaseIterable, Sendable {
     case calcNumberStyle = "calculatorNumberStyle"
     case interfaceSize = "interfaceSize"
     case compactMode = "compactMode"
+    case showWidgetsInCompactMode = "showWidgetsInCompactMode"
     case compactBarCommands = "compactBarCommands"
     case widgetLayout = "widgetLayout"
     case weatherPlace = "weatherPlace"
