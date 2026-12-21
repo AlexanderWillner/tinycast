@@ -145,6 +145,27 @@ export default function Command() {
 }
 `;
 
+const nullFormSource = `
+import { Form, ActionPanel, Action } from "@raycast/api";
+
+export default function Command() {
+  return (
+    <Form actions={<ActionPanel><Action.SubmitForm title="Save" onSubmit={(values) => { globalThis.__nullFormSubmitted = values; }} /></ActionPanel>}>
+      <Form.TextField id="cc" title="Cc" value={null} />
+      <Form.Checkbox id="flag" label="Flag" value={null} />
+      <Form.Dropdown id="role" title="Role" value={null}>
+        <Form.Dropdown.Item value="dev" title="Developer" />
+      </Form.Dropdown>
+      <Form.TagPicker id="tags" title="Tags" value={null}>
+        <Form.TagPicker.Item value="swift" title="Swift" />
+      </Form.TagPicker>
+      <Form.FilePicker id="files" title="Files" value={null} />
+      <Form.DatePicker id="when" title="When" value={null} />
+    </Form>
+  );
+}
+`;
+
 const navigationSource = `
 import { List, ActionPanel, Action, useNavigation, Detail } from "@raycast/api";
 
@@ -338,6 +359,71 @@ module.exports.default = () => {
     empty: Buffer.isBuffer(Buffer.allocUnsafeSlow(0)) && Buffer.allocUnsafeSlow(0).length === 0,
   };
 };
+`;
+
+const legacyBufferSource = `
+import { Buffer } from "node:buffer";
+import crypto from "node:crypto";
+
+export default function Command() {
+  const bytes = new Buffer("6869", "hex");
+  const text = new Buffer("hello", "utf8");
+  const zeros = new Buffer(3);
+  globalThis.__legacyBuffer = {
+    isBuffer: Buffer.isBuffer(zeros),
+    hex: bytes.toString("utf8"),
+    base64: text.toString("base64"),
+    zeros: Array.from(zeros),
+    hmac: crypto.createHmac("sha256", new Buffer(0)).update("data").digest("hex"),
+    hash: crypto.createHash("sha256").update("data").digest("hex"),
+  };
+}
+`;
+
+const structuredCloneSource = `
+export default async function Command() {
+  const source = {
+    regex: /a+b/gi,
+    date: new Date("2026-12-22T00:00:00Z"),
+    map: new Map([["key", { value: 7 }]]),
+    set: new Set([1, 2, 3]),
+    bytes: new Uint8Array([4, 5, 6]),
+    nested: { list: [1, undefined, "x"] },
+  };
+  source.self = source;
+  const copy = structuredClone(source);
+  let functionThrew = false;
+  try { structuredClone(() => {}); } catch (error) { functionThrew = error?.name === "DataCloneError"; }
+  globalThis.__structuredClone = {
+    regex: copy.regex instanceof RegExp && copy.regex.source === "a+b" && copy.regex.flags.includes("i") && copy.regex !== source.regex,
+    date: copy.date instanceof Date && copy.date.getTime() === source.date.getTime() && copy.date !== source.date,
+    map: copy.map instanceof Map && copy.map !== source.map && copy.map.get("key").value === 7 && copy.map.get("key") !== source.map.get("key"),
+    set: copy.set instanceof Set && copy.set !== source.set && copy.set.has(2),
+    bytes: copy.bytes instanceof Uint8Array && copy.bytes !== source.bytes && copy.bytes[1] === 5 && copy.bytes.buffer !== source.bytes.buffer,
+    cycle: copy.self === copy,
+    nested: copy.nested.list.length === 3 && copy.nested.list[1] === undefined && copy.nested !== source.nested,
+    functionThrew,
+  };
+}
+`;
+
+const decoderStreamSource = `
+export default async function Command() {
+  const source = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array([0x68, 0xc3]));
+      controller.enqueue(new Uint8Array([0xa9, 0x6c, 0x6c, 0x6f]));
+      controller.close();
+    },
+  });
+  let text = "";
+  for await (const chunk of source.pipeThrough(new TextDecoderStream())) text += chunk;
+  globalThis.__decoderStream = {
+    text,
+    encoding: new TextDecoderStream().encoding,
+    isFunction: typeof TextDecoderStream === "function",
+  };
+}
 `;
 
 const onceSource = `
@@ -1718,6 +1804,26 @@ export async function runFixtures() {
     );
   });
 
+  await run("Form null values fall back like unset fields", nullFormSource, "view", async (harness) => {
+    const form = findNode(harness.state.trees.at(-1), "Form");
+    const values = Object.fromEntries(form.children.map((child) => [child.props.id, child.props.value]));
+    check("null text becomes empty", values.cc === "", JSON.stringify(values));
+    check("null checkbox becomes false", values.flag === false, JSON.stringify(values));
+    check("null dropdown becomes empty", values.role === "", JSON.stringify(values));
+    check("null tag picker becomes empty", Array.isArray(values.tags) && values.tags.length === 0, JSON.stringify(values));
+    check("null file picker becomes empty", Array.isArray(values.files) && values.files.length === 0, JSON.stringify(values));
+    check("null date stays null", values.when === null, JSON.stringify(values));
+
+    const submit = findNode(harness.state.trees.at(-1), "Action");
+    harness.dispatch("s1", submit.props.onAction.$fn);
+    await wait();
+    const submitted = harness.call("globalThis.__nullFormSubmitted");
+    check("submit collects fallback values",
+      submitted?.cc === "" && submitted.flag === false && submitted.role === "" &&
+        submitted.tags?.length === 0 && submitted.files?.length === 0 && submitted.when === null,
+      JSON.stringify(submitted));
+  });
+
   await run("Navigation push and pop", navigationSource, "view", async (harness) => {
     const push = findNode(harness.state.trees.at(-1), "Action");
     harness.dispatch("s1", push.props.onAction.$fn);
@@ -1741,6 +1847,28 @@ export async function runFixtures() {
     check("slow allocations are zero-filled", JSON.stringify(result?.bytes) === "[0,0,0,0]");
     check("slow allocations do not share backing memory", result?.independent === true);
     check("zero-sized slow allocations remain Buffers", result?.empty === true);
+  });
+
+  await run("Buffer legacy constructor and empty HMAC key", legacyBufferSource, "no-view", async (harness) => {
+    const result = harness.call("globalThis.__legacyBuffer");
+    check("new Buffer(string, encoding) decodes like Buffer.from", result?.hex === "hi" && result?.base64 === "aGVsbG8=", JSON.stringify(result));
+    check("new Buffer(number) allocates a zero-filled Buffer", result?.isBuffer === true && JSON.stringify(result?.zeros) === "[0,0,0]", JSON.stringify(result));
+    check("an empty HMAC key is still HMAC", result?.hmac === "e528c4d99e6177f5841f712a143b90843299a4aa181a06501422d9ca862bd2a5", JSON.stringify(result));
+    check("createHash is unchanged", result?.hash === "3a6eb0790f39ac87c94f3856b2dd2c5d110e6811602261a9a923d3bb23adc8b7", JSON.stringify(result));
+  });
+
+  await run("structuredClone preserves structured values", structuredCloneSource, "no-view", async (harness) => {
+    const result = harness.call("globalThis.__structuredClone");
+    for (const [name, passed] of Object.entries(result ?? {})) {
+      check(`clones ${name}`, passed === true, JSON.stringify(result));
+    }
+    check("clones every structured value", Object.values(result ?? {}).every(Boolean), JSON.stringify(result));
+  });
+
+  await run("TextDecoderStream decodes split chunks", decoderStreamSource, "no-view", async (harness) => {
+    const result = harness.call("globalThis.__decoderStream");
+    check("decodes a multi-byte sequence split across chunks", result?.text === "héllo", JSON.stringify(result));
+    check("exposes the normalized encoding", result?.isFunction === true && result?.encoding === "utf-8", JSON.stringify(result));
   });
 
   await run("EventEmitter.once preserves the emitter receiver", onceSource, "no-view", async (harness) => {

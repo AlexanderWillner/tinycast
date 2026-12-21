@@ -265,7 +265,11 @@ final class ExtensionHostBridge: ExtensionHostAPI {
         case "read":
             var payload: [String: Any] = [:]
             if let text = NSPasteboard.general.string(forType: .string) { payload["text"] = text }
-            if let url = NSPasteboard.general.string(forType: .URL) { payload["file"] = url }
+            if let file = PasteboardFiles.firstURL(on: .general) {
+                payload["file"] = file.absoluteString
+            } else if let url = NSPasteboard.general.string(forType: .URL) {
+                payload["file"] = url
+            }
             return payload
 
         default:

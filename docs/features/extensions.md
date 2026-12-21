@@ -82,8 +82,10 @@ work is not in the interpreter, it's in the `@raycast/api` shim and the Node sur
 same either way. A bare `JSContext` has the full modern language (checked: `Object.groupBy`,
 `Array.fromAsync`, `Intl`, lookbehind regex) and nothing else, so the runtime supplies `console`,
 timers, `fetch`, `URL`, `URLSearchParams`, `Blob`/`File`/`FormData`, `DOMException`,
-`TextEncoder`/`TextDecoder`, `AbortController`, `Event`/`EventTarget`, `MessageChannel`/`MessagePort`,
+`TextEncoder`/`TextDecoder`/`TextDecoderStream`, `AbortController`, `Event`/`EventTarget`, `MessageChannel`/`MessagePort`,
 `atob`/`btoa`, `ReadableStream`/`WritableStream`/`TransformStream` and `structuredClone` itself.
+`TextDecoder` and `TextDecoderStream` carry incomplete UTF-8 sequences across chunks; `structuredClone`
+clones dates, regular expressions, maps, sets, typed arrays and cycles instead of a JSON round trip.
 
 ## The JS runtime
 
@@ -104,6 +106,10 @@ same arrangement as `EmojiData.generated.swift`: building Larchcast never needs 
 | `src/dgram.js`                                   | a UDP socket that answers one thing: an mDNS lookup of a `.local` name                                                 |
 | `src/net.js`                                     | a TCP client socket (`Socket`, `createConnection`) plus the pure address helpers                                       |
 | `src/url.js`, `src/punycode.js`, `src/buffer.js` | web/Node primitives JavaScriptCore lacks                                                                               |
+
+Launching the app disables JavaScriptCore's concurrent JIT (`JSC_useConcurrentJIT=false`): each retired
+JIT worker thread leaves a 512 KB arena behind, which accumulates when extension commands discard
+and recreate their context.
 
 Two host-call flavours:
 
@@ -324,7 +330,10 @@ screens hold (see [palette.md](palette.md)).
   never repeats an activation or submission. Space or ↵ toggles a checkbox and opens a file picker,
   ←/→ step a dropdown's value and a tag picker's chips, and a text area keeps ↑/↓ for its own lines so
   only ⇥ leaves it. A field marked `autoFocus`
-  is where the form opens, otherwise the first one. While a control holds focus
+  is where the form opens, otherwise the first one; the form re-states that focus after the first layout,
+  because SwiftUI drops a focus value set before the field's binding mounts. A supplied `value` of
+  `null` behaves like an absent value, so the field takes its fallback (`""`, `false`, `[]`, or `null`
+  for a date). While a control holds focus
   `PaletteState.isEditingField` is set, which is what keeps a bare backspace deleting text rather
   than backing out of the command. The footer's Actions half is drawn only when the panel holds more
   than the one action the ⌘↵ pill already runs, so a plain Submit-only form shows just the pill.
@@ -713,7 +722,8 @@ interval floor instead of sixty.
 `ShowInFinder`, `Trash`, `Push`, `SubmitForm`, `PickDate`). Deprecated aliases (`ActionPanel.Item`,
 `Form.DropdownItem`, `CopyToClipboardAction`, …) are present too: shipped bundles still use them.
 
-**APIs**: `Clipboard`, `LocalStorage`, `Cache`, `environment`, `getPreferenceValues`, `showToast`,
+**APIs**: `Clipboard` (`read()` reports the first file as a percent-encoded `file://` URL in `file`),
+`LocalStorage`, `Cache`, `environment`, `getPreferenceValues`, `showToast`,
 `showHUD`, `confirmAlert`, `closeMainWindow`, `popToRoot`, `clearSearchBar`, `open`, `trash`,
 `showInFinder`, `getApplications`, `getDefaultApplication`, `getFrontmostApplication`,
 `getSelectedText`, `getSelectedFinderItems`, `launchCommand`, `updateCommandMetadata`,
@@ -764,6 +774,8 @@ out a real `AsyncLocalStorage` and `AsyncResource` rather than a stub for the sa
 extends the latter at module scope, and running the callback in place is the whole of it here.
 
 `Buffer.allocUnsafeSlow` uses the same zero-filled, independent allocation as `allocUnsafe`.
+The legacy `new Buffer(string, encoding)` and `new Buffer(size)` forms decode and allocate like
+`Buffer.from` and `Buffer.alloc`; an empty HMAC key still runs HMAC rather than falling back to a hash.
 Its presence lets bundled `safe-buffer` select the modern Buffer API rather than calling the class
 as a legacy function. `EventEmitter.once` passes the emitter as the listener's receiver, like `on`,
 and removes the listener before invoking it; bundled duplex streams rely on that receiver at `end`.

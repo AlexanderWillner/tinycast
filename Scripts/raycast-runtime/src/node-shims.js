@@ -794,6 +794,7 @@ function cryptoError(message, code, ErrorType = Error) {
 class Hash {
   constructor(algorithm, hmacKeyBase64) {
     this._algorithm = String(algorithm).toLowerCase().replace(/-/g, "");
+    this._hmac = hmacKeyBase64 !== undefined;
     this._key = hmacKeyBase64;
     this._chunks = [];
   }
@@ -802,7 +803,7 @@ class Hash {
     return this;
   }
   digest(encoding) {
-    const base64 = hostCallSync("crypto", this._key ? "hmac" : "hash", [
+    const base64 = hostCallSync("crypto", this._hmac ? "hmac" : "hash", [
       this._algorithm,
       bytesToBase64(Buffer.concat(this._chunks)),
       this._key ?? null,

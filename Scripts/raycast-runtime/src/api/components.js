@@ -93,14 +93,15 @@ function useFormRegistration(id, value, setValue, storeValue) {
   return form;
 }
 
-/// A field's local value, or the controlled `value` prop when the extension supplies one.
+/// A field's local value, or the controlled `value` prop when the extension supplies a non-null one.
 function useFieldValue(props, fallback, restore) {
+  const supplied = props.value !== undefined && props.value !== null;
   const [local, setLocal] = useState(() => {
-    if (props.value !== undefined) return props.value;
+    if (supplied) return props.value;
     const stored = props.storeValue && props.id ? effects.storedFormValue(props.id) : undefined;
     return (stored == null ? undefined : restore(stored)) ?? props.defaultValue ?? fallback;
   });
-  const controlled = props.value !== undefined;
+  const controlled = supplied;
   const value = controlled ? props.value : local;
   const setValue = useCallback(
     (next) => {
