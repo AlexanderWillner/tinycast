@@ -2,7 +2,9 @@ import Testing
 
 @testable import Larchcast
 
-struct PaletteFilterTests {
+extension PaletteSuite {
+    @Suite("Filter")
+    struct PaletteFilterTests {
     struct Press: CustomTestStringConvertible, Sendable {
         let testDescription: String
         let mode: PaletteMode
@@ -79,5 +81,6 @@ struct PaletteFilterTests {
         #expect(
             PaletteFilterAction.resolve(collapsed: true, mode: mode, commandHasAccessory: true)
                 == .ignored)
+    }
     }
 }

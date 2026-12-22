@@ -320,15 +320,15 @@ licence. The room model, the layout and grid engines, arrangement reading, windo
 parking and its ledger, the pass that walks into a room, and the animated layout preview all
 follow that project. Every adapted file says so on its first line, with a link to the licence:
 
-- `Larchcast/Features/WindowManagement/Model/`: `Room.swift`, `RoomWindow.swift`,
+- `Larchcast/Features/WindowManagement/Rooms/Model/` includes `Room.swift`, `RoomWindow.swift`,
   `RoomLayoutKind.swift`, `RoomLayoutEngine.swift`, `RoomGrid.swift`, `RoomArrangement.swift`,
   `RoomWindowMatcher.swift`, `RoomParking.swift`, `RoomParkingLedger.swift`, `RoomPlan.swift` and
   `RoomMinimumSizeStore.swift`
-- `Larchcast/Features/WindowManagement/Service/`: `RoomRunner.swift`, `RoomWindowSweep.swift`, and
-  the window-number lookup in `AXWindowAccess.swift`
-- `Larchcast/Features/WindowManagement/UI/`: `RoomCoordinator.swift`, `RoomsScreen.swift`,
+- `Larchcast/Features/WindowManagement/Rooms/Service/` includes `RoomRunner.swift` and `RoomWindowSweep.swift`
+- The window-number lookup in `Larchcast/Features/WindowManagement/Service/AXWindowAccess.swift`
+- `Larchcast/Features/WindowManagement/Rooms/UI/` includes `RoomCoordinator.swift`, `RoomsScreen.swift`,
   `RoomPickerScreen.swift`, `RoomPreviewController.swift` and `RoomPreviewView.swift`
-- `Tests/WindowRoomTests.swift`, whose cases follow Rooms' own tests
+- `Tests/LarchcastTests/WindowManagement/WindowRoomTests.swift`, whose cases follow Rooms' own tests
 
 Its licence requires this notice to travel with the work:
 
@@ -365,9 +365,9 @@ block-ordered index with interned names, folder-only fields and parents taken fr
 live updates from FSEvents as a dead-entry bitset plus an overlay, and building the index out of
 process so its memory is returned. The files that follow it:
 
-- `Larchcast/Features/FileSearch/Service/`: `FileIndexCrawler.swift`, `FileIndexSnapshot.swift`,
-  `FileIndex.swift`, `FileSystemWatcher.swift` and `FileIndexer.swift`
-- `Larchcast/Features/FileSearch/Helper/FileIndexHelper.swift`
+- `Sources/FileIndexing/Index/` contains `FileIndexCrawler.swift`, `FileIndexSnapshot.swift` and `FileIndex.swift`
+- `Larchcast/Features/FileSearch/Service/` contains `FileSystemWatcher.swift` and `FileIndexer.swift`
+- `Helpers/FileIndexHelper/FileIndexHelper.swift`
 
 Its licence notice:
 

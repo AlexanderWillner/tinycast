@@ -3,8 +3,10 @@ import Testing
 
 @testable import Larchcast
 
-@MainActor
-struct PaletteNavigationTests {
+extension PaletteSuite {
+    @MainActor
+    @Suite("Navigation")
+    struct PaletteNavigationTests {
     nonisolated static let editors: [PaletteMode] = [
         .snippetEditor, .quicklinkEditor, .eventEditor, .customCommandEditor
     ]
@@ -43,11 +45,13 @@ struct PaletteNavigationTests {
         #expect(state.query == "clipboard")
         #expect(state.selection == 3)
         #expect(!state.canGoBack, "the restored screen is the root again")
-        #expect(state.restoredSelection == nil, "only editors restore a row")
+        #expect(state.restoredSelection == 3)
 
         #expect(!state.pop(), "a root has nowhere left to go")
         #expect(state.mode == .launcher, "a refused back step leaves the screen untouched")
         #expect(state.query == "clipboard")
+        state.query = "files"
+        #expect(state.restoredSelection == nil)
     }
 
     @Test func disablingEmojiClosesThePickerAndSkipsItOnTheWayBack() {
@@ -448,5 +452,6 @@ struct PaletteNavigationTests {
         state.notePointerMoved(to: Self.rest)
         state.notePointerMoved(to: CGPoint(x: Self.rest.x + 40, y: Self.rest.y))
         #expect(state.hoverDisarmToken == quiet)
+    }
     }
 }

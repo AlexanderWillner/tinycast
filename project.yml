@@ -1,4 +1,8 @@
 name: Larchcast
+configs:
+  Debug: debug
+  Release: release
+  EndToEnd: debug
 options:
   bundleIdPrefix: de.netcee.larchcast
   deploymentTarget:
@@ -30,6 +34,12 @@ settings:
       # Its own scheme too, so a link never lands in whichever channel macOS happens to pick.
       LARCHCAST_URL_SCHEME: larchcast-dev
       DICTATION_EXECUTABLE_NAME: Larchcast Dev Dictation
+    EndToEnd:
+      LARCHCAST_BUNDLE_IDENTIFIER: de.netcee.larchcast.app.dev.e2e
+      LARCHCAST_URL_SCHEME: larchcast-dev-e2e
+      DICTATION_EXECUTABLE_NAME: Larchcast Dev E2E Dictation
+      ENABLE_TESTABILITY: YES
+      SWIFT_COMPILATION_MODE: wholemodule
     Release:
       DICTATION_EXECUTABLE_NAME: Larchcast Dictation
       # Release-only: library validation refuses Debug's `.debug.dylib`, whose team never matches.
@@ -40,6 +50,14 @@ settings:
       STRIP_SWIFT_SYMBOLS: YES
       DEAD_CODE_STRIPPING: YES
 
+packages:
+  LarchcastWorkspace:
+    path: .
+  CalculatorEngine:
+    path: Packages/CalculatorEngine
+  SyntaxHighlighting:
+    path: Packages/SyntaxHighlighting
+
 schemes:
   Larchcast:
     build:
@@ -49,6 +67,15 @@ schemes:
       language: en
       targets:
         - LarchcastTests
+  LarchcastEndToEnd:
+    build:
+      targets:
+        Larchcast: all
+    test:
+      config: EndToEnd
+      language: en
+      targets:
+        - LarchcastEndToEndTests
 
 targets:
   Larchcast:
@@ -56,16 +83,12 @@ targets:
     platform: macOS
     sources:
       - path: Larchcast
-        # Helper-only sources: compiling them in would link Vision and PDFKit into the app.
+        type: syncedFolder
         excludes:
-          - Features/Clipboard/Service/ClipboardTextExtractor.swift
-          - Features/Clipboard/Service/ClipboardTextHelper.swift
-          - Features/Dictation/Helper
-          - Features/FileSearch/Helper
+          - Info.plist
+          - Larchcast.entitlements
+        explicitFolders:
           - Resources/EmojiKeywords
-      # A folder reference keeps the packs in their own directory, which `EmojiIndex` lists.
-      - path: Larchcast/Resources/EmojiKeywords
-        type: folder
       # AGPL files and third-party notices travel with the binary, not just the repo.
       - path: LICENSE
         buildPhase: resources
@@ -75,6 +98,7 @@ targets:
         buildPhase: resources
     configFiles:
       Debug: Config/Larchcast.xcconfig
+      EndToEnd: Config/Larchcast.xcconfig
     dependencies:
       - target: DictationHelper
         link: false
@@ -102,6 +126,14 @@ targets:
         copy:
           destination: wrapper
           subpath: Contents/Helpers
+      - package: CalculatorEngine
+      - package: SyntaxHighlighting
+      - package: LarchcastWorkspace
+        product: FileIndexing
+      - package: LarchcastWorkspace
+        product: DictationCore
+      - package: LarchcastWorkspace
+        product: ProcessIO
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: "$(LARCHCAST_BUNDLE_IDENTIFIER)"
@@ -121,27 +153,37 @@ targets:
         # Debug is its own channel, so a local build never corrupts the installed app's state.
         Debug:
           PRODUCT_NAME: Larchcast Dev
+        EndToEnd:
+          PRODUCT_NAME: Larchcast Dev E2E
 
   LarchcastTests:
     type: bundle.unit-test
     platform: macOS
     sources:
       - path: Tests/LarchcastTests
+        type: syncedFolder
         excludes:
           - Fixtures
-      # A folder reference keeps fixtures at their own paths inside the bundle.
-      - path: Tests/LarchcastTests/Fixtures
-        type: folder
-        buildPhase: resources
-      # Helper-only: the app never links Vision, PDFKit or Core ML.
-      - Larchcast/Features/Clipboard/Service/ClipboardTextExtractor.swift
-      - Larchcast/Features/Dictation/Helper/DictationTensor.swift
-      - Larchcast/Features/Dictation/Helper/DictationTokenizer.swift
-      - Larchcast/Features/Dictation/Helper/DictationMel.swift
+        explicitFolders:
+          - Fixtures
+      # Helper-only: compile these into the test target for the Xcode build.
+      - Helpers/ClipboardTextHelper/ClipboardTextExtractor.swift
+      - Helpers/DictationHelper/DictationTensor.swift
+      - Helpers/DictationHelper/DictationTokenizer.swift
+      - Helpers/DictationHelper/DictationMel.swift
     dependencies:
       - target: Larchcast
+      - package: LarchcastWorkspace
+        product: FileIndexing
+      - package: LarchcastWorkspace
+        product: DictationCore
+      - package: LarchcastWorkspace
+        product: ProcessIO
+      - package: CalculatorEngine
+      - package: SyntaxHighlighting
     configFiles:
       Debug: Config/Larchcast.xcconfig
+      EndToEnd: Config/Larchcast.xcconfig
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: "$(LARCHCAST_BUNDLE_IDENTIFIER).tests"
@@ -154,10 +196,11 @@ targets:
     type: tool
     platform: macOS
     sources:
-      - Larchcast/Features/Clipboard/Service/ClipboardTextExtractor.swift
-      - Larchcast/Features/Clipboard/Service/ClipboardTextHelper.swift
+      - path: Helpers/ClipboardTextHelper
+        type: syncedFolder
     configFiles:
       Debug: Config/Larchcast.xcconfig
+      EndToEnd: Config/Larchcast.xcconfig
     settings:
       base:
         # Pinned, or release.yml's PRODUCT_NAME renames the binary `ClipboardTextWorker` looks for.
@@ -169,16 +212,14 @@ targets:
     type: tool
     platform: macOS
     sources:
-      - Larchcast/Features/FileSearch/Helper/FileIndexHelper.swift
-      - Larchcast/Features/FileSearch/Model/FileSearchIgnoreList.swift
-      - Larchcast/Features/FileSearch/Model/FileSearchPolicy.swift
-      - Larchcast/Features/FileSearch/Model/FileSearchQuery.swift
-      - Larchcast/Features/FileSearch/Model/FileSearchResult.swift
-      - Larchcast/Features/FileSearch/Model/FileSearchScope.swift
-      - Larchcast/Features/FileSearch/Service/FileIndexCrawler.swift
-      - Larchcast/Features/FileSearch/Service/FileIndexSnapshot.swift
+      - path: Helpers/FileIndexHelper
+        type: syncedFolder
+    dependencies:
+      - package: LarchcastWorkspace
+        product: FileIndexing
     configFiles:
       Debug: Config/Larchcast.xcconfig
+      EndToEnd: Config/Larchcast.xcconfig
     settings:
       base:
         # Pinned like ClipboardTextHelper's: release.yml's PRODUCT_NAME would otherwise rename it.
@@ -191,20 +232,24 @@ targets:
     type: application
     platform: macOS
     info:
-      path: Larchcast/Features/Dictation/Helper/Info.plist
+      path: Helpers/DictationHelper/Info.plist
       properties:
         CFBundleName: "$(DICTATION_EXECUTABLE_NAME)"
         CFBundleDisplayName: "$(DICTATION_EXECUTABLE_NAME)"
         LSUIElement: true
     sources:
-      - Larchcast/Features/Dictation/Helper
-      - Larchcast/Features/Dictation/Model/DictationModel.swift
-      - Larchcast/Features/Dictation/Model/DictationAudioChunks.swift
-      - Larchcast/Features/Dictation/Model/DictationLanguage.swift
-      - Larchcast/Features/Dictation/Service/DictationWire.swift
-      - Larchcast/Platform/PipeFraming.swift
+      - path: Helpers/DictationHelper
+        type: syncedFolder
+        excludes:
+          - Info.plist
+    dependencies:
+      - package: LarchcastWorkspace
+        product: DictationCore
+      - package: LarchcastWorkspace
+        product: ProcessIO
     configFiles:
       Debug: Config/Larchcast.xcconfig
+      EndToEnd: Config/Larchcast.xcconfig
     settings:
       base:
         EXECUTABLE_NAME: "$(DICTATION_EXECUTABLE_NAME)"
@@ -214,3 +259,22 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: "$(LARCHCAST_BUNDLE_IDENTIFIER).dictation"
         SKIP_INSTALL: YES
         SWIFT_OPTIMIZATION_LEVEL: -O
+
+  LarchcastEndToEndTests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources:
+      - path: Tests/LarchcastEndToEndTests
+        type: syncedFolder
+        excludes:
+          - LarchcastEndToEndTests.entitlements
+    dependencies:
+      - target: Larchcast
+    configFiles:
+      EndToEnd: Config/Larchcast.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(LARCHCAST_BUNDLE_IDENTIFIER).uitests"
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Larchcast
+        CODE_SIGN_ENTITLEMENTS: Tests/LarchcastEndToEndTests/LarchcastEndToEndTests.entitlements

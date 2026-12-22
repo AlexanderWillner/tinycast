@@ -149,7 +149,7 @@ requirement.
 ## Developer ID stays in CI
 
 **The Developer ID identity stays a CI-only fact.** It is named in the release workflow's
-`SIGNING_IDENTITY` and nowhere else: `project.yml` keeps signing with `Larchcast Self-Signed`, so a
+`SIGNING_IDENTITY` and nowhere else: `Larchcast.xcodeproj` keeps signing with `Larchcast Self-Signed`, so a
 contributor builds with the one they created in §1: same name, their own key, never shared.
 
 macOS keys a TCC grant to the app's designated requirement, so a certificate renewal keeps

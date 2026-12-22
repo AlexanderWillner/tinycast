@@ -1,11 +1,18 @@
 import Darwin
 import SwiftUI
 
-@main
+#if !SWIFT_PACKAGE
+    @main
+#endif
+@MainActor
 enum LarchcastLaunch {
-    static func main() {
+    static func configureRuntimeEnvironment() {
         // JavaScriptCore's concurrent JIT leaks a 512 KB arena per retired extension worker.
         setenv("JSC_useConcurrentJIT", "false", 1)
+    }
+
+    static func main() {
+        configureRuntimeEnvironment()
         // A test host starts no app, so no suite ever runs under its hotkeys, monitors or prefs.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else {
             return NSApplication.shared.run()

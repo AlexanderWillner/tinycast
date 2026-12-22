@@ -1,10 +1,14 @@
+import CalculatorEngine
 import Foundation
 import Testing
 
+@testable import FileIndexing
 @testable import Larchcast
 
-@MainActor
-struct PaletteSelectionTests {
+extension PaletteSuite {
+    @MainActor
+    @Suite("Selection")
+    struct PaletteSelectionTests {
     @Test(arguments: [
         (0, 0, 0), (0, 7, 0), (1, 3, 0), (3, Int.min, 0), (3, -1, 0),
         (3, 1, 1), (3, 2, 2), (3, 3, 2), (3, Int.max, 2)
@@ -32,8 +36,10 @@ struct PaletteSelectionTests {
         #expect(list.entryStart == 0)
     }
 
-    @Test func aCalculatorCardCanBeTheOnlyRow() {
-        let answer = CalcResult(expression: "1+2", payload: .number(3))
+    @Test func aCalculatorCardCanBeTheOnlyRow() throws {
+        let answer = try #require(
+            CalcEngine.evaluate(
+                "1+2", now: Date(timeIntervalSince1970: 0), calendar: Calendar(identifier: .gregorian)))
         let list = LauncherScreen.makeRows(
             hasWidgets: false, card: .calc(answer), favorites: [], results: [], files: [], fallbacks: [])
         #expect(list.rows == [.calc(answer)])
@@ -92,5 +98,6 @@ struct PaletteSelectionTests {
         let url = home.appending(path: name)
         return AppEntry(
             id: kind == .application ? url.path : name, name: name, url: url, bundleID: nil, kind: kind)
+    }
     }
 }

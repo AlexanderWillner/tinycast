@@ -1,3 +1,4 @@
+import FileIndexing
 import Foundation
 
 /// What Search Files asks DigUp's `digup search` CLI, and how its JSON answer reads back.

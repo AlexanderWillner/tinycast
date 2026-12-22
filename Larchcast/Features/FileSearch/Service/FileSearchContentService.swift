@@ -1,4 +1,5 @@
 import CoreServices
+import FileIndexing
 import Foundation
 
 /// Content matches from DigUp's own index, through the CLI it ships. Larchcast indexes nothing.

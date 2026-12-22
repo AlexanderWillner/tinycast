@@ -1,3 +1,4 @@
+import FileIndexing
 import Foundation
 
 /// A screen's row to Quick AI on ⌘J, or to a new AI Chat chat, through their own staging.

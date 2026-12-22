@@ -13,9 +13,10 @@ FORMAT=$(xcrun --find swift-format 2>/dev/null)
 # A read loop rather than `mapfile`, which is bash 4 — macOS ships bash 3.2.
 files=()
 while IFS= read -r f; do files+=("$f"); done < <(
-    find Larchcast Tests -name '*.swift' ! -name '*.generated.swift' \
+    find Package.swift Larchcast Helpers Sources Tests Packages \( -name .build -o -name .swiftpm \) -prune -o \
+        -name '*.swift' ! -name '*.generated.swift' \
         ! -path 'Larchcast/DesignSystem/Scrolling/EdgeDissolve.swift' \
-        ! -path 'Larchcast/DesignSystem/Scrolling/ThinScrollbar.swift' | sort
+        ! -path 'Larchcast/DesignSystem/Scrolling/ThinScrollbar.swift' -print | sort
 )
 
 if [ "${1:-}" = "--check" ]; then

@@ -46,9 +46,10 @@ The Debug build has bundle ID `de.netcee.larchcast.app.dev`. It is ad-hoc signed
 ## Tests and checks
 
 ```sh
-./Scripts/lint.sh
-xcodebuild -project Larchcast.xcodeproj -scheme Larchcast -configuration Debug \
-  -derivedDataPath build/DerivedData test
+just check
+just lint
+just test
+just e2e   # isolated UI tests, requires an unlocked session
 ```
 
 ## Migration and compatibility

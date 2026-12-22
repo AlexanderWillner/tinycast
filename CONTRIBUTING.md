@@ -30,7 +30,8 @@ Read the [Code of Conduct](CODE_OF_CONDUCT.md) too. Read
 - An Apple silicon Mac with macOS 26 or later and Xcode 27. Run `./Scripts/setup-signing.sh` once
   so builds keep macOS permissions across rebuilds ([`docs/signing.md`](docs/signing.md) §1).
 - `open Larchcast.xcodeproj` → ⌘R. Debug builds are their own channel (`Larchcast Dev.app`).
-- After editing `project.yml`: `xcodegen generate`, commit the result. No SwiftPM.
+- Open the repository root in VS Code with the Swift extension for automatic indexing and the
+  Testing view. Xcode and SwiftPM include files added to the target's folder automatically.
 - Details: [`docs/development.md`](docs/development.md). Architecture:
   [`docs/architecture.md`](docs/architecture.md). Start at [`docs/`](docs/README.md).
 

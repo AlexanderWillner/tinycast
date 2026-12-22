@@ -32,10 +32,17 @@ build: project
 run: build
     open "build/DerivedData/Build/Products/Debug/Larchcast Dev.app"
 
-# Run the full test suite
+# Run the full test suite (app tests plus both local packages)
 test: project
     xcodebuild -project Larchcast.xcodeproj -scheme Larchcast -configuration Debug \
         -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath build/DerivedData test
+    swift test --filter 'CalculatorEngineTests|SyntaxHighlightingTests'
+
+# Run the isolated end-to-end UI tests
+e2e: project
+    xcodebuild -project Larchcast.xcodeproj -scheme LarchcastEndToEnd -configuration EndToEnd \
+        -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath build/DerivedData \
+        -parallel-testing-enabled NO test
 
 # Lint Swift, settings search, localizations and migrations
 lint:

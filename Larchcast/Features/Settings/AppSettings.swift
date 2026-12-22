@@ -1,6 +1,8 @@
 // Modified for the Larchcast fork on 2026-12-19.
 // Larchcast modifications Copyright (C) 2026 Larchcast contributors.
 // Based on Tinycast, Copyright (C) 2026 Abue Ammar, AGPL-3.0-or-later.
+import DictationCore
+import FileIndexing
 import SwiftUI
 
 /// Delay before a closed palette pops to root; an unset key reads as `.immediately`.

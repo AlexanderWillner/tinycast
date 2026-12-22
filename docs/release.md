@@ -6,7 +6,7 @@ the signing identity itself is in [signing.md](signing.md).
 ## Packaging a DMG locally
 
 ```sh
-./Scripts/build-dmg.sh            # -> build/Larchcast-<version>.dmg (version from project.yml)
+./Scripts/build-dmg.sh            # -> build/Larchcast-<version>.dmg (version from the app bundle)
 ./Scripts/build-dmg.sh 0.5.7      # -> build/Larchcast-0.5.7.dmg
 ```
 

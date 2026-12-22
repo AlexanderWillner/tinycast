@@ -1760,7 +1760,7 @@ function unsupportedModule(name, extras = {}) {
 const RESERVED_MEMBERS = new Set(["__esModule", "default", "then", "catch", "prototype", "constructor", "toJSON", "inspect", "valueOf", "toString", "length", "name"]);
 
 function makeUnsupported(label) {
-  const reason = `${label} is not supported in Larchcast extensions (no Node runtime). See docs/extensions.md.`;
+  const reason = `${label} is not supported in Larchcast extensions (no Node runtime). See docs/features/extensions.md.`;
   const Unsupported = class {
     constructor() {
       throw new Error(reason);

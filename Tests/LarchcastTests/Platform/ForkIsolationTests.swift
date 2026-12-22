@@ -1,3 +1,4 @@
+@testable import CalculatorEngine
 import Foundation
 import Testing
 
