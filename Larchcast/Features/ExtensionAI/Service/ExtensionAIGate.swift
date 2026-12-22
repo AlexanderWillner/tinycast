@@ -49,7 +49,8 @@ final class ExtensionAIGate: ExtensionAIHost {
         }
         guard let fallback = selection() else { throw ExtensionAIRefusal.noModel }
         let (route, provider) = try route(for: options["model"]?.stringValue, fallback: fallback)
-        if let wait = rateLimit.admit(name, at: Date()) {
+        let admittedAt = Date()
+        if let wait = rateLimit.admit(name, at: admittedAt) {
             throw ExtensionAIRefusal.rateLimited(seconds: max(1, Int(wait.rounded(.up))))
         }
         let temperature = ExtensionAIPolicy.temperature(
@@ -76,6 +77,7 @@ final class ExtensionAIGate: ExtensionAIHost {
                     request = retry
                     continue
                 }
+                if !answered { rateLimit.refund(name, at: admittedAt) }
                 throw error
             }
         }
@@ -137,12 +139,16 @@ final class ExtensionAIGate: ExtensionAIHost {
     private func answer(for name: String) async -> Bool? {
         if let pending = questions[name] { return await pending.value }
         let asking = Task {
+            defer { questions[name] = nil }
             let answer = await ask(name)
-            if let answer { settings.setGrant(answer, for: name) }
-            questions[name] = nil
+            if let answer, settings.grants[name] == nil { settings.setGrant(answer, for: name) }
             return answer
         }
         questions[name] = asking
-        return await asking.value
+        return await withTaskCancellationHandler {
+            await asking.value
+        } onCancel: {
+            asking.cancel()
+        }
     }
 }

@@ -66,6 +66,17 @@ struct ExtensionAITests {
         #expect(perHour.admit("fixture", at: start.addingTimeInterval(610)) != nil)
     }
 
+    @Test func aRefundedAdmissionDoesNotCount() {
+        var limit = ExtensionAIRateLimit()
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        #expect(limit.admit("fixture", at: start) == nil)
+        limit.refund("fixture", at: start)
+        for _ in 0..<10 {
+            #expect(limit.admit("fixture", at: start) == nil)
+        }
+        #expect(limit.admit("fixture", at: start.addingTimeInterval(1)) != nil)
+    }
+
     @Test func namedModelsResolveToTheClosestOfferedVendor() {
         let openAI = UUID()
         let anthropic = UUID()

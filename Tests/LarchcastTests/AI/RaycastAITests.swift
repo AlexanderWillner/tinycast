@@ -150,7 +150,10 @@ struct RaycastAITests {
     // MARK: - Extension gate
 
     @MainActor
-    private func makeGate(provider: ScriptedAIProvider, consent: Bool? = true) throws -> ExtensionAIGate {
+    private func makeGate(
+        provider: ScriptedAIProvider, consent: Bool? = true,
+        ask: (@MainActor (String) async -> Bool?)? = nil
+    ) throws -> ExtensionAIGate {
         let suite = "larchcast.extension-ai.\(UUID())"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defaults.removePersistentDomain(forName: suite)
@@ -164,7 +167,7 @@ struct RaycastAITests {
         extensionDefaults.removePersistentDomain(forName: suite + ".extensions")
         let gate = ExtensionAIGate(
             defaults: extensionDefaults, aiSettings: aiSettings, aiEnabled: { true },
-            ask: { _ in consent },
+            ask: ask ?? { _ in consent },
             makeProvider: { _ in provider })
         gate.settings.isEnabled = true
         return gate
@@ -226,6 +229,49 @@ struct RaycastAITests {
         }?.localizedDescription
         #expect(message == ExtensionAIRefusal.featureOff.localizedDescription)
         #expect(unused.requests.withLock { $0 }.isEmpty)
+    }
+
+    @MainActor
+    @Test func failedProviderCallsDoNotSpendTheRateLimit() async throws {
+        let provider = ScriptedAIProvider { _, _ in
+            .failure(AIProviderError.responseFailed("network down"))
+        }
+        let gate = try makeGate(provider: provider)
+        for _ in 0..<11 {
+            await #expect(throws: (any Error).self) {
+                _ = try await gate.ask(
+                    arguments: [.object(["prompt": .string("hi")])], extensionName: "fixture",
+                    actingForUser: true, progress: { _ in })
+            }
+        }
+        #expect(provider.requests.withLock { $0 }.count == 11)
+    }
+
+    @MainActor
+    @Test func settingsGrantIsNotOverwrittenByALateConsentAnswer() async throws {
+        let provider = ScriptedAIProvider { _, _ in .events([.text("ok"), .finished]) }
+        let gateBox = Mutex<ExtensionAIGate?>(nil)
+        let started = Mutex(false)
+        let gate = try makeGate(provider: provider) { _ in
+            started.withLock { $0 = true }
+            while gateBox.withLock({ $0?.settings.grants["fixture"] }) == nil {
+                await Task.yield()
+            }
+            return true
+        }
+        gateBox.withLock { $0 = gate }
+        let task = Task {
+            try await gate.ask(
+                arguments: [.object(["prompt": .string("hi")])], extensionName: "fixture",
+                actingForUser: true, progress: { _ in })
+        }
+        while !started.withLock({ $0 }) { await Task.yield() }
+        gate.settings.setGrant(false, for: "fixture")
+        await #expect(throws: ExtensionAIRefusal.self) {
+            _ = try await task.value
+        }
+        #expect(gate.settings.grants["fixture"] == false)
+        #expect(provider.requests.withLock { $0 }.isEmpty)
     }
 
     @MainActor

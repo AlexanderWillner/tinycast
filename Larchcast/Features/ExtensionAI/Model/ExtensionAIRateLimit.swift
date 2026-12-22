@@ -23,4 +23,10 @@ struct ExtensionAIRateLimit: Sendable {
         stamps[extensionName] = recent + [now]
         return nil
     }
+
+    /// Removes one admission that never reached a model answer, so a failed attempt costs no quota.
+    mutating func refund(_ extensionName: String, at date: Date) {
+        stamps[extensionName]?.removeAll { $0 == date }
+        if stamps[extensionName]?.isEmpty == true { stamps[extensionName] = nil }
+    }
 }

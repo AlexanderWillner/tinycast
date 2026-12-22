@@ -30,9 +30,10 @@ Settings → Extensions → AI; code is in `Features/ExtensionAI/`, with the JS 
   number clamps to 0–2; Gemini keeps its own default. A route that refuses temperature before any
   text arrives is asked once more without it.
 - **A per-extension limit.** Each extension gets 10 requests a minute and 100 an hour, counted in
-  memory after consent and routing; a relaunch starts the windows fresh.
-- **Every answer ends.** Leaving the command cancels the host call through the runtime's task
-  cancellation, and an abort rejects with `AbortError`. No prompt or answer is logged, stored or
+  memory after consent and routing; a call that fails before any text is refunded, and a relaunch
+  starts the windows fresh.
+- **Every answer ends.** Leaving the command cancels the host call and any open consent dialog
+  through the runtime's task cancellation, and an abort rejects with `AbortError`. No prompt or answer is logged, stored or
   shown in AI Chat; only tokens and cost a route reports join the existing usage accounting.
 - **The upstream touch is a seam.** `ExtensionHostBridge` routes `ai.ask` through
   `ExtensionAIHost`; `ExtensionAIGate` owns the gates, consent and route; `ExtensionAIBridge` was
