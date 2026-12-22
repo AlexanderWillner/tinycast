@@ -46,29 +46,117 @@ function stripYamlComment(line) {
   }
   return line;
 }
+function yamlScalar(raw) {
+  const value = raw.trim();
+  if (value === "true") return true;
+  if (value === "false") return false;
+  return value.replace(/^(["'])(.*)\1$/, "$2");
+}
+function yamlKeyValue(content) {
+  const match = content.match(/^(?:"([^"]+)"|'([^']+)'|([A-Za-z0-9_.-]+)):(?:\s*(.*))?$/);
+  if (!match) return null;
+  return { key: match[1] ?? match[2] ?? match[3], value: (match[4] ?? "").trim() };
+}
+function parseYamlBlock(lines, start, indent) {
+  return lines[start]?.content.startsWith("-")
+    ? parseYamlSequence(lines, start, indent)
+    : parseYamlMap(lines, start, indent);
+}
+function parseYamlMap(lines, start, indent) {
+  const node = {};
+  let index = start;
+  while (index < lines.length) {
+    const { indent: currentIndent, content } = lines[index];
+    if (currentIndent < indent) break;
+    if (currentIndent > indent) {
+      index += 1;
+      continue;
+    }
+    if (content.startsWith("-")) break;
+    const entry = yamlKeyValue(content);
+    if (!entry) {
+      index += 1;
+      continue;
+    }
+    if (entry.value) {
+      node[entry.key] = yamlScalar(entry.value);
+      index += 1;
+      continue;
+    }
+    const next = index + 1;
+    if (next < lines.length && lines[next].indent > currentIndent) {
+      const [child, end] = parseYamlBlock(lines, next, lines[next].indent);
+      node[entry.key] = child;
+      index = end;
+    } else {
+      node[entry.key] = null;
+      index = next;
+    }
+  }
+  return [node, index];
+}
+function parseYamlSequence(lines, start, indent) {
+  const node = [];
+  let index = start;
+  while (index < lines.length) {
+    const { indent: currentIndent, content } = lines[index];
+    if (currentIndent < indent) break;
+    if (currentIndent > indent) {
+      index += 1;
+      continue;
+    }
+    if (!content.startsWith("-")) break;
+    const rest = content.slice(1).trim();
+    if (!rest) {
+      const next = index + 1;
+      if (next < lines.length && lines[next].indent > currentIndent) {
+        const [child, end] = parseYamlBlock(lines, next, lines[next].indent);
+        node.push(child);
+        index = end;
+      } else {
+        node.push(null);
+        index = next;
+      }
+      continue;
+    }
+    const entry = yamlKeyValue(rest);
+    if (!entry) {
+      node.push(yamlScalar(rest));
+      index += 1;
+      continue;
+    }
+    const item = {};
+    if (entry.value) {
+      item[entry.key] = yamlScalar(entry.value);
+      index += 1;
+    } else {
+      const next = index + 1;
+      if (next < lines.length && lines[next].indent > currentIndent) {
+        const [child, end] = parseYamlBlock(lines, next, lines[next].indent);
+        item[entry.key] = child;
+        index = end;
+      } else {
+        item[entry.key] = null;
+        index = next;
+      }
+    }
+    if (index < lines.length && lines[index].indent > currentIndent) {
+      const [more, end] = parseYamlMap(lines, index, lines[index].indent);
+      Object.assign(item, more);
+      index = end;
+    }
+    node.push(item);
+  }
+  return [node, index];
+}
 function yamlMap(source) {
-  const root = {};
-  const stack = [{ indent: -1, node: root }];
+  const lines = [];
   for (const rawLine of source.split("\n")) {
     const line = stripYamlComment(rawLine);
     if (!line.trim()) continue;
-    const indent = line.match(/^\s*/)[0].length;
-    const match = line.trim().match(/^([A-Za-z0-9_.-]+):(?:\s*(.*))?$/);
-    if (!match) continue;
-    while (stack.length > 1 && stack[stack.length - 1].indent >= indent) stack.pop();
-    const parent = stack[stack.length - 1].node;
-    const [, key, raw = ""] = match;
-    const value = raw.trim();
-    if (!value) {
-      const child = {};
-      parent[key] = child;
-      stack.push({ indent, node: child });
-      continue;
-    }
-    parent[key] = value === "true" ? true : value === "false" ? false
-      : value.replace(/^(["'])(.*)\1$/, "$2");
+    lines.push({ indent: line.match(/^\s*/)[0].length, content: line.trim() });
   }
-  return root;
+  return lines.length ? parseYamlBlock(lines, 0, lines[0].indent)[0] : {};
 }
 function hasYamlKey(value, key) {
   if (!value || typeof value !== "object") return false;
@@ -150,9 +238,19 @@ for (const file of ["CONTRIBUTING.md", "MAINTAINERS.md", "docs/GOVERNANCE.md", "
 const coderabbit = yamlMap(text(".coderabbit.yaml"));
 const reviews = coderabbit.reviews ?? {};
 const approvals = reviews.auto_approvals ?? {};
+const autoReview = reviews.auto_review ?? {};
 check(coderabbit.language === "en-US", ".coderabbit.yaml: language en-US");
 check(approvals.enabled === false && approvals.allow_author_approval === false, ".coderabbit.yaml: automatic and author approvals off");
 check(!hasYamlKey(coderabbit, "request_changes_workflow"), ".coderabbit.yaml: no deprecated approval alias");
+check(autoReview.drafts === false, ".coderabbit.yaml: drafts skipped");
+check(
+  Array.isArray(autoReview.ignore_title_keywords)
+    && ["WIP", "Draft"].every((keyword) => autoReview.ignore_title_keywords.includes(keyword)),
+  ".coderabbit.yaml: draft title keywords skipped",
+);
+for (const filter of ["!Brand/**", "!Larchcast/Resources/EmojiKeywords/**", "!Larchcast/Resources/RaycastRuntime.generated.js", "!**/*.generated.swift"]) {
+  check(Array.isArray(reviews.path_filters) && reviews.path_filters.includes(filter), `.coderabbit.yaml: path filter ${filter}`);
+}
 for (const touch of ["unit_tests", "simplify", "autofix", "fix_ci", "resolve_merge_conflict"]) {
   check(reviews.finishing_touches?.[touch]?.enabled === false, `.coderabbit.yaml: ${touch} finishing touch off`);
 }
