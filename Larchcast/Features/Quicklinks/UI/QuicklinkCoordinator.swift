@@ -386,12 +386,15 @@ final class QuicklinkCoordinator {
     }
 
     /// A new quicklink already filled in, from a link; nothing is written until it is saved.
-    func createQuicklink(name: String, link: String, openWithBundleID: String?) {
+    func createQuicklink(
+        name: String, link: String, openWithBundleID: String?, iconSymbol: String? = nil
+    ) {
         guard settings.quicklinksEnabled else { return }
         let editor = QuicklinkEditorSession(quicklink: nil)
         editor.name = name
         editor.link = link
         editor.openWithBundleID = openWithBundleID
+        editor.iconSymbol = iconSymbol
         self.editor = editor
         effects.showPalette(.quicklinkEditor)
     }

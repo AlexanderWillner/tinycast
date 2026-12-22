@@ -58,6 +58,12 @@ enum ExtensionImage {
         }
     }
 
+    /// A quicklink's `icon` is a Raycast Icon value; store the SF Symbol the library draws.
+    static func quicklinkSymbol(for value: RenderValue?) -> String? {
+        guard let value, case .string(let icon) = value, icon.hasSuffix("-16") else { return nil }
+        return symbolName(forIcon: icon)
+    }
+
     /// Always resolves: a destructive action with no tint takes red, as a native menu does.
     static func actionIcon(
         _ value: RenderValue?, assetsPath: String?, isDark: Bool, isDestructive: Bool
