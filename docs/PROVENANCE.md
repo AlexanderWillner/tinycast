@@ -98,6 +98,16 @@ The ready-to-create issue files for these items are in
 repository exists. Decisions, rejected pieces and verification for Part 8 are recorded in
 [`PORTING.md`](PORTING.md).
 
+## Redcast Extension AI ports
+
+| Source | Author | Title | What Larchcast took |
+| ------ | ------ | ----- | ------------------- |
+| [`11c23ca5`](https://github.com/alesha-pro/redcast/commit/11c23ca547918b7f011c27fb208e35c519cc53a5) | Alexey Fateev | Spend extension AI only in a command the user opened | Origin gates and context origin propagation |
+| [`dcce7c09`](https://github.com/alesha-pro/redcast/commit/dcce7c09fbb11fb2b55e86d49bb0b74ff42e113b) | Alexey Fateev | Keep only a chosen answer to an extension's AI question | Per-extension consent and grant store |
+| [`9a221c99`](https://github.com/alesha-pro/redcast/commit/9a221c9938f8761037587b91ee26143a33edbd02) | Alexey Fateev | Honour an extension's requested AI model and creativity | Model routing, creativity levels and dangling-route repair |
+| [`975ecda4`](https://github.com/alesha-pro/redcast/commit/975ecda4c32fa0404dfdbe1b77bfee5e0b44b190) | Alexey Fateev | Let a menu-bar item's action use extension AI | Menu-bar action origin gate |
+| [`01831ac4`](https://github.com/alesha-pro/redcast/commit/01831ac4d0b1b8cb979742434279a128681b0507) | Alexey Fateev | Answer AI.experimental_decide with the extension model | `experimental_decide` and fixtures |
+
 ## Redcast ports
 
 Selected commits from [alesha-pro/redcast](https://github.com/alesha-pro/redcast) by Alexey Fateev

@@ -147,32 +147,48 @@ struct RaycastAITests {
         #expect(compatibleLow["temperature"] as? Double == 0)
     }
 
-    // MARK: - Extension bridge
+    // MARK: - Extension gate
+
+    @MainActor
+    private func makeGate(provider: ScriptedAIProvider, consent: Bool? = true) throws -> ExtensionAIGate {
+        let suite = "larchcast.extension-ai.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        let aiSettings = AISettingsStore(defaults: defaults)
+        let connection = AIConnection(
+            id: UUID(), name: "test", provider: .openAI, baseURL: "https://example.com/v1",
+            models: ["gpt-4o-mini"])
+        aiSettings.save(connection)
+        aiSettings.select(.api(connection: connection.id, model: "gpt-4o-mini", effort: nil))
+        let extensionDefaults = try #require(UserDefaults(suiteName: suite + ".extensions"))
+        extensionDefaults.removePersistentDomain(forName: suite + ".extensions")
+        let gate = ExtensionAIGate(
+            defaults: extensionDefaults, aiSettings: aiSettings, aiEnabled: { true },
+            ask: { _ in consent },
+            makeProvider: { _ in provider })
+        gate.settings.isEnabled = true
+        return gate
+    }
 
     @MainActor
     @Test func aiAskStreamsChunksAsProgressAndResolvesTheWholeText() async throws {
         let provider = ScriptedAIProvider { _, _ in
             .events([.text("Hel"), .text("lo"), .finished])
         }
-        let askedModel = Mutex<String?>(nil)
-        let access = ExtensionAIAccess(
-            isAvailable: { true },
-            provider: { model in
-                askedModel.withLock { $0 = model }
-                return provider
-            })
+        let gate = try makeGate(provider: provider)
         let chunks = Mutex<[String]>([])
-        let text = try await ExtensionAIBridge.ask(
-            [.object([
-                "prompt": .string("Say hello"),
-                "creativity": .number(0.5),
-                "model": .string("openai-gpt-4o-mini")
-            ])],
-            access: access,
+        let text = try await gate.ask(
+            arguments: [
+                .object([
+                    "prompt": .string("Say hello"),
+                    "creativity": .number(0.5),
+                    "model": .string("openai-gpt-4o-mini")
+                ])
+            ],
+            extensionName: "fixture", actingForUser: true,
             progress: { chunk in chunks.withLock { $0.append(chunk) } })
         #expect(text == "Hello")
         #expect(chunks.withLock { $0 } == ["\"Hel\"", "\"lo\""])
-        #expect(askedModel.withLock { $0 } == "openai-gpt-4o-mini")
         let requests = provider.requests.withLock { $0 }
         #expect(requests.count == 1)
         #expect(requests.first?.messages.first?.text == "Say hello")
@@ -189,38 +205,56 @@ struct RaycastAITests {
             }
             return .events([.text("ok"), .finished])
         }
-        let access = ExtensionAIAccess(isAvailable: { true }, provider: { _ in provider })
-        let text = try await ExtensionAIBridge.ask(
-            [.object(["prompt": .string("hi"), "creativity": .number(1)])],
-            access: access, progress: { _ in })
+        let gate = try makeGate(provider: provider)
+        let text = try await gate.ask(
+            arguments: [.object(["prompt": .string("hi"), "creativity": .number(1)])],
+            extensionName: "fixture", actingForUser: true, progress: { _ in })
         #expect(text == "ok")
         let temperatures = provider.requests.withLock { $0.map(\.temperature) }
         #expect(temperatures == [1.0, nil])
     }
 
     @MainActor
-    @Test func anUnavailableModelOrDisabledAIFailsWithoutCallingAProvider() async {
+    @Test func anUnavailableModelOrDisabledAIFailsWithoutCallingAProvider() async throws {
         let unused = ScriptedAIProvider { _, _ in .events([.finished]) }
-        for access in [
-            ExtensionAIAccess(isAvailable: { false }, provider: { _ in unused }),
-            ExtensionAIAccess(isAvailable: { true }, provider: { _ in
-                throw AIProviderError.unavailable("no route")
-            })
-        ] {
-            let message = await #expect(throws: (any Error).self) {
-                _ = try await ExtensionAIBridge.ask(
-                    [.object(["prompt": .string("hi")])], access: access, progress: { _ in })
-            }?.localizedDescription
-            #expect(
-                message == ExtensionAIBridge.offMessage || message == "no route")
-        }
-        let nilAccess = await #expect(throws: ExtensionAIBridge.Failure.self) {
-            _ = try await ExtensionAIBridge.ask(
-                [.object(["prompt": .string("hi")])], access: nil, progress: { _ in })
-        }
-        #expect(nilAccess?.localizedDescription == ExtensionAIBridge.offMessage)
+        let gate = try makeGate(provider: unused)
+        gate.settings.isEnabled = false
+        let message = await #expect(throws: ExtensionAIRefusal.self) {
+            _ = try await gate.ask(
+                arguments: [.object(["prompt": .string("hi")])], extensionName: "fixture",
+                actingForUser: true, progress: { _ in })
+        }?.localizedDescription
+        #expect(message == ExtensionAIRefusal.featureOff.localizedDescription)
         #expect(unused.requests.withLock { $0 }.isEmpty)
     }
+
+    @MainActor
+    @Test func consentAndOriginGateTheExtensionAI() async throws {
+        let provider = ScriptedAIProvider { _, _ in .events([.text("ok"), .finished]) }
+        let gate = try makeGate(provider: provider, consent: false)
+        let denied = await #expect(throws: ExtensionAIRefusal.self) {
+            _ = try await gate.ask(
+                arguments: [.object(["prompt": .string("hi")])], extensionName: "fixture",
+                actingForUser: true, progress: { _ in })
+        }
+        #expect(denied == .denied)
+        #expect(gate.settings.grants["fixture"] == false)
+        #expect(provider.requests.withLock { $0 }.isEmpty)
+
+        let allowGate = try makeGate(provider: provider, consent: true)
+        let unattended = await #expect(throws: ExtensionAIRefusal.self) {
+            _ = try await allowGate.ask(
+                arguments: [.object(["prompt": .string("hi")])], extensionName: "fixture",
+                actingForUser: false, progress: { _ in })
+        }
+        #expect(unattended == .unattended)
+        _ = try await allowGate.ask(
+            arguments: [.object(["prompt": .string("hi")])], extensionName: "fixture",
+            actingForUser: true, progress: { _ in })
+        #expect(allowGate.settings.grants["fixture"] == true)
+        #expect(provider.requests.withLock { $0 }.count == 1)
+    }
+
 }
 
 private final class ScriptedAIProvider: AIProvider, @unchecked Sendable {

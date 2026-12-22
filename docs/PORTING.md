@@ -4,6 +4,29 @@ This file records the Part 8 feature-queue decisions and what was verified again
 base (`v0.22.0`). Upstream PRs and branches were read from patches or cached branches; none was
 merged. Credits are also in [PROVENANCE.md](PROVENANCE.md).
 
+## Extension AI gate and consent
+
+**Decision:** ported the gate, per-extension consent, requested-model routing and
+`experimental_decide` from Redcast commits `11c23ca5`, `dcce7c09`, `9a221c99`, `975ecda4` and
+`01831ac4`, adapted to Larchcast's single-call streaming host bridge instead of Redcast's pull
+`ai.start`/`read`/`cancel` protocol. The local `AI.ask` and `AI.Model` foundation already existed.
+
+- `ExtensionAIPolicy`, `ExtensionAIRefusal`, `ExtensionAIRateLimit`, `ExtensionAIModelRoute` and
+  `ExtensionAISettingsStore` implement the gates, prompt bounds, rate limit, vendor matching and
+  persistence. New keys (`extensionsAIEnabled`, `extensionsAIHonorsModels`, `extensionsAIModel`,
+  `extensionsAIGrants`) are local-only and excluded from backups.
+- `ExtensionAIGate` and `ExtensionAIHost` replace the old `ExtensionAIBridge`; `ExtensionHostBridge`
+  passes the current context origin (`isActingForUser`) and progress chunks. `ExtensionManager` and
+  `ExtensionMenuBarManager` carry user origin and menu-bar action state so background refreshes and
+  menu renders cannot spend AI.
+- `ExtensionsSettingsView` includes `ExtensionAISettingsSection`; `ExtensionAICoordinator` owns the
+  consent dialog and Settings actions. Settings-process edits reach the main app through
+  `AppCore.reloadDefaultsStores`.
+- `ai.js` implements `AI.experimental_decide` on top of `AI.ask`; `ai-fixtures.mjs` covers the
+  decision shapes and malformed input. `RaycastAITests` and `ExtensionAITests` cover streaming,
+  retries, consent, origin gates, policy, rate limit, model routing and persistence.
+- Credits are in [PROVENANCE.md](PROVENANCE.md).
+
 ## Redcast ports
 
 **Decision:** ported selected commits from
