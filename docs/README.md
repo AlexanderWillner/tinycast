@@ -58,6 +58,7 @@ open with an `## Invariants` section; read it before changing anything in that a
 [settings file](features/settings-file.md) ·
 [iCloud sync](features/icloud-sync.md) ·
 [Raycast import](features/raycast-import.md) ·
+[Alias and shortcut actions](features/alias-actions.md) ·
 [Send to AI](features/send-to-ai.md) ·
 [Raycast extensions](features/extensions.md) ·
 [Extension AI](features/extension-ai.md) ·
