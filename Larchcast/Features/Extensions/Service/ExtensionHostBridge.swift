@@ -265,7 +265,11 @@ final class ExtensionHostBridge: ExtensionHostAPI {
         case "read":
             var payload: [String: Any] = [:]
             if let text = NSPasteboard.general.string(forType: .string) { payload["text"] = text }
-            if let url = NSPasteboard.general.string(forType: .URL) { payload["file"] = url }
+            if let file = PasteboardFiles.firstURL(on: .general) {
+                payload["file"] = file.absoluteString
+            } else if let url = NSPasteboard.general.string(forType: .URL) {
+                payload["file"] = url
+            }
             return payload
 
         default:
@@ -275,7 +279,7 @@ final class ExtensionHostBridge: ExtensionHostAPI {
 
     /// The file, its picture and its path: receivers choose the representation they support.
     private func writeFileToPasteboard(_ path: String, concealed: Bool) {
-        let url = URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
+        let url = PasteboardFiles.fileURL(for: path)
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         var items: [NSPasteboardWriting] = [url as NSURL]

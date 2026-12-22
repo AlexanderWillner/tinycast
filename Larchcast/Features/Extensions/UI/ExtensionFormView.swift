@@ -47,6 +47,13 @@ struct ExtensionFormView: View {
         }
         // A form arrives with whatever row the screen before it left behind, so it states its own.
         .onAppear { focus(screen.autoFocusedField) }
+        // A field's focus binding mounts a beat after the form; release and re-state focus next turn.
+        .task {
+            focused = nil
+            await Task.yield()
+            guard !Task.isCancelled, focused == nil else { return }
+            focus(screen.autoFocusedField)
+        }
         .onDisappear { palette.noteEditingField(false) }
         // The palette moves the selection with ↑/↓ and ⇥; focus follows it, and a click leads it.
         .onChange(of: selection) { focus(selection) }

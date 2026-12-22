@@ -170,6 +170,21 @@ struct AppInstallationTests {
         #expect(ordered.rest.isEmpty)
     }
 
+    @Test func duplicateFavoriteKeysCollapseToTheirFirstOccurrence() throws {
+        let preferences = try ScratchDefaults("favorites-duplicates")
+        preferences.defaults.set(["a", "b", "a", "c", "b"], forKey: "favoriteApps")
+        let store = FavoritesStore(defaults: preferences.defaults)
+        #expect(store.keys == ["a", "b", "c"])
+
+        preferences.defaults.set(["c", "c", "a"], forKey: "favoriteApps")
+        store.reload()
+        #expect(store.keys == ["c", "a"])
+
+        store.replace(keys: ["a", "b", "a", "c"])
+        #expect(store.keys == ["a", "b", "c"])
+        #expect(preferences.defaults.stringArray(forKey: "favoriteApps") == ["a", "b", "c"])
+    }
+
     @Test func filesAndFoldersCanBeRemovedIndependently() throws {
         let mixed = try MixedFavorites()
         let restored = FavoritesStore(defaults: mixed.preferences.defaults)

@@ -35,7 +35,7 @@ struct ExtensionsSettingsView: View {
                 showsIcon: true)
 
             if settings.extensionsEnabled {
-                RaycastBackupNotice.Guide(readNotice: core.showRaycastBackupNotice)
+                RaycastMigrationGuide()
             }
 
             Group {

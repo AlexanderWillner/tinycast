@@ -34,8 +34,9 @@ app and are not removed from source distributions.
 ## Ported PRs and work queue credit
 
 The work queue comes from the pre-migration Larchcast branches and the upstream Tinycast PRs listed
-below. All upstream Tinycast PRs below were checked on 2026-12-19 and are **closed and unmerged**
-upstream. Port from patches or branches with credit; never merge upstream `main`.
+below. All upstream Tinycast PRs below were checked on 2026-12-19 (with PRs #1863 and #1941 checked
+on 2026-12-21) and are **closed and unmerged** upstream. Port from patches or branches with credit;
+never merge upstream `main`.
 
 | Source | Author | Title | Planned work | Credit and provenance |
 | ------ | ------ | ----- | ------------ | --------------------- |
@@ -54,6 +55,23 @@ upstream. Port from patches or branches with credit; never merge upstream `main`
 | [abue-ammar/tinycast#1486](https://github.com/abue-ammar/tinycast/pull/1486) | [@gricials112](https://github.com/gricials112) | Show HUDs from scheduled background extension commands | Part 8 (design call) | Closed unmerged. Credit gricials112; decide and document the HUD behavior. |
 | [abue-ammar/tinycast#1396](https://github.com/abue-ammar/tinycast/pull/1396) | [@domainus](https://github.com/domainus) | Add a native Raycast-style extension store | Part 8 (verify) | Closed unmerged; present in v0.22.0. Credit domainus. Store search stays unofficial. |
 | [abue-ammar/tinycast#1255](https://github.com/abue-ammar/tinycast/pull/1255) | [@abue-ammar](https://github.com/abue-ammar) | Add iCloud Sync | Part 8 (verify; CloudSync disabled in fork) | Closed unmerged; present in v0.22.0 with CloudSync off until an own container exists. Credit Abue Ammar. |
+| [abue-ammar/tinycast#1863](https://github.com/abue-ammar/tinycast/pull/1863) | [@reycn](https://github.com/reycn) | Open launcher rows with ⌘1–9 behind a general toggle | Part 8 | Closed unmerged upstream. Ported as opt-in `numberShortcutsOpenItems`; credit reycn. |
+| [abue-ammar/tinycast#1941](https://github.com/abue-ammar/tinycast/pull/1941) | [@notkainoa](https://github.com/notkainoa) | Actions menu: jump to the first or last action with ⌘↑ and ⌘↓ | Part 8 | Closed unmerged upstream. Ported with credit to notkainoa. |
+
+### Integrated upstream issue and discussion ports
+
+These reports were closed upstream without a fix. Larchcast implemented the fixes from the public
+requests and discussions; the merges credit the original reporters here and in the PR description.
+
+| Source | Author | Fix | Credit and provenance |
+| ------ | ------ | --- | --------------------- |
+| [abue-ammar/tinycast#1898](https://github.com/abue-ammar/tinycast/discussions/1898) | [@JackGallowitz](https://github.com/JackGallowitz) | Form `value={null}` falls back like an unset field | Closed discussion. Credit JackGallowitz. |
+| [abue-ammar/tinycast#1909](https://github.com/abue-ammar/tinycast/discussions/1909) | [@n0nick](https://github.com/n0nick) | Extension form initial focus and hidden-header Tab trap | Closed discussion. Credit n0nick. |
+| [abue-ammar/tinycast#2088](https://github.com/abue-ammar/tinycast/discussions/2088) | [@Muzosh](https://github.com/Muzosh) | Extension forms open with no field focused | Closed discussion. Credit Muzosh. |
+| [abue-ammar/tinycast#1935](https://github.com/abue-ammar/tinycast/discussions/1935) | [@kongkk233](https://github.com/kongkk233) | Add `TextDecoderStream` to the extension runtime | Closed discussion. Credit kongkk233. |
+| [abue-ammar/tinycast#1895](https://github.com/abue-ammar/tinycast/discussions/1895) | [@akaready](https://github.com/akaready) | Legacy `Buffer` constructor and empty HMAC key | Closed discussion. Credit akaready. |
+| [abue-ammar/tinycast#1920](https://github.com/abue-ammar/tinycast/discussions/1920) | [@akaready](https://github.com/akaready) | `Clipboard.read()` file URL and `structuredClone` values | Closed discussion. Credit akaready. |
+| [abue-ammar/tinycast#2137](https://github.com/abue-ammar/tinycast/discussions/2137) | [@afonsojramos](https://github.com/afonsojramos) | Disable concurrent JIT before the extension runtime boots | Closed discussion. Credit afonsojramos. |
 
 ### Pre-migration Larchcast branches
 
@@ -97,5 +115,6 @@ repository exists. Decisions, rejected pieces and verification for Part 8 are re
 ## Reports and verification
 
 Checked on 2026-12-19: upstream `v0.22.0` at `9b36e135`; the listed upstream PRs (all closed,
-unmerged); the branch tips listed above. Every PR and issue number in this document belongs to the
-repository linked beside it.
+unmerged); the branch tips listed above. Extension issue and discussion ports were checked on
+2026-12-22. Every PR, issue and discussion number in this document belongs to the repository linked
+beside it.

@@ -247,6 +247,15 @@ struct FuzzTests {
         #expect(winner == expected)
     }
 
+    @Test func internetSharingFindsTheSharingSettingsPane() {
+        let aliases = SettingsPaneScanner.searchAliases(
+            for: "com.apple.Sharing-Settings.extension")
+        #expect(aliases == ["Internet Sharing"])
+        #expect(
+            ranked("internet sharing", [Entry("Sharing", alternates: aliases, priority: 1)])
+                == ["Sharing"])
+    }
+
     @Test func defaultsFillSuggestionsByPriorityAfterFrequentlyUsedApps() {
         let commands = shippingSuggestions
         #expect(

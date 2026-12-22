@@ -25,9 +25,29 @@ enum MigrationMerger {
         var learningEmoji: (value: [FrequentEmoji], source: String)?
         var learningCalculator: (value: [CalcHistoryEntry], source: String)?
         var keychainItems: [String] = []
+        var extraOwners: [AppSettingsKey: (value: SettingsStoredValue, source: String)] = [:]
+        var windowLayouts: [WindowLayout] = []
+        var windowRooms: [Room] = []
+        var customWindowSizes: [CustomWindowSize] = []
 
         func add(_ item: String, to list: inout [String]) {
             if !item.isEmpty, !list.contains(item) { list.append(item) }
+        }
+
+        func mergeWindowRecords<Record>(
+            _ current: [Record], _ incoming: [Record], id: (Record) -> UUID,
+            name: (Record) -> String
+        ) -> [Record] {
+            var values = current
+            var ids = Set(values.map(id))
+            var names = Set(values.map { normalized(name($0)) })
+            for record in incoming {
+                guard ids.insert(id(record)).inserted,
+                    names.insert(normalized(name(record))).inserted
+                else { continue }
+                values.append(record)
+            }
+            return values
         }
 
         for entry in entries {
@@ -41,6 +61,35 @@ enum MigrationMerger {
                 add(item, to: &keychainItems)
             }
             merged.capabilitySwitches.formUnion(payload.capabilitySwitches)
+            if let extras = payload.extraDefaults {
+                for (key, value) in extras.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
+                    if let existing = extraOwners[key] {
+                        if existing.value != value {
+                            merged.conflicts.append(
+                                String(
+                                    localized: """
+                                        Setting \(key.rawValue) conflicts between \(existing.source) and \
+                                        \(sourceName); kept \(existing.source).
+                                        """))
+                        }
+                        continue
+                    }
+                    extraOwners[key] = (value, sourceName)
+                    merged.extraDefaults = merged.extraDefaults ?? [:]
+                    merged.extraDefaults?[key] = value
+                }
+            }
+            if let incoming = payload.windowLayouts {
+                windowLayouts = mergeWindowRecords(
+                    windowLayouts, incoming, id: \.id, name: \.name)
+            }
+            if let incoming = payload.windowRooms {
+                windowRooms = mergeWindowRecords(windowRooms, incoming, id: \.id, name: \.name)
+            }
+            if let incoming = payload.customWindowSizes {
+                customWindowSizes = mergeWindowRecords(
+                    customWindowSizes, incoming, id: \.id, name: \.name)
+            }
 
             mergeSettings(
                 payload.settings, source: sourceName, into: &settingsData, owners: &settingsOwners,
@@ -276,6 +325,9 @@ enum MigrationMerger {
         }
         merged.hotkeys = hotkeys.value
         merged.keychainItems = keychainItems
+        merged.windowLayouts = windowLayouts.isEmpty ? nil : windowLayouts
+        merged.windowRooms = windowRooms.isEmpty ? nil : windowRooms
+        merged.customWindowSizes = customWindowSizes.isEmpty ? nil : customWindowSizes
         return merged
     }
 

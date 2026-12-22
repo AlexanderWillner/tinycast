@@ -4,6 +4,65 @@ This file records the Part 8 feature-queue decisions and what was verified again
 base (`v0.22.0`). Upstream PRs and branches were read from patches or cached branches; none was
 merged. Credits are also in [PROVENANCE.md](PROVENANCE.md).
 
+## Raycast form compatibility
+
+**Decision:** implemented from closed upstream discussions
+[abue-ammar/tinycast#1898](https://github.com/abue-ammar/tinycast/discussions/1898) by
+[@JackGallowitz](https://github.com/JackGallowitz),
+[#1909](https://github.com/abue-ammar/tinycast/discussions/1909) by
+[@n0nick](https://github.com/n0nick) and
+[#2088](https://github.com/abue-ammar/tinycast/discussions/2088) by
+[@Muzosh](https://github.com/Muzosh).
+
+- `useFieldValue` treats a supplied `value` of `null` like an absent value, so text, checkbox,
+  dropdown, tag picker and file picker fields take their fallback (`""`, `false` or `[]`) instead of
+  handing `null` to `onSubmit`; a controlled date picker keeps `null` as No Date. The Apple Mail
+  Share form crashes on `values.cc.split` without this.
+- `ExtensionFormView` keeps its direct initial focus and re-states it on the next main-actor turn,
+  because SwiftUI drops a focus value set before the field's focus binding mounts. That gives the
+  first or `autoFocus` field focus without Tab stopping on the hidden header search field.
+- The runtime fixture `Form null values fall back like unset fields` covers every field kind and
+  the submitted values. The focus path has no UI test suite; its manual check is in
+  `docs/testing.md`.
+
+## Raycast runtime compatibility shims
+
+**Decision:** implemented from closed upstream discussions
+[abue-ammar/tinycast#1935](https://github.com/abue-ammar/tinycast/discussions/1935) by
+[@kongkk233](https://github.com/kongkk233),
+[#1895](https://github.com/abue-ammar/tinycast/discussions/1895) and
+[#1920](https://github.com/abue-ammar/tinycast/discussions/1920) by
+[@akaready](https://github.com/akaready).
+
+- `TextDecoder` now carries incomplete UTF-8 sequences across chunks with `stream: true`; the runtime
+  exposes `TextDecoderStream` over `TransformStream`, whose flush drains the last bytes. Easy
+  Dictionary's AI providers decode their response through it.
+- `Buffer` gains the legacy constructor: `new Buffer(string, encoding)` decodes like `Buffer.from`
+  and `new Buffer(size)` allocates zeros. `createHmac` marks the hash as HMAC explicitly, so an empty
+  key no longer falls back to a plain digest; Proton Authenticator's TOTP secrets now differ.
+- `structuredClone` clones dates, regular expressions, maps, sets, typed arrays, circular
+  references and own properties such as `__proto__` instead of a JSON round trip. `Clipboard.read()`
+  reports the first `public.file-url` as a percent-encoded `file://` URL through
+  `PasteboardFiles.firstURL`, with the old `.URL` string as fallback; `Clipboard.copy` and `paste`
+  parse that URL back in `PasteboardFiles.fileURL`, so EXIF and image-flow extensions can pass
+  file values back.
+- Fixtures cover `TextDecoderStream` split chunks, legacy `Buffer`/empty-key HMAC and structured
+  clones. `PasteboardTests.theFirstFileURLReadsBackAsAPercentEncodedFileURL` covers the file-URL
+  read on a private board.
+
+## Extension background refresh JIT leak
+
+**Decision:** implemented from closed upstream discussion
+[abue-ammar/tinycast#2137](https://github.com/abue-ammar/tinycast/discussions/2137) by
+[@afonsojramos](https://github.com/afonsojramos).
+
+- `LarchcastLaunch.main()` sets `JSC_useConcurrentJIT=false` before any `JSContext` exists. Each
+  retired concurrent-JIT worker thread otherwise leaves a 512 KB arena mapped, about 250 MB/day with
+  a one-minute background command. The JIT stays enabled and compiles on the extension runtime's
+  queue.
+- The upstream reporter measured the leak with `vmmap`; this fork has not repeated that measurement
+  on the current machine, so only the code path and existing fixtures were verified here.
+
 ## Snippet tags and tag filtering
 
 **Decision:** ported from [abue-ammar/tinycast#1538](https://github.com/abue-ammar/tinycast/pull/1538)
@@ -184,6 +243,35 @@ contributors.
   pieces is required for voice-to-AI, which reuses the app's existing AI path. The branch remains
   unmerged upstream and available if a future task designs a safer transport with per-call consent
   and scoped tokens.
+
+## Actions menu edge jumps
+
+**Decision:** ported from [abue-ammar/tinycast#1941](https://github.com/abue-ammar/tinycast/pull/1941)
+by [@notkainoa](https://github.com/notkainoa).
+
+- With a popover menu open, ⌘↓ highlights its last selectable row and ⌘↑ its first; headers and
+  disabled rows are skipped and an empty menu does nothing. Plain ↑/↓ keep stepping one row.
+- Both key routes use the jump: `RootPaletteView.handleMenuPanelKey` while the menu search field
+  has focus, and the palette's `.onKeyPress` handlers otherwise. The SwiftUI route compares only
+  chord keys because arrow presses also carry `.numericPad`, so ⌥⌘↑/↓ still reorder favorites.
+- The existing selection scroll observer brings the jumped-to row into view. `docs/features/palette.md`
+  and the manual list in `docs/testing.md` record the rule.
+
+## Open items with ⌘1–9
+
+**Decision:** ported from [abue-ammar/tinycast#1863](https://github.com/abue-ammar/tinycast/pull/1863)
+by [@reycn](https://github.com/reycn), adapted to the fork's widget row and settings architecture.
+
+- `AppSettings.numberShortcutsOpenItems` is off by default and exposed under Settings → General →
+  **Open items with ⌘1–9**. When on, ⌘1–⌘9 open the first nine launcher rows below widgets and any
+  lead card, with or without a query; ⌘0 does nothing. Clipboard pins keep their slots.
+- `LauncherList.itemSlots` badges the same non-header, non-card rows. `LauncherScreen.itemRow`
+  maps the slot past the widget row and lead card, shared with `launchFavorite`'s `entryStart`.
+- The setting is mirrored in `settings.json` (`general.numberShortcutsOpenItems`), carried by
+  settings backups and migration, and classified in `SyncSettingScope`.
+- The upstream snippet-pin commits in the PR branch were already present in the base; only the
+  numbering feature, its strings, settings wiring, tests and docs were ported. `docs/not-planned.md`
+  no longer lists the request.
 
 ## Already present or checked branches
 

@@ -6,10 +6,54 @@ Larchcast is a modified version of **Tinycast** by Abue Ammar. The upstream sour
 preserved in [LICENSE](LICENSE); third-party notices are in [NOTICE.md](NOTICE.md).
 
 **Fork modifications Copyright (C) 2026 Larchcast contributors.**
-**Modification date: 2026-12-20.**
+**Modification date: 2026-12-22.**
 
 Changes are listed newest first. Upstream names and links appear only for attribution and migration.
 The complete path list relative to `v0.22.0` is at the end of this file.
+
+## Extension compatibility fixes
+
+- Fixed Raycast form fields supplied with `value={null}`: the runtime treats `null` as an unset
+  value so each field takes its empty fallback instead of submitting `null`. Fixed form initial
+  focus in `ExtensionFormView` so the first or `autoFocus` field is focused after the delayed
+  SwiftUI binding mounts. Credit upstream discussions #1898 by @JackGallowitz, #1909 by @n0nick and
+  #2088 by @Muzosh; added a runtime fixture and a manual check in `docs/testing.md`.
+- Extended the Raycast runtime for closed upstream reports: `TextDecoder` streaming and
+  `TextDecoderStream` (#1935 by @kongkk233), the legacy `Buffer` constructor and empty-key HMAC
+  (#1895 by @akaready), structured `structuredClone` values and `Clipboard.read()` file URLs
+  (#1920 by @akaready), with JS fixtures, `PasteboardFiles.firstURL`/`fileURL`, a Swift test and
+  rebuilt `Larchcast/Resources/RaycastRuntime.generated.js`.
+- Disabled JavaScriptCore's concurrent JIT at launch before the first extension context to stop
+  retired worker threads leaking 512 KB arenas during background refresh (#2137 by
+  @afonsojramos).
+- Updated `docs/features/extensions.md`, `docs/PORTING.md`, `docs/PROVENANCE.md` and added the
+  upstream credit and visibility rule to `AGENTS.md`.
+
+## Raycast extension notice
+
+- Removed the fork's first-launch Raycast backup notice, its launcher `Notice` pill and the
+  `DialogAccessory.raycastBackup` dialog; `RaycastBackupNotice.swift` became
+  `RaycastMigrationGuide.swift`, keeping the `Migrate to Larchcast` guide in Settings → Extensions
+  without the `Read notice again` button. Automatic first-launch migration and manual Raycast
+  export/extension import remain unchanged.
+
+## Launcher and palette keyboard ports
+
+- Ported the ⌘↑/⌘↓ actions-menu edge jump from upstream Tinycast PR #1941 by @notkainoa:
+  `RootPaletteView.moveMenu` can pick the first or last selectable row from both the AppKit menu
+  panel route and the SwiftUI key route, skipping headers and disabled rows; updated
+  `docs/features/palette.md` and `docs/testing.md`.
+- Ported the opt-in launcher row number shortcuts from upstream Tinycast PR #1863 by @reycn:
+  `Settings → General → Open items with ⌘1–9`, `AppSettings.numberShortcutsOpenItems`,
+  `FavoriteSlots.itemCount`, `LauncherList.itemSlots`, `LauncherScreen.itemRow`/`launchItem`,
+  settings.json binding, backup/migration coverage, `SyncSettingScope`, settings search catalog,
+  localization for all eight languages and feature docs. Removed the request from
+  `docs/not-planned.md`; added `LauncherScreen.itemRow` tests in `PaletteSelectionTests`.
+- Recorded both ports in `docs/PROVENANCE.md` and `docs/PORTING.md`.
+- Added a search alias so `Internet Sharing` finds the Sharing System Settings pane
+  (`SettingsPaneScanner.searchAliases`), addressing upstream discussion #1964.
+- Collapsed duplicate favorite keys on load, reload and replace so restored favorites cannot
+  create duplicate rows or mismatched ⌘-digit badges.
 
 ## Automatic first-launch migration
 
@@ -47,6 +91,15 @@ The complete path list relative to `v0.22.0` is at the end of this file.
   secret reads, source preservation and extension data adoption. Updated `docs/MIGRATION.md`,
   `README.md`, `PRIVACY.md`, `docs/INSTALL.md` and the in-app migration notice; updated
   `Localizable.xcstrings` for all eight languages.
+
+- Expanded Tinycast and Pipcast migration to read every preference from their UserDefaults plist
+  even when `settings.json` was never enabled, including AI, dictation, quick action, MCP metadata,
+  widget and palette preferences, extension paths, and window layouts, rooms and custom sizes
+  (`MigrationLiveDefaults`, `SettingsStoredValue`). Added AI, MCP and clipboard text search to the
+  single confirmation gate, exported window libraries from legacy backups instead of skipping them,
+  and updated onboarding to name discovered sources and hide the manual Raycast picker when an
+  automatic source exists. Added `MigrationTests+Preferences.swift` and updated
+  `docs/MIGRATION.md` and `Localizable.xcstrings`.
 
 ## Feature queue ports and verification
 
@@ -859,7 +912,7 @@ R100	Tinycast/Features/Extensions/UI/ExtensionRefreshIndicator.swift	Larchcast/F
 R100	Tinycast/Features/Extensions/UI/ExtensionScreen.swift	Larchcast/Features/Extensions/UI/ExtensionScreen.swift
 R100	Tinycast/Features/Extensions/UI/ExtensionSearchAccessoryButton.swift	Larchcast/Features/Extensions/UI/ExtensionSearchAccessoryButton.swift
 R093	Tinycast/Features/Extensions/UI/ExtensionSelectionForwarder.swift	Larchcast/Features/Extensions/UI/ExtensionSelectionForwarder.swift
-R080	Tinycast/Features/Extensions/UI/RaycastBackupNotice.swift	Larchcast/Features/Extensions/UI/RaycastBackupNotice.swift
+R030	Tinycast/Features/Extensions/UI/RaycastBackupNotice.swift	Larchcast/Features/Extensions/UI/RaycastMigrationGuide.swift
 R100	Tinycast/Features/FileSearch/Helper/FileIndexHelper.swift	Larchcast/Features/FileSearch/Helper/FileIndexHelper.swift
 A	Larchcast/Features/FileSearch/Model/FileSearchContentQuery.swift
 R100	Tinycast/Features/FileSearch/Model/FileSearchFilter.swift	Larchcast/Features/FileSearch/Model/FileSearchFilter.swift
@@ -1566,7 +1619,6 @@ R099	Tests/TinycastTests/Emoji/EmojiTests.swift	Tests/LarchcastTests/Emoji/Emoji
 A	Tests/LarchcastTests/Extensions/ExtensionNodeShimsTests.swift
 A	Tests/LarchcastTests/Extensions/ExtensionRefreshTests.swift
 A	Tests/LarchcastTests/Extensions/ExtensionSocketBridgeTests.swift
-R099	Tests/TinycastTests/Extensions/RaycastBackupNoticeTests.swift	Tests/LarchcastTests/Extensions/RaycastBackupNoticeTests.swift
 R099	Tests/TinycastTests/FileSearch/FileIndexTests.swift	Tests/LarchcastTests/FileSearch/FileIndexTests.swift
 R079	Tests/TinycastTests/FileSearch/FileSearchSessionTests.swift	Tests/LarchcastTests/FileSearch/FileSearchSessionTests.swift
 R093	Tests/TinycastTests/FileSearch/FileSearchTests.swift	Tests/LarchcastTests/FileSearch/FileSearchTests.swift
