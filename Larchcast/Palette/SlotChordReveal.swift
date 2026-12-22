@@ -3,14 +3,22 @@ import SwiftUI
 /// A row's trailing label, traded for its ⌘-digit chord while ⌘ is held.
 struct SlotChordReveal<Label: View>: View {
     let slot: Character?
-    @ViewBuilder let label: Label
+    /// Numbered launcher items keep their chord visible instead of waiting for a ⌘ hold.
+    let alwaysRevealed: Bool
+    let label: Label
     /// Read here, not in the row, so a ⌘ press re-renders only this trailing slot.
     @Environment(PaletteState.self) private var palette
     @Environment(\.metrics) private var metrics
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    init(slot: Character?, alwaysRevealed: Bool = false, @ViewBuilder label: () -> Label) {
+        self.slot = slot
+        self.alwaysRevealed = alwaysRevealed
+        self.label = label()
+    }
+
     var body: some View {
-        let revealed = slot != nil && palette.commandHeld
+        let revealed = slot != nil && (alwaysRevealed || palette.commandHeld)
         ZStack(alignment: .trailing) {
             if revealed, let slot {
                 HStack(spacing: metrics.spacing.xxs) {
@@ -28,7 +36,7 @@ struct SlotChordReveal<Label: View>: View {
 }
 
 extension SlotChordReveal where Label == EmptyView {
-    init(slot: Character?) {
-        self.init(slot: slot) { EmptyView() }
+    init(slot: Character?, alwaysRevealed: Bool = false) {
+        self.init(slot: slot, alwaysRevealed: alwaysRevealed) { EmptyView() }
     }
 }

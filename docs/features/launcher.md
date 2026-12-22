@@ -792,7 +792,8 @@ its `Row` case from the section build, so no row searches for its own position.
 same chords at the list: `LauncherScreen.launchItem` opens the Nth row below any widgets and lead
 card, for any query, and ⌘0 is dropped. `LauncherList.itemSlots` numbers the first
 `FavoriteSlots.itemCount` non-header, non-card rows, so the badges and the chords count the same
-rows. Clipboard pins keep their slots either way.
+rows. While the setting is on, those rows keep their ⌘-digit chips visible continuously instead of
+waiting for a ⌘ hold. Clipboard pins keep their slots either way.
 
 ## Hiding one result
 

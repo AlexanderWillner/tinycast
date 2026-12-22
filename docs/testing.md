@@ -948,8 +948,9 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 - Hold ⌘ and check that each displayed ⌘1–⌘0 opens that favorite, including with the meeting card
   above Favorites and from the compact palette. The chords slide in from the trailing edge and
   vanish at once on release; ⌘, never shows them before Settings opens, even with ⌘ held past the delay.
-- Turn on General ▸ Open items with ⌘1–9: holding ⌘ numbers the first nine rows below any card,
-  each chord opens its row with and without a query, ⌘0 does nothing, and clipboard pins still work.
+- Turn on General ▸ Open items with ⌘1–9: the first nine rows below any card show their ⌘1–⌘9
+  chips at once without holding ⌘, each chord opens its row with and without a query, ⌘0 does
+  nothing, and clipboard pins still work.
 - Search for a saved filename, including a short query and accented text: the favorite appears once.
   Turn off launcher file results and verify saved files remain available. Disable File Search and verify they disappear.
   Re-enable it: their order returns.

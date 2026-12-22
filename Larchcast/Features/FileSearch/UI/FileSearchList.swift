@@ -61,16 +61,19 @@ struct FileSearchRow: View {
     let selected: Bool
     let showsLocation: Bool
     let slot: Character?
+    let alwaysRevealsSlot: Bool
     @State private var image: NSImage?
     @State private var hovered = false
 
     init(
-        result: FileSearchResult, selected: Bool, showsLocation: Bool = false, slot: Character? = nil
+        result: FileSearchResult, selected: Bool, showsLocation: Bool = false,
+        slot: Character? = nil, alwaysRevealsSlot: Bool = false
     ) {
         self.result = result
         self.selected = selected
         self.showsLocation = showsLocation
         self.slot = slot
+        self.alwaysRevealsSlot = alwaysRevealsSlot
         _image = State(initialValue: IconCache.cachedFitted(forFile: result.id))
     }
 
@@ -113,7 +116,7 @@ struct FileSearchRow: View {
                     .truncationMode(.middle)
             }
             Spacer(minLength: 0)
-            SlotChordReveal(slot: slot) {
+            SlotChordReveal(slot: slot, alwaysRevealed: alwaysRevealsSlot) {
                 if showsLocation {
                     Text(result.isDirectory ? "Folder" : "File")
                         .font(metrics.typography.rowTrailing)

@@ -213,7 +213,8 @@ struct LauncherList: View {
                                         app: app,
                                         selected: app.id == selectedRowID,
                                         running: runningApps.isRunning(app),
-                                        slot: itemSlots[row.id]
+                                        slot: itemSlots[row.id],
+                                        alwaysRevealsSlot: numbersItems
                                     )
                                     .contentShape(Rectangle())
                                     .onRowTap(drag: drag(for: app)) { onActivate(app) }
@@ -230,7 +231,8 @@ struct LauncherList: View {
                                 case .file(let result, let index):
                                     FileSearchRow(
                                         result: result, selected: row.id == selectedRowID,
-                                        showsLocation: true, slot: itemSlots[row.id]
+                                        showsLocation: true, slot: itemSlots[row.id],
+                                        alwaysRevealsSlot: numbersItems
                                     )
                                     .contentShape(Rectangle())
                                     .onRowTap(drag: result.rowDrag(dropped: onDropped)) {
@@ -241,7 +243,8 @@ struct LauncherList: View {
                                 case .fallback(let app, let index):
                                     AppRow(
                                         app: app, selected: row.id == selectedRowID, running: false,
-                                        slot: itemSlots[row.id]
+                                        slot: itemSlots[row.id],
+                                        alwaysRevealsSlot: numbersItems
                                     )
                                     .contentShape(Rectangle())
                                     .onTapGesture { fallbacks?.onActivate(index) }
@@ -272,11 +275,12 @@ struct LauncherList: View {
         case .entry(let entry):
             AppRow(
                 app: entry, selected: favorite.id == selectedRowID,
-                running: runningApps.isRunning(entry), slot: slot)
+                running: runningApps.isRunning(entry), slot: slot,
+                alwaysRevealsSlot: numbersItems)
         case .file(let file):
             FileSearchRow(
                 result: file, selected: favorite.id == selectedRowID,
-                showsLocation: true, slot: slot)
+                showsLocation: true, slot: slot, alwaysRevealsSlot: numbersItems)
         }
     }
 
@@ -321,6 +325,8 @@ private struct AppRow: View {
     let running: Bool
     /// This row's ⌘-digit, or nil for a row no chord launches.
     let slot: Character?
+    /// Numbered launcher items show their chord continuously.
+    let alwaysRevealsSlot: Bool
     /// Observed so a hotkey set/cleared in Settings re-renders the row's keycaps immediately.
     @Environment(HotKeyManager.self) private var hotKeys
     /// Observed for the same reason: an alias edit re-renders the row's badge at once.
@@ -388,7 +394,7 @@ private struct AppRow: View {
                 ExtensionRefreshIndicator(state: refresh)
                     .font(metrics.typography.rowTrailing)
             }
-            SlotChordReveal(slot: slot) {
+            SlotChordReveal(slot: slot, alwaysRevealed: alwaysRevealsSlot) {
                 if app.kind == .meeting {
                     MeetingEntryContent(entryID: app.id) { MeetingTiming(meeting: $0, now: $1) }
                 } else {
