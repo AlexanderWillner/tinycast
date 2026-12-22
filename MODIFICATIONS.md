@@ -34,6 +34,8 @@ The complete path list relative to `v0.22.0` is at the end of this file.
 - Recorded both ports in `docs/PROVENANCE.md` and `docs/PORTING.md`.
 - Added a search alias so `Internet Sharing` finds the Sharing System Settings pane
   (`SettingsPaneScanner.searchAliases`), addressing upstream discussion #1964.
+- Collapsed duplicate favorite keys on load, reload and replace so restored favorites cannot
+  create duplicate rows or mismatched ⌘-digit badges.
 
 ## Automatic first-launch migration
 
