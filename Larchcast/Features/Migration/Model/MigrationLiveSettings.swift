@@ -8,8 +8,14 @@ enum MigrationLiveSettings {
         var hotkeys: SettingsBackup.HotkeyBackup?
         var launcherAliases: [String: String]?
         var hiddenItems: [String]?
+        var hiddenKinds: [String]?
         var snippetsFolder: String?
         var notesFolder: String?
+        var extraDefaults: [AppSettingsKey: SettingsStoredValue]?
+        var windowLayouts: [WindowLayout]?
+        var windowRooms: [Room]?
+        var customWindowSizes: [CustomWindowSize]?
+        var capabilitySwitches: Set<MigrationCapability> = []
         var skipped: [String] = []
     }
 
@@ -20,7 +26,17 @@ enum MigrationLiveSettings {
         } catch {
             throw MigrationError.corruptSource("settings.json")
         }
-        let values = parsed.values
+        return mapped(from: parsed.values, spelling: spelling)
+    }
+
+    /// The preferences Tinycast and Pipcast keep in UserDefaults, in the same typed shape.
+    static func readDefaults(_ plist: [String: Any]) -> Result {
+        mapped(from: MigrationLiveDefaults.values(from: plist), spelling: nil)
+    }
+
+    private static func mapped(
+        from values: [SettingsFileKey: SettingsFileJSON], spelling: HotKeySpelling?
+    ) -> Result {
         var result = Result()
         var settings = SettingsBackup.SettingsData()
         var mapped = false
@@ -67,6 +83,7 @@ enum MigrationLiveSettings {
         setField(bool(.automaticallyCheckForUpdates)) { $0.automaticallyCheckForUpdates = $1 }
         setField(rawInt(.popToRootTimeout, PopToRootTimeout.self)) { $0.popToRootSeconds = $1 }
         setField(rawString(.escapeKeyBehavior, EscapeKeyBehavior.self)) { $0.escapeKeyBehavior = $1 }
+        setField(bool(.numberShortcutsOpenItems)) { $0.numberShortcutsOpenItems = $1 }
         setField(rawString(.appearance, AppAppearance.self)) { $0.appearance = $1 }
         setField(rawString(.language, AppLanguage.self)) { $0.language = $1 }
         setField(rawString(.calcNumberStyle, CalcNumberStyle.self)) { $0.calcNumberStyle = $1 }
@@ -137,6 +154,21 @@ enum MigrationLiveSettings {
         if let folder = string(.notesFolder), AppPaths.isFolderPath(folder) {
             result.notesFolder = folder
         }
+
+        let kindFlags: [(SettingsFileKey, String)] = [
+            (.applicationsEnabled, "application"),
+            (.systemSettingsEnabled, "systemSettings"),
+            (.systemActionsEnabled, "systemAction"),
+            (.builtInCommandsEnabled, "command"),
+        ]
+        let hiddenKinds = kindFlags.compactMap { key, kind in
+            values[key]?.bool == false ? kind : nil
+        }
+        if !hiddenKinds.isEmpty { result.hiddenKinds = hiddenKinds }
+        if values[.aiEnabled]?.bool == true { result.capabilitySwitches.insert(.ai) }
+        result.extraDefaults = extras(from: values)
+        readWindowLists(
+            from: values, spelling: spelling, into: &result, hotkeys: &hotkeys, aliases: &aliases)
 
         if let spelling {
             if let text = string(.launcherShortcut), let binding = spelling.binding(from: text) {
@@ -221,10 +253,106 @@ enum MigrationLiveSettings {
         if !hidden.isEmpty { result.hiddenItems = hidden }
         if hotkeys.togglePalette != nil || hotkeys.dictation != nil || hotkeys.apps != nil
             || hotkeys.panes != nil || hotkeys.systemActions != nil || hotkeys.commands != nil
+            || hotkeys.windowCommands != nil || hotkeys.windowLayouts != nil
+            || hotkeys.windowRooms != nil || hotkeys.customWindowSizes != nil
         {
             result.hotkeys = hotkeys
         }
         return result
+    }
+
+    private static func extras(
+        from values: [SettingsFileKey: SettingsFileJSON]
+    ) -> [AppSettingsKey: SettingsStoredValue]? {
+        var extras: [AppSettingsKey: SettingsStoredValue] = [:]
+        for field in MigrationLiveDefaults.extraFields {
+            guard let value = values[field.fileKey] else { continue }
+            switch field.kind {
+            case .bool:
+                if let bool = value.bool { extras[field.appKey] = .bool(bool) }
+            case .string:
+                if let string = value.string { extras[field.appKey] = .string(string) }
+            case .int:
+                if let int = value.int { extras[field.appKey] = .int(int) }
+            }
+        }
+        return extras.isEmpty ? nil : extras
+    }
+
+    private static func readWindowLists(
+        from values: [SettingsFileKey: SettingsFileJSON], spelling: HotKeySpelling?,
+        into result: inout Result, hotkeys: inout SettingsBackup.HotkeyBackup,
+        aliases: inout [String: String]
+    ) {
+        if let json = values[.windowLayouts],
+            let decoded = WindowManagementFileFormat.layouts(from: json)
+        {
+            result.windowLayouts = decoded.records.isEmpty ? nil : decoded.records
+            result.skipped.append(contentsOf: decoded.problems)
+            for (id, text) in decoded.shortcuts {
+                guard let text, let binding = spelling?.binding(from: text) else { continue }
+                hotkeys.windowLayouts = (hotkeys.windowLayouts ?? [:]).merging(
+                    [id.uuidString.lowercased(): binding]) { first, _ in first }
+            }
+            for (id, alias) in decoded.aliases {
+                if let alias = cleaned(alias) {
+                    aliases[WindowLayout.entryIDPrefix + id.uuidString.lowercased()] = alias
+                }
+            }
+        }
+        if let json = values[.windowRooms],
+            let decoded = WindowManagementFileFormat.rooms(from: json)
+        {
+            result.windowRooms = decoded.records.isEmpty ? nil : decoded.records
+            result.skipped.append(contentsOf: decoded.problems)
+            for (id, text) in decoded.shortcuts {
+                guard let text, let binding = spelling?.binding(from: text) else { continue }
+                hotkeys.windowRooms = (hotkeys.windowRooms ?? [:]).merging(
+                    [id.uuidString.lowercased(): binding]) { first, _ in first }
+            }
+            for (id, alias) in decoded.aliases {
+                if let alias = cleaned(alias) {
+                    aliases[Room.entryIDPrefix + id.uuidString.lowercased()] = alias
+                }
+            }
+        }
+        if let json = values[.customWindowSizes],
+            let decoded = WindowManagementFileFormat.customSizes(from: json)
+        {
+            result.customWindowSizes = decoded.records.isEmpty ? nil : decoded.records
+            result.skipped.append(contentsOf: decoded.problems)
+            for (id, text) in decoded.shortcuts {
+                guard let text, let binding = spelling?.binding(from: text) else { continue }
+                hotkeys.customWindowSizes = (hotkeys.customWindowSizes ?? [:]).merging(
+                    [id.uuidString.lowercased(): binding]) { first, _ in first }
+            }
+            for (id, alias) in decoded.aliases {
+                if let alias = cleaned(alias) {
+                    aliases[CustomWindowSize.entryIDPrefix + id.uuidString.lowercased()] = alias
+                }
+            }
+        }
+        if let json = values[.windowShortcuts],
+            let decoded = WindowManagementFileFormat.commandShortcuts(from: json)
+        {
+            result.skipped.append(contentsOf: decoded.problems)
+            for (id, text) in decoded.texts {
+                guard let text, let binding = spelling?.binding(from: text) else { continue }
+                hotkeys.windowCommands = (hotkeys.windowCommands ?? [:]).merging(
+                    [id.rawValue: binding]) { first, _ in first }
+            }
+        }
+        if let json = values[.windowAliases],
+            let decoded = WindowManagementFileFormat.commandAliases(from: json)
+        {
+            result.skipped.append(contentsOf: decoded.problems)
+            for (id, text) in decoded.texts {
+                guard let alias = cleaned(text),
+                    let command = WindowCommandCatalog.command(id: id)
+                else { continue }
+                aliases[command.entryID] = alias
+            }
+        }
     }
 
     private static func records(_ json: SettingsFileJSON) -> LauncherFileFormat.Decoded? {
@@ -236,18 +364,56 @@ enum MigrationLiveSettings {
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? nil : trimmed
     }
+
+    /// Fills fields the settings mirror left out, so one source never conflicts with itself.
+    static func mergingSettings(
+        _ base: SettingsBackup.SettingsData?, _ extra: SettingsBackup.SettingsData?
+    ) -> SettingsBackup.SettingsData? {
+        guard let base else { return extra }
+        guard let extra else { return base }
+        guard let baseData = try? JSONEncoder().encode(base),
+            var object = (try? JSONSerialization.jsonObject(with: baseData)) as? [String: Any],
+            let extraData = try? JSONEncoder().encode(extra),
+            let incoming = (try? JSONSerialization.jsonObject(with: extraData)) as? [String: Any]
+        else { return base }
+        for (key, value) in incoming where object[key] == nil { object[key] = value }
+        guard let merged = try? JSONSerialization.data(withJSONObject: object),
+            let decoded = try? JSONDecoder().decode(SettingsBackup.SettingsData.self, from: merged)
+        else { return base }
+        return decoded
+    }
+
+    static func mergingExtras(
+        _ base: [AppSettingsKey: SettingsStoredValue]?,
+        _ extra: [AppSettingsKey: SettingsStoredValue]?
+    ) -> [AppSettingsKey: SettingsStoredValue]? {
+        guard var values = base else { return extra }
+        guard let extra else { return values }
+        for (key, value) in extra where values[key] == nil { values[key] = value }
+        return values.isEmpty ? nil : values
+    }
 }
 
 /// The legacy app's `UserDefaults` plist, read as a file only. It carries favorites, aliases,
 /// visibility, capability switches and every hotkey, including custom commands and quicklinks.
 enum MigrationPreferencesPlist {
     struct Result: Sendable {
+        var settings: SettingsBackup.SettingsData?
         var favoriteApps: [String]?
         var launcherAliases: [String: String]?
         var hiddenItems: [String]?
         var hiddenKinds: [String]?
         var hotkeys: SettingsBackup.HotkeyBackup?
+        var customCommands: [CustomCommand]?
+        var snippetsFolder: String?
+        var notesFolder: String?
+        var extraDefaults: [AppSettingsKey: SettingsStoredValue]?
+        var windowLayouts: [WindowLayout]?
+        var windowRooms: [Room]?
+        var customWindowSizes: [CustomWindowSize]?
         var capabilities: Set<MigrationCapability> = []
+        var keychainItems: [String] = []
+        var skipped: [String] = []
     }
 
     static func read(_ data: Data) throws -> Result {
@@ -260,15 +426,28 @@ enum MigrationPreferencesPlist {
         result.hiddenItems = plist["hiddenLauncherItems"] as? [String]
         result.hiddenKinds = plist["hiddenLauncherKinds"] as? [String]
 
-        let switches: [(AppSettingsKey, MigrationCapability)] = [
-            (.snippetsEnabled, .snippets), (.extensionsEnabled, .extensions),
-            (.calendarEnabled, .calendar), (.cameraPreview, .cameraPreview),
-            (.quickActionsEnabled, .quickActions), (.dictationEnabled, .dictation),
-            (.autoJoinMeetings, .autoJoinMeetings),
-        ]
-        for (key, capability) in switches where plist[key.rawValue] as? Bool == true {
-            result.capabilities.insert(capability)
+        let defaults = MigrationLiveSettings.readDefaults(plist)
+        result.settings = defaults.settings
+        result.snippetsFolder = defaults.snippetsFolder
+        result.notesFolder = defaults.notesFolder
+        result.extraDefaults = MigrationLiveSettings.mergingExtras(
+            defaults.extraDefaults, MigrationLiveDefaults.extras(from: plist))
+        if let kinds = defaults.hiddenKinds {
+            var merged = result.hiddenKinds ?? []
+            for kind in kinds where !merged.contains(kind) { merged.append(kind) }
+            result.hiddenKinds = merged
         }
+        result.capabilities = MigrationLiveDefaults.capabilities(from: plist)
+        result.capabilities.formUnion(defaults.capabilitySwitches)
+        result.customCommands = MigrationLiveDefaults.customCommands(from: plist)
+        result.keychainItems = MigrationLiveDefaults.keychainItems(from: plist)
+        result.skipped = defaults.skipped
+        let windows = MigrationLiveDefaults.windows(from: plist)
+        result.windowLayouts = windows.layouts
+        result.windowRooms = windows.rooms
+        result.customWindowSizes = windows.sizes
+        result.skipped.append(contentsOf: windows.skipped)
+        result.skipped.append(contentsOf: MigrationLiveDefaults.skippedExclusions(from: plist))
 
         var hotkeys = SettingsBackup.HotkeyBackup()
         for (key, value) in plist where key.hasPrefix("hotkey.") {

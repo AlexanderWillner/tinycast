@@ -114,7 +114,6 @@ final class DialogController: NSObject, NSWindowDelegate {
             onPresentationChanged(true)
             let width =
                 switch request.accessory {
-                case .raycastBackup: RaycastBackupNotice.width(metrics: metrics)
                 case nil, .volume: metrics.size.dialogCompactWidth
                 case .snippetArguments(let arguments) where arguments.asksOnlyForChoices:
                     metrics.size.dialogCompactWidth

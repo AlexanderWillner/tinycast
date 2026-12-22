@@ -16204,6 +16204,58 @@
         }
       }
     },
+    "%lld were already set up." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld waren bereits eingerichtet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ya estaban configurados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld étaient déjà configurés."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件はすでに設定済みでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld개는 이미 설정되어 있었습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld já estavam configurados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld уже были настроены."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个已设置好。"
+          }
+        }
+      }
+    },
     "%lld window layouts" : {
       "localizations" : {
         "de" : {
@@ -18222,6 +18274,58 @@
         }
       }
     },
+    "1 was already set up." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 war bereits eingerichtet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 ya estaba configurado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 était déjà configuré."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1件はすでに設定済みでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1개는 이미 설정되어 있었습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 já estava configurado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 уже был настроен."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 个已设置好。"
+          }
+        }
+      }
+    },
     "1 Week" : {
       "localizations" : {
         "de" : {
@@ -19268,64 +19372,6 @@
         }
       }
     },
-    "A note from the Larchcast fork" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Nachricht vom Larchcast-Fork"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A note from the Larchcast fork"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un mensaje del fork Larchcast"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un mot du fork Larchcast"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Larchcastフォークからのお知らせ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Larchcast 포크에서 드리는 글"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uma mensagem do fork Larchcast"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сообщение от форка Larchcast"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "来自 Larchcast 分支的说明"
-          }
-        }
-      }
-    },
     "A notice when a limit reaches 80 or 95 percent, and when a nearly spent one resets." : {
       "localizations" : {
         "de" : {
@@ -20102,58 +20148,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "大约每月一次。关闭此项后，%@ 每年最多询问一次。"
-          }
-        }
-      }
-    },
-    "About Raycast extensions" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zu den Raycast-Erweiterungen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sobre las extensiones de Raycast"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À propos des extensions Raycast"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Raycast 拡張機能について"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Raycast 확장 프로그램 안내"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sobre as extensões do Raycast"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "О расширениях Raycast"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "关于 Raycast 扩展"
           }
         }
       }
@@ -23680,6 +23674,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AI 命令与预设"
+          }
+        }
+      }
+    },
+    "AI is off in Larchcast. Turn it on and choose a model in Settings → AI." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die KI ist in Larchcast ausgeschaltet. Aktiviere sie und wähle ein Modell unter Einstellungen → KI."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La IA está desactivada en Larchcast. Actívala y elige un modelo en Ajustes → IA."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’IA est désactivée dans Larchcast. Activez-la et choisissez un modèle dans Réglages → IA."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LarchcastではAIがオフです。有効にして「設定」→「AI」でモデルを選択してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larchcast에서 AI가 꺼져 있습니다. AI를 켜고 설정 → AI에서 모델을 선택하십시오."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A IA está desativada no Larchcast. Ative-a e escolha um modelo em Ajustes → IA."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИИ в Larchcast отключён. Включите его и выберите модель в разделе «Настройки» → «ИИ»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larchcast 中的 AI 已关闭。请开启 AI，并在“设置”→“AI”中选择模型。"
           }
         }
       }
@@ -70044,58 +70090,6 @@
         }
       }
     },
-    "Got it" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verstanden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entendido"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compris"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "わかりました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "알겠습니다"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entendi"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Понятно"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "知道了"
-          }
-        }
-      }
-    },
     "Grant Access" : {
       "localizations" : {
         "de" : {
@@ -73226,64 +73220,6 @@
         }
       }
     },
-    "How to migrate" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "So migrierst du"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How to migrate"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cómo migrar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comment migrer"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "移行方法"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "마이그레이션 방법"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Como migrar"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Как перенести"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如何迁移"
-          }
-        }
-      }
-    },
     "HSL with Alpha" : {
       "localizations" : {
         "de" : {
@@ -74612,64 +74548,6 @@
         }
       }
     },
-    "Import a Raycast export in Settings > Backup, or built Raycast extensions in Settings > Extensions." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importiere einen Raycast-Export unter Einstellungen > Backup oder gebaute Raycast-Erweiterungen unter Einstellungen > Erweiterungen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import a Raycast export in Settings > Backup, or built Raycast extensions in Settings > Extensions."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importa una exportación de Raycast en Ajustes > Copia de seguridad o extensiones de Raycast compiladas en Ajustes > Extensiones."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importez une exportation Raycast dans Réglages > Sauvegarde, ou des extensions Raycast compilées dans Réglages > Extensions."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Raycast のエクスポートは設定 > バックアップ、ビルド済みの Raycast 拡張機能は設定 > 拡張機能からインポートしてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Raycast 내보내기는 설정 > 백업에서, 빌드된 Raycast 확장 기능은 설정 > 확장 프로그램에서 가져오세요."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importe uma exportação do Raycast em Ajustes > Backup ou extensões Raycast compiladas em Ajustes > Extensões."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Импортируйте экспорт Raycast в Настройки > Резервная копия, а собранные расширения Raycast — в Настройки > Расширения."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请在“设置 > 备份”中导入 Raycast 导出文件，在“设置 > 扩展”中导入已构建的 Raycast 扩展。"
-          }
-        }
-      }
-    },
     "Import All" : {
       "localizations" : {
         "de" : {
@@ -74874,6 +74752,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导入失败"
+          }
+        }
+      }
+    },
+    "Import from Clipboard" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Zwischenablage importieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar desde el portapapeles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer depuis le presse-papiers"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クリップボードから読み込む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "클립보드에서 가져오기"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar da área de transferência"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импорт из буфера обмена"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从剪贴板导入"
           }
         }
       }
@@ -76416,6 +76346,58 @@
         }
       }
     },
+    "Imported %lld servers." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Server importiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se importaron %lld servidores."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld serveurs importés."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件のサーバを読み込みました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버 %lld개를 가져왔습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld servidores importados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортировано серверов: %lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已导入 %lld 个服务器。"
+          }
+        }
+      }
+    },
     "Imported %lld snippets." : {
       "localizations" : {
         "de" : {
@@ -76648,6 +76630,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已导入 %lld 个，%lld 个失败。"
+          }
+        }
+      }
+    },
+    "Imported 1 server." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Server importiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se importó 1 servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 serveur importé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1件のサーバを読み込みました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버 1개를 가져왔습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 servidor importado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортирован 1 сервер."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已导入 1 个服务器。"
           }
         }
       }
@@ -100885,6 +100919,58 @@
         }
       }
     },
+    "Not kept: %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht übernommen: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se conservó: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non conservé : %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保持しなかった項目: %@。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유지되지 않음: %@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não mantido: %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не сохранено: %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未保留：%@。"
+          }
+        }
+      }
+    },
     "Not Now" : {
       "comment" : "Dismisses the auto-join prompt",
       "localizations" : {
@@ -103072,58 +103158,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未选择任何内容。"
-          }
-        }
-      }
-    },
-    "Notice" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hinweis"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aviso"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avis"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "お知らせ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "안내"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aviso"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Уведомление"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通知"
           }
         }
       }
@@ -105629,6 +105663,58 @@
         }
       }
     },
+    "Open items with ⌘1–9" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einträge mit ⌘1–9 öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir elementos con ⌘1–9"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir les éléments avec ⌘1–9"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘1〜9で項目を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘1–9로 항목 열기"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir itens com ⌘1–9"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывать элементы по ⌘1–9"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 ⌘1–9 打开列表项"
+          }
+        }
+      }
+    },
     "Open Keyboard Settings…" : {
       "localizations" : {
         "de" : {
@@ -107342,6 +107428,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开“隐私与安全性”›“麦克风”。"
+          }
+        }
+      }
+    },
+    "Opens the launcher’s top results instead of your favorites." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet die obersten Ergebnisse des Launchers statt deiner Favoriten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre los primeros resultados del lanzador en lugar de tus favoritos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre les premiers résultats du lanceur au lieu de vos favoris."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お気に入りの代わりに、ランチャーの上位の結果を開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즐겨찾기 대신 런처의 상위 결과를 엽니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre os primeiros resultados do iniciador em vez dos seus favoritos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает верхние результаты лаунчера вместо избранного."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开启动器中排在前面的结果，而不是收藏项。"
           }
         }
       }
@@ -109425,6 +109563,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "粘贴文本片段"
+          }
+        }
+      }
+    },
+    "Paste the mcpServers JSON from Raycast, Claude Desktop, Cursor or VS Code" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge die mcpServers-JSON aus Raycast, Claude Desktop, Cursor oder VS Code ein"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pega el JSON de mcpServers de Raycast, Claude Desktop, Cursor o VS Code"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collez le JSON mcpServers de Raycast, Claude Desktop, Cursor ou VS Code"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raycast、Claude Desktop、Cursor、VS CodeのmcpServers JSONを貼り付けてください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raycast, Claude Desktop, Cursor 또는 VS Code의 mcpServers JSON을 붙여넣으십시오"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cole o JSON de mcpServers do Raycast, Claude Desktop, Cursor ou VS Code"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вставьте JSON mcpServers из Raycast, Claude Desktop, Cursor или VS Code"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "粘贴来自 Raycast、Claude Desktop、Cursor 或 VS Code 的 mcpServers JSON"
           }
         }
       }
@@ -115184,58 +115374,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重新执行迁移"
-          }
-        }
-      }
-    },
-    "Read notice again" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hinweis erneut lesen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Volver a leer el aviso"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Relire le message"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "お知らせをもう一度読む"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "안내 다시 읽기"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ler o aviso novamente"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Прочитать ещё раз"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重新阅读通知"
           }
         }
       }
@@ -133939,64 +134077,6 @@
         }
       }
     },
-    "Skipped %lld window layouts, rooms or sizes in %@." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Fensterlayouts, -räume oder -größen in %@ wurden übersprungen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skipped %1$lld window layouts, rooms or sizes in %2$@."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se omitieron %lld diseños, salas o tamaños de ventana en %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld dispositions, pièces ou tailles de fenêtre dans %@ ont été ignorées."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$@ のウィンドウレイアウト、ルーム、サイズを %1$lld 個スキップしました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$@의 창 레이아웃, 방 또는 크기 %1$lld개를 건너뛰었습니다."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld layouts, salas ou tamanhos de janela em %@ foram ignorados."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пропущено макетов окон, комнат или размеров в %2$@: %1$lld."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已跳过 %2$@ 中的 %1$lld 个窗口布局、房间或尺寸。"
-          }
-        }
-      }
-    },
     "Skipped Alfred search “%@”; its URL isn't known." : {
       "localizations" : {
         "de" : {
@@ -134045,6 +134125,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已跳过 Alfred 搜索“%@”；其 URL 未知。"
+          }
+        }
+      }
+    },
+    "Skipped deep links that run commands." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep Links, die Befehle ausführen, wurden übersprungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitieron enlaces profundos que ejecutan comandos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les liens profonds qui exécutent des commandes ont été ignorés."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コマンドを実行するディープリンクをスキップしました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명령을 실행하는 딥 링크를 건너뛰었습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links diretos que executam comandos foram ignorados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Глубокие ссылки, запускающие команды, пропущены."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过可运行命令的深度链接。"
           }
         }
       }
@@ -134101,6 +134233,58 @@
         }
       }
     },
+    "Skipped MCP servers until you allow them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP-Server wurden übersprungen, bis Sie sie zulassen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitieron los servidores MCP hasta que los permita."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les serveurs MCP ont été ignorés jusqu’à ce que vous les autorisiez."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可するまで MCP サーバーをスキップしました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용할 때까지 MCP 서버를 건너뛰었습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidores MCP foram ignorados até que você os permita."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP-серверы пропущены, пока вы их не разрешите."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在您允许之前，已跳过 MCP 服务器。"
+          }
+        }
+      }
+    },
     "Skipped the Raycast hyper key." : {
       "localizations" : {
         "de" : {
@@ -134149,6 +134333,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已跳过 Raycast 的 Hyper 键。"
+          }
+        }
+      }
+    },
+    "Skipped window layouts, rooms or sizes that couldn't be read." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fensterlayouts, Rooms oder Größen, die nicht gelesen werden konnten, wurden übersprungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitieron diseños de ventanas, salas o tamaños que no se pudieron leer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les dispositions de fenêtres, pièces ou tailles illisibles ont été ignorées."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み取れなかったウィンドウレイアウト、ルーム、サイズをスキップしました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽을 수 없는 창 레이아웃, 룸, 크기를 건너뛰었습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layouts de janelas, salas ou tamanhos que não puderam ser lidos foram ignorados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макеты окон, комнаты или размеры, которые не удалось прочитать, пропущены."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过无法读取的窗口布局、房间或尺寸。"
           }
         }
       }
@@ -140053,58 +140289,6 @@
         }
       }
     },
-    "Thanks for using Larchcast!" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Danke, dass du Larchcast nutzt!"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Gracias por usar Larchcast!"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Merci d’utiliser Larchcast !"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "いつも Larchcast をお使いいただき、ありがとうございます！"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Larchcast를 사용해 주셔서 감사합니다!"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Obrigado por usar o Larchcast!"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Спасибо, что пользуетесь Larchcast!"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "谢谢你使用 Larchcast！"
-          }
-        }
-      }
-    },
     "That app doesn't share its text with Larchcast." : {
       "localizations" : {
         "de" : {
@@ -140569,6 +140753,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "该图像已不可用。"
+          }
+        }
+      }
+    },
+    "That JSON names no MCP server with a command or a URL." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses JSON nennt keinen MCP-Server mit einem Befehl oder einer URL."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese JSON no nombra ningún servidor MCP con un comando o una URL."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce JSON ne nomme aucun serveur MCP avec une commande ou une URL."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのJSONにはコマンドまたはURLを持つMCPサーバがありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해당 JSON에는 명령이나 URL이 있는 MCP 서버가 없습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esse JSON não nomeia nenhum servidor MCP com um comando ou uma URL."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом JSON нет MCP-сервера с командой или URL."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该 JSON 未指定带命令或 URL 的 MCP 服务器。"
           }
         }
       }
@@ -141319,6 +141555,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法导出该聊天。"
+          }
+        }
+      }
+    },
+    "The clipboard does not hold MCP configuration JSON." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zwischenablage enthält keine MCP-Konfigurations-JSON."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El portapapeles no contiene JSON de configuración de MCP."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le presse-papiers ne contient pas de JSON de configuration MCP."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クリップボードにMCP設定のJSONがありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "클립보드에 MCP 구성 JSON이 없습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A área de transferência não contém JSON de configuração de MCP."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В буфере обмена нет JSON-конфигурации MCP."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剪贴板中没有 MCP 配置 JSON。"
           }
         }
       }
@@ -142681,6 +142969,58 @@
         }
       }
     },
+    "The imported credentials could not be saved to your login Keychain." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die importierten Zugangsdaten konnten nicht in deinem Anmeldeschlüsselbund gesichert werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron guardar las credenciales importadas en tu llavero de inicio de sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les identifiants importés n’ont pas pu être enregistrés dans votre trousseau de connexion."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込んだ認証情報をログインキーチェーンに保存できませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가져온 자격 증명을 로그인 키체인에 저장할 수 없었습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar as credenciais importadas no seu chaveiro de login."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить импортированные учётные данные в связке ключей входа."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法将导入的凭据保存到登录钥匙串。"
+          }
+        }
+      }
+    },
     "The installed command could not run." : {
       "localizations" : {
         "de" : {
@@ -143825,64 +144165,6 @@
         }
       }
     },
-    "The originals stay untouched, so upstream apps and their data keep working." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Originale bleiben unberührt, damit die ursprünglichen Apps und ihre Daten weiter funktionieren."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The originals stay untouched, so upstream apps and their data keep working."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los originales no se tocan, así las aplicaciones originales y sus datos siguen funcionando."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les originaux restent intacts, afin que les applis d’origine et leurs données continuent de fonctionner."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "元データは変更されないため、上流のアプリとそのデータはそのまま動き続けます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "원본은 그대로 남으므로 업스트림 앱과 데이터도 계속 동작합니다."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os originais ficam intactos, então os apps originais e seus dados continuam funcionando."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Оригиналы остаются нетронутыми, поэтому исходные приложения и их данные продолжают работать."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "原始数据保持不变，上游应用及其数据仍可继续使用。"
-          }
-        }
-      }
-    },
     "The provider could not be reached." : {
       "localizations" : {
         "de" : {
@@ -144975,6 +145257,58 @@
         }
       }
     },
+    "The server announced an endpoint on another origin." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server hat einen Endpunkt auf einer anderen Origin angekündigt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor anunció un extremo en otro origen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur a annoncé un point de terminaison sur une autre origine."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバが別のオリジンのエンドポイントを通知しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버가 다른 오리진의 엔드포인트를 알렸습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor anunciou um endpoint em outra origem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер объявил конечную точку на другом источнике."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器宣布了另一个源上的端点。"
+          }
+        }
+      }
+    },
     "The server answered %lld." : {
       "localizations" : {
         "de" : {
@@ -145023,6 +145357,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "服务器返回了 %lld。"
+          }
+        }
+      }
+    },
+    "The server answered HTTP %lld to its event stream." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server hat auf seinen Ereignisstrom mit HTTP %lld geantwortet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor respondió HTTP %lld a su flujo de eventos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur a répondu HTTP %lld à son flux d’événements."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバがイベントストリームにHTTP %lldを返しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버가 이벤트 스트림에 HTTP %lld 응답을 반환했습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor respondeu HTTP %lld ao seu fluxo de eventos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер ответил HTTP %lld на поток событий."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器对其事件流返回了 HTTP %lld。"
           }
         }
       }
@@ -145127,6 +145513,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "服务器返回了此版本无法理解的内容。"
+          }
+        }
+      }
+    },
+    "The server closed its event stream." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server hat seinen Ereignisstrom geschlossen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor cerró su flujo de eventos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur a fermé son flux d’événements."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバがイベントストリームを閉じました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버가 이벤트 스트림을 닫았습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor fechou seu fluxo de eventos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер закрыл поток событий."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器关闭了其事件流。"
           }
         }
       }
@@ -148405,64 +148843,6 @@
         }
       }
     },
-    "This fork keeps Raycast extensions working. Upstream Tinycast removed them." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieser Fork hält Raycast-Erweiterungen am Laufen. Das ursprüngliche Tinycast hat sie entfernt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This fork keeps Raycast extensions working. Upstream Tinycast removed them."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este fork mantiene funcionando las extensiones de Raycast. El Tinycast original las eliminó."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce fork fait fonctionner les extensions Raycast. Le Tinycast d’origine les a supprimées."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このフォークはRaycast拡張機能を引き続き動作させます。上流のTinycastは削除しました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 포크는 Raycast 확장 기능을 계속 동작시킵니다. 업스트림 Tinycast는 제거했습니다."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este fork mantém as extensões Raycast funcionando. O Tinycast original as removeu."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Этот форк сохраняет работу расширений Raycast. Исходный Tinycast их удалил."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此分支保留 Raycast 扩展的运行；上游 Tinycast 已将其移除。"
-          }
-        }
-      }
-    },
     "This is a local build — rebuild it to move it forward." : {
       "localizations" : {
         "de" : {
@@ -150029,58 +150409,6 @@
         }
       }
     },
-    "Tinycast, Raycast, Alfred and Pipcast data stays put. Larchcast offers to bring it over on the first launch." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tinycast-, Raycast-, Alfred- und Pipcast-Daten bleiben unangetastet. Larchcast bietet beim ersten Start an, sie zu übernehmen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los datos de Tinycast, Raycast, Alfred y Pipcast permanecen intactos. Larchcast ofrece traerlos en el primer inicio."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les données Tinycast, Raycast, Alfred et Pipcast restent en place. Larchcast propose de les importer au premier lancement."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tinycast、Raycast、Alfred、Pipcast のデータはそのまま残ります。Larchcast は初回起動時に取り込みを提案します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tinycast, Raycast, Alfred 및 Pipcast 데이터는 그대로 유지됩니다. Larchcast가 첫 실행 시 가져오기를 제안합니다."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os dados do Tinycast, Raycast, Alfred e Pipcast permanecem intactos. O Larchcast oferece trazê-los no primeiro início."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Данные Tinycast, Raycast, Alfred и Pipcast остаются на месте. Larchcast предложит перенести их при первом запуске."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tinycast、Raycast、Alfred 和 Pipcast 数据保持原位。Larchcast 将在首次启动时提供迁移。"
-          }
-        }
-      }
-    },
     "Tip" : {
       "comment" : "Calculator answer badge: a gratuity",
       "localizations" : {
@@ -150234,64 +150562,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保存为 JSON 文件。"
-          }
-        }
-      }
-    },
-    "To keep using Raycast extensions, install Larchcast and import a Raycast export or your built extensions." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Installiere Larchcast und importiere einen Raycast-Export oder deine gebauten Erweiterungen, um Raycast-Erweiterungen weiter zu nutzen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To keep using Raycast extensions, install Larchcast and import a Raycast export or your built extensions."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para seguir usando extensiones de Raycast, instala Larchcast e importa una exportación de Raycast o tus extensiones compiladas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour continuer à utiliser les extensions Raycast, installez Larchcast et importez une exportation Raycast ou vos extensions compilées."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Raycast拡張機能を使い続けるには、Larchcastをインストールし、Raycastのエクスポートまたはビルド済みの拡張機能をインポートしてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Raycast 확장 기능을 계속 사용하려면 Larchcast를 설치하고 Raycast 내보내기 또는 빌드된 확장 기능을 가져오세요."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para continuar usando extensões Raycast, instale o Larchcast e importe uma exportação Raycast ou suas extensões compiladas."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Чтобы продолжить пользоваться расширениями Raycast, установите Larchcast и импортируйте экспорт Raycast или собранные расширения."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要继续使用 Raycast 扩展，请安装 Larchcast 并导入 Raycast 导出文件或已构建的扩展。"
           }
         }
       }
@@ -161328,734 +161598,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "缩小"
-          }
-        }
-      }
-    },
-    "%lld were already set up." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld waren bereits eingerichtet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld ya estaban configurados."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld étaient déjà configurés."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld件はすでに設定済みでした。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld개는 이미 설정되어 있었습니다."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld já estavam configurados."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld уже были настроены."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 个已设置好。"
-          }
-        }
-      }
-    },
-    "1 was already set up." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 war bereits eingerichtet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 ya estaba configurado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 était déjà configuré."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1件はすでに設定済みでした。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1개는 이미 설정되어 있었습니다."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 já estava configurado."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 уже был настроен."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 个已设置好。"
-          }
-        }
-      }
-    },
-    "AI is off in Larchcast. Turn it on and choose a model in Settings → AI." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die KI ist in Larchcast ausgeschaltet. Aktiviere sie und wähle ein Modell unter Einstellungen → KI."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La IA está desactivada en Larchcast. Actívala y elige un modelo en Ajustes → IA."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’IA est désactivée dans Larchcast. Activez-la et choisissez un modèle dans Réglages → IA."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "LarchcastではAIがオフです。有効にして「設定」→「AI」でモデルを選択してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Larchcast에서 AI가 꺼져 있습니다. AI를 켜고 설정 → AI에서 모델을 선택하십시오."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A IA está desativada no Larchcast. Ative-a e escolha um modelo em Ajustes → IA."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ИИ в Larchcast отключён. Включите его и выберите модель в разделе «Настройки» → «ИИ»."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Larchcast 中的 AI 已关闭。请开启 AI，并在“设置”→“AI”中选择模型。"
-          }
-        }
-      }
-    },
-    "Import from Clipboard" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus Zwischenablage importieren"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importar desde el portapapeles"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importer depuis le presse-papiers"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "クリップボードから読み込む"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "클립보드에서 가져오기"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importar da área de transferência"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Импорт из буфера обмена"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "从剪贴板导入"
-          }
-        }
-      }
-    },
-    "Imported %lld servers." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Server importiert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se importaron %lld servidores."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld serveurs importés."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld件のサーバを読み込みました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "서버 %lld개를 가져왔습니다."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld servidores importados."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Импортировано серверов: %lld."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已导入 %lld 个服务器。"
-          }
-        }
-      }
-    },
-    "Imported 1 server." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Server importiert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se importó 1 servidor."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 serveur importé."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1件のサーバを読み込みました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "서버 1개를 가져왔습니다."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 servidor importado."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Импортирован 1 сервер."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已导入 1 个服务器。"
-          }
-        }
-      }
-    },
-    "Not kept: %@." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht übernommen: %@."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se conservó: %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non conservé : %@."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "保持しなかった項目: %@。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "유지되지 않음: %@."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não mantido: %@."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не сохранено: %@."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未保留：%@。"
-          }
-        }
-      }
-    },
-    "Paste the mcpServers JSON from Raycast, Claude Desktop, Cursor or VS Code" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Füge die mcpServers-JSON aus Raycast, Claude Desktop, Cursor oder VS Code ein"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pega el JSON de mcpServers de Raycast, Claude Desktop, Cursor o VS Code"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Collez le JSON mcpServers de Raycast, Claude Desktop, Cursor ou VS Code"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Raycast、Claude Desktop、Cursor、VS CodeのmcpServers JSONを貼り付けてください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Raycast, Claude Desktop, Cursor 또는 VS Code의 mcpServers JSON을 붙여넣으십시오"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cole o JSON de mcpServers do Raycast, Claude Desktop, Cursor ou VS Code"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вставьте JSON mcpServers из Raycast, Claude Desktop, Cursor или VS Code"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "粘贴来自 Raycast、Claude Desktop、Cursor 或 VS Code 的 mcpServers JSON"
-          }
-        }
-      }
-    },
-    "That JSON names no MCP server with a command or a URL." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieses JSON nennt keinen MCP-Server mit einem Befehl oder einer URL."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ese JSON no nombra ningún servidor MCP con un comando o una URL."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce JSON ne nomme aucun serveur MCP avec une commande ou une URL."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "そのJSONにはコマンドまたはURLを持つMCPサーバがありません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해당 JSON에는 명령이나 URL이 있는 MCP 서버가 없습니다."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esse JSON não nomeia nenhum servidor MCP com um comando ou uma URL."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В этом JSON нет MCP-сервера с командой или URL."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "该 JSON 未指定带命令或 URL 的 MCP 服务器。"
-          }
-        }
-      }
-    },
-    "The clipboard does not hold MCP configuration JSON." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Zwischenablage enthält keine MCP-Konfigurations-JSON."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El portapapeles no contiene JSON de configuración de MCP."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le presse-papiers ne contient pas de JSON de configuration MCP."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "クリップボードにMCP設定のJSONがありません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "클립보드에 MCP 구성 JSON이 없습니다."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A área de transferência não contém JSON de configuração de MCP."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В буфере обмена нет JSON-конфигурации MCP."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "剪贴板中没有 MCP 配置 JSON。"
-          }
-        }
-      }
-    },
-    "The imported credentials could not be saved to your login Keychain." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die importierten Zugangsdaten konnten nicht in deinem Anmeldeschlüsselbund gesichert werden."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudieron guardar las credenciales importadas en tu llavero de inicio de sesión."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les identifiants importés n’ont pas pu être enregistrés dans votre trousseau de connexion."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "読み込んだ認証情報をログインキーチェーンに保存できませんでした。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "가져온 자격 증명을 로그인 키체인에 저장할 수 없었습니다."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível salvar as credenciais importadas no seu chaveiro de login."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не удалось сохранить импортированные учётные данные в связке ключей входа."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法将导入的凭据保存到登录钥匙串。"
-          }
-        }
-      }
-    },
-    "The server announced an endpoint on another origin." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Server hat einen Endpunkt auf einer anderen Origin angekündigt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El servidor anunció un extremo en otro origen."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le serveur a annoncé un point de terminaison sur une autre origine."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サーバが別のオリジンのエンドポイントを通知しました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "서버가 다른 오리진의 엔드포인트를 알렸습니다."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O servidor anunciou um endpoint em outra origem."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сервер объявил конечную точку на другом источнике."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "服务器宣布了另一个源上的端点。"
-          }
-        }
-      }
-    },
-    "The server answered HTTP %lld to its event stream." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Server hat auf seinen Ereignisstrom mit HTTP %lld geantwortet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El servidor respondió HTTP %lld a su flujo de eventos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le serveur a répondu HTTP %lld à son flux d’événements."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サーバがイベントストリームにHTTP %lldを返しました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "서버가 이벤트 스트림에 HTTP %lld 응답을 반환했습니다."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O servidor respondeu HTTP %lld ao seu fluxo de eventos."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сервер ответил HTTP %lld на поток событий."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "服务器对其事件流返回了 HTTP %lld。"
-          }
-        }
-      }
-    },
-    "The server closed its event stream." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Server hat seinen Ereignisstrom geschlossen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El servidor cerró su flujo de eventos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le serveur a fermé son flux d’événements."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サーバがイベントストリームを閉じました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "서버가 이벤트 스트림을 닫았습니다."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O servidor fechou seu fluxo de eventos."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сервер закрыл поток событий."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "服务器关闭了其事件流。"
           }
         }
       }

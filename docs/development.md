@@ -7,8 +7,8 @@ verifying a change is [testing.md](testing.md).
 
 - An Apple silicon Mac running macOS 26 or later.
 - Xcode 27: it provides the SwiftUI macro plugin and the SDK.
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen), and for linting:
-  `brew install swiftlint`.
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen), [just](https://github.com/casey/just), and for
+  linting `swiftlint`: `brew install xcodegen just swiftlint`.
 - Node, for the generators and the local stub servers some test suites start. It is the only
   scripting runtime here; building the app still needs none of it.
 
@@ -27,10 +27,15 @@ the section below is a note for anyone who wants it, not a step.
 ## Build & run
 
 ```sh
-open Larchcast.xcodeproj    # then ⌘R
+just build
+just run
 ```
 
-Or from the command line:
+`just build` regenerates `Larchcast.xcodeproj` from `project.yml` and builds the Debug app into
+`build/DerivedData`; `just run` builds and opens `Larchcast Dev.app`. `just --list` shows the full
+set, including `just test`, `just lint`, `just check` and `just format`.
+
+Or open `Larchcast.xcodeproj` and press ⌘R. The equivalent manual build is:
 
 ```sh
 xcodebuild -project Larchcast.xcodeproj -scheme Larchcast -configuration Debug \

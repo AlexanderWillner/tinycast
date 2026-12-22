@@ -242,6 +242,35 @@ contributors.
   unmerged upstream and available if a future task designs a safer transport with per-call consent
   and scoped tokens.
 
+## Actions menu edge jumps
+
+**Decision:** ported from [abue-ammar/tinycast#1941](https://github.com/abue-ammar/tinycast/pull/1941)
+by [@notkainoa](https://github.com/notkainoa).
+
+- With a popover menu open, ⌘↓ highlights its last selectable row and ⌘↑ its first; headers and
+  disabled rows are skipped and an empty menu does nothing. Plain ↑/↓ keep stepping one row.
+- Both key routes use the jump: `RootPaletteView.handleMenuPanelKey` while the menu search field
+  has focus, and the palette's `.onKeyPress` handlers otherwise. The SwiftUI route compares only
+  chord keys because arrow presses also carry `.numericPad`, so ⌥⌘↑/↓ still reorder favorites.
+- The existing selection scroll observer brings the jumped-to row into view. `docs/features/palette.md`
+  and the manual list in `docs/testing.md` record the rule.
+
+## Open items with ⌘1–9
+
+**Decision:** ported from [abue-ammar/tinycast#1863](https://github.com/abue-ammar/tinycast/pull/1863)
+by [@reycn](https://github.com/reycn), adapted to the fork's widget row and settings architecture.
+
+- `AppSettings.numberShortcutsOpenItems` is off by default and exposed under Settings → General →
+  **Open items with ⌘1–9**. When on, ⌘1–⌘9 open the first nine launcher rows below widgets and any
+  lead card, with or without a query; ⌘0 does nothing. Clipboard pins keep their slots.
+- `LauncherList.itemSlots` badges the same non-header, non-card rows. `LauncherScreen.itemRow`
+  maps the slot past the widget row and lead card, shared with `launchFavorite`'s `entryStart`.
+- The setting is mirrored in `settings.json` (`general.numberShortcutsOpenItems`), carried by
+  settings backups and migration, and classified in `SyncSettingScope`.
+- The upstream snippet-pin commits in the PR branch were already present in the base; only the
+  numbering feature, its strings, settings wiring, tests and docs were ported. `docs/not-planned.md`
+  no longer lists the request.
+
 ## Already present or checked branches
 
 | Item | Result |

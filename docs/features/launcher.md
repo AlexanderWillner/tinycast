@@ -451,7 +451,8 @@ fall out instead of accumulating; a changed system language drops the whole tabl
 in it are in the old one. `SettingsPaneScanner` runs the same `BundleLocalization` walk for the
 `.appex` panes, and retires its cache when either the extensions folder or the language list moves.
 Headphones and Battery are named junk or nothing in every table, so their `nameOverrides` entry
-replaces the walk.
+replaces the walk. Panes whose settings rows users search for by name carry an alias: `Internet
+Sharing` finds the Sharing pane.
 
 ## Learned ranking
 
@@ -786,6 +787,12 @@ of each numbered row the `LazyVStack` has realized. Each chord slides in from th
 label under it fades, over `SlotChordMotion.reveal`; Reduce Motion keeps only the fade. Clearing is
 never animated, so a release or a chord leaves nothing behind. The digit each row shows is carried on
 its `Row` case from the section build, so no row searches for its own position.
+
+**Open items with ⌘1–9** (`AppSettings.numberShortcutsOpenItems`, off by default) repoints the
+same chords at the list: `LauncherScreen.launchItem` opens the Nth row below any widgets and lead
+card, for any query, and ⌘0 is dropped. `LauncherList.itemSlots` numbers the first
+`FavoriteSlots.itemCount` non-header, non-card rows, so the badges and the chords count the same
+rows. Clipboard pins keep their slots either way.
 
 ## Hiding one result
 
