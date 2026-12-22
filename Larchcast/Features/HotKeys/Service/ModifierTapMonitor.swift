@@ -340,7 +340,8 @@ final class ModifierTapMonitor: HealthCheckable {
         }
         if !installer.isEnabled(tapPort) {
             tapWasDisabled()
-            let refused = !installer.isEnabled(tapPort)
+            guard let port = self.tapPort, CFMachPortIsValid(port) else { return }
+            let refused = !installer.isEnabled(port)
             if needsAccessibility != refused { needsAccessibility = refused }
         } else if needsAccessibility {
             needsAccessibility = false
