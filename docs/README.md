@@ -16,6 +16,7 @@ contradicts the code is a defect, so fix it in the commit that made it wrong.
 | [migration.md](MIGRATION.md)       | Automatic and manual migration from Tinycast, Raycast, Alfred and Pipcast; merge rules and limits       | migration sources or behavior change             |
 | [compatibility.md](COMPATIBILITY.md) | Raycast extension compatibility: measured matrix status, targets, known unsupported APIs, test layers | a compatibility wave or measurement changes      |
 | [governance.md](GOVERNANCE.md)     | Open participation rules, review and merge policy, roles, decisions, repository settings and work queue | a governance or repository rule changes          |
+| [AI-REVIEW.md](AI-REVIEW.md)       | CodeRabbit free open-source reviewer: config, plan limits, advisory behavior, installation step      | the reviewer configuration or provider changes  |
 | [release.md](release.md)           | How a build reaches a user: packaging, PR review, releases, the Homebrew casks                          | the pipeline changes                            |
 | [provenance.md](PROVENANCE.md)     | Upstream attribution, AGPL notices, ported PR authors and credit, captain branches and porting rules    | a port or credit changes                         |
 | [porting.md](PORTING.md)           | Feature-queue decisions: what was ported, verified or rejected, with reasons and checks              | a queue item is ported, verified or rejected    |

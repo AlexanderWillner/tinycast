@@ -71,8 +71,8 @@ Read the [Code of Conduct](CODE_OF_CONDUCT.md) too. Read
 ## Pull requests
 
 - Any fork may open a pull request. Fork PRs run the same checks and get the same review as branches
-  from this repository. The advisory AI reviewer, once enabled, comments on PRs but never approves,
-  merges or pushes.
+  from this repository. The advisory CodeRabbit reviewer (see [`docs/AI-REVIEW.md`](docs/AI-REVIEW.md))
+  comments on PRs but never approves, merges, pushes commits or resolves threads.
 - Fill in the [PR template](.github/PULL_REQUEST_TEMPLATE.md): every section, or say why it does not
   apply.
 - Run `git diff --check` against the PR base. Reuse passing checks whose inputs still match. Rerun

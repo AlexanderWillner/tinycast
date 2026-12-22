@@ -32,9 +32,10 @@ to take part.
 2. **CI gates it.** Once the CI part lands, every PR runs lint, the JS fixtures, the Swift test
    suite, the runtime and branding guards, the preflight checks and a DCO sign-off check. A failing
    check is a bug to fix or discuss, not an automatic close.
-3. **The advisory AI reviewer comments.** Once enabled, a pinned open-source PR-Agent reviews PR and
-   issue text only, on a fork-safe trigger that never checks out PR code. It is advisory: it cannot
-   approve, merge, push or close anything.
+3. **The advisory AI reviewer comments.** CodeRabbit's free open-source plan reviews pull
+   requests using [`.coderabbit.yaml`](../.coderabbit.yaml), with no self-hosted workflow and no model
+   key secret. It comments only: it cannot approve, merge, push commits, close anything or resolve
+   threads; see [`docs/AI-REVIEW.md`](AI-REVIEW.md).
 4. **Maintainers review and merge.** Pull requests are squash-merged; branch protection does not
    require an approving or code-owner review (see [`CODEOWNERS`](../.github/CODEOWNERS) and
    [`MAINTAINERS.md`](../MAINTAINERS.md)).
@@ -46,8 +47,9 @@ to take part.
   [`MAINTAINERS.md`](../MAINTAINERS.md) and [`.github/CODEOWNERS`](../.github/CODEOWNERS).
   Maintainers have write access and decide merges, releases, security reports and conduct
   enforcement.
-- **The AI reviewer** is a tool, not a maintainer. Its comments are suggestions; a maintainer reads
-  them and decides.
+- **The AI reviewer** is CodeRabbit, a tool, not a maintainer. Its comments are suggestions; a
+  maintainer reads them and decides. Configuration limits and the installation step are in
+  [`docs/AI-REVIEW.md`](AI-REVIEW.md).
 - **The lead maintainer** breaks a tie between maintainers when consensus does not settle a
   decision, and administers the repository and release secrets.
 

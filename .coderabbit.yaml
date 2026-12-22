@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+early_access: false
+enable_free_tier: true
+reviews:
+  profile: chill
+  high_level_summary: true
+  high_level_summary_in_walkthrough: false
+  poem: false
+  review_status: true
+  review_info: true
+  review_details: false
+  review_progress: false
+  commit_status: false
+  fail_commit_status: false
+  collapse_walkthrough: true
+  changed_files_summary: true
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+  assess_linked_issues: false
+  related_issues: true
+  related_prs: true
+  suggested_labels: false
+  auto_apply_labels: false
+  suggested_reviewers: false
+  auto_assign_reviewers: false
+  in_progress_fortune: false
+  enable_prompt_for_ai_agents: false
+  abort_on_close: true
+  disable_cache: true
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    auto_pause_after_reviewed_commits: 2
+    drafts: false
+    ignore_title_keywords:
+      - WIP
+      - Draft
+  auto_approvals:
+    enabled: false
+    allow_author_approval: false
+  finishing_touches:
+    unit_tests:
+      enabled: false
+    simplify:
+      enabled: false
+    autofix:
+      enabled: false
+    fix_ci:
+      enabled: false
+    resolve_merge_conflict:
+      enabled: false
+  pre_merge_checks:
+    title:
+      mode: warning
+    description:
+      mode: warning
+    issue_assessment:
+      mode: warning
+  path_filters:
+    - "!Brand/**"
+    - "!Larchcast/Resources/EmojiKeywords/**"
+    - "!Larchcast/Resources/RaycastRuntime.generated.js"
+    - "!**/*.generated.swift"
+  path_instructions:
+    - path: "Larchcast/Features/*/Model/**"
+      instructions: >-
+        Model files are isolated from UI: do not import AppKit or SwiftUI or read global
+        environment state; take clock, filesystem, home directory and rates as injected parameters.
+        Swift 6 strict concurrency applies.
+    - path: "**/*.swift"
+      instructions: >-
+        Follow AGENTS.md and docs/standards.md. @MainActor is the default; shared values must be
+        Sendable. Prefer synchronous state updates on the main actor and structured concurrency
+        only for real async work. Comments are rare, one line, and explain why; never two in a row.
+        Do not suggest editing generated Swift files.
+    - path: "**/*.js"
+      instructions: >-
+        Scripts and Raycast runtime follow AGENTS.md, docs/standards.md and docs/development.md.
+        The committed Raycast runtime is generated; never hand-edit generated runtime or data.
+        Check extension compatibility and fixtures.
+    - path: ".github/**"
+      instructions: >-
+        Contribution rules are open: no vouch, approved-issue gate, auto-close or AI co-author ban.
+        Keep pull_request_target or workflow_run jobs from checking out PR head code; pin actions
+        to full commit SHAs. Advisory review only: never add approvals, merges or pushes.
+    - path: "docs/**"
+      instructions: >-
+        Documentation must match the code and docs/README.md's table; keep relative links valid and
+        follow the project's language and spelling.
+chat:
+  art: false
+  auto_reply: true
+  allow_non_org_members: true
+knowledge_base:
+  web_search:
+    enabled: false
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "AGENTS.md"
+      - "docs/standards.md"
+      - "docs/testing.md"
+      - "docs/GOVERNANCE.md"
+  learnings:
+    scope: local
+  issues:
+    scope: local
+  pull_requests:
+    scope: local
+  mcp:
+    usage: disabled
+  jira:
+    usage: disabled
+  linear:
+    usage: disabled
+  automatic_linking_mode: disabled
+issue_enrichment:
+  auto_enrich:
+    enabled: false
+  planning:
+    enabled: false
+  labeling:
+    auto_apply_labels: false
