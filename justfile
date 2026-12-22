@@ -13,6 +13,10 @@ deps:
     @command -v xcodegen >/dev/null || { echo "xcodegen missing: brew install xcodegen" >&2; exit 1; }
     @command -v swiftlint >/dev/null || { echo "swiftlint missing: brew install swiftlint" >&2; exit 1; }
     @command -v node >/dev/null || { echo "node missing: brew install node" >&2; exit 1; }
+    @command -v python3 >/dev/null || { echo "python3 missing: install Xcode Command Line Tools" >&2; exit 1; }
+    @xcode-select -p >/dev/null 2>&1 || { echo "Xcode not selected: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer" >&2; exit 1; }
+    @command -v xcodebuild >/dev/null || { echo "xcodebuild missing: install Xcode 27" >&2; exit 1; }
+    @xcrun --find swift-format >/dev/null 2>&1 || { echo "swift-format missing from the Xcode toolchain" >&2; exit 1; }
     @echo "✓ required tools available"
 
 # Regenerate Larchcast.xcodeproj from project.yml
