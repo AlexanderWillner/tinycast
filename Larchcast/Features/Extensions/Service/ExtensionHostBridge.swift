@@ -227,9 +227,12 @@ final class ExtensionHostBridge: ExtensionHostAPI {
                 application: payload["application"], icon: payload["icon"])
             return nil
         case "toggleQuickLook":
-            guard context.activeLaunchType != .background,
-                let path = arguments.first?.stringValue, !path.isEmpty
-            else { return nil }
+            guard context.activeLaunchType != .background else {
+                throw ExtensionHostError.unsupported("ToggleQuickLook during a background run")
+            }
+            guard let path = arguments.first?.stringValue, !path.isEmpty else {
+                throw ExtensionHostError.unsupported("ToggleQuickLook without a path")
+            }
             context.toggleQuickLook(path: path, title: arguments[safe: 1]?.stringValue)
             return nil
         default:

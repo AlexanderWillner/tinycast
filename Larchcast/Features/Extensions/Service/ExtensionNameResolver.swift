@@ -39,7 +39,8 @@ enum ExtensionNameResolver {
                 nil, 0, NI_NUMERICHOST) == 0
             {
                 let digits = text.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }
-                let address = String(decoding: digits, as: UTF8.self)
+                let rawAddress = String(decoding: digits, as: UTF8.self)
+                let address = rawAddress.split(separator: "%").first.map(String.init) ?? rawAddress
                 let family = current.pointee.ai_family == AF_INET6 ? 6 : 4
                 if !found.contains(where: { $0.address == address && $0.family == family }) {
                     found.append(Address(address: address, family: family))

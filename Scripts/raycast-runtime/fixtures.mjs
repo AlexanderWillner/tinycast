@@ -2550,6 +2550,7 @@ export async function runFixtures() {
         ownerOrAuthorName: environment.ownerOrAuthorName,
         launchContextSource: environment.launchContext?.source,
         oldPreference: preferences.demoKey?.value,
+        missingPreference: preferences.missingKey === undefined,
       };
       return (
         <List>
@@ -2570,6 +2571,7 @@ export async function runFixtures() {
       snapshot?.ownerOrAuthorName === "thomas" && snapshot?.launchContextSource === "menu-bar",
       JSON.stringify(snapshot));
     check("deprecated preferences keeps the { value } shape", snapshot?.oldPreference === "secret", JSON.stringify(snapshot));
+    check("deprecated preferences hides absent keys", snapshot?.missingPreference === true, JSON.stringify(snapshot));
     const tree = harness.state.trees.at(-1);
     check("deprecated component aliases render",
       findNode(tree, "List.Section")?.props.title === "Aliases" &&

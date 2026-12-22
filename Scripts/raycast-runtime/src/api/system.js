@@ -186,8 +186,8 @@ export const preferences = new Proxy(
   {},
   {
     get(_target, key) {
-      if (typeof key !== "string") return undefined;
-      return { value: boot.preferences?.[key] };
+      if (typeof key !== "string" || !(key in (boot.preferences ?? {}))) return undefined;
+      return { value: boot.preferences[key] };
     },
     has: (_target, key) => typeof key === "string" && key in (boot.preferences ?? {}),
     ownKeys: () => Object.keys(boot.preferences ?? {}),

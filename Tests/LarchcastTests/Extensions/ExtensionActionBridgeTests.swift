@@ -111,6 +111,26 @@ struct ExtensionActionBridgeTests {
         #expect(toggled.title == "Photo")
     }
 
+    @Test func toggleQuickLookRejectsBackgroundAndMissingPaths() async throws {
+        let scratch = try ScratchDirectory("extension-actions-look-invalid")
+        let spy = ExtensionActionContextSpy(storage: ExtensionStorage(directory: scratch.url))
+        let bridge = makeBridge(spy, scratch: scratch)
+        spy.activeLaunchType = .background
+        await #expect(throws: ExtensionHostError.self) {
+            _ = try await bridge.perform(
+                api: "action", method: "toggleQuickLook", arguments: [.string("/tmp/photo.png")])
+        }
+        spy.activeLaunchType = .userInitiated
+        await #expect(throws: ExtensionHostError.self) {
+            _ = try await bridge.perform(api: "action", method: "toggleQuickLook", arguments: [])
+        }
+        await #expect(throws: ExtensionHostError.self) {
+            _ = try await bridge.perform(
+                api: "action", method: "toggleQuickLook", arguments: [.string("")])
+        }
+        #expect(spy.toggledQuickLook == nil)
+    }
+
     @Test func backgroundRunsCannotOpenTheQuicklinkEditor() async throws {
         let scratch = try ScratchDirectory("extension-actions-background")
         let spy = ExtensionActionContextSpy(storage: ExtensionStorage(directory: scratch.url))
