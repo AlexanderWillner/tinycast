@@ -28,6 +28,35 @@ function lacks(path, pattern, label) {
   const value = text(path);
   check(!pattern.test(value), `${path}: ${label}`);
 }
+function yamlMap(source) {
+  const root = {};
+  const stack = [{ indent: -1, node: root }];
+  for (const rawLine of source.split("\n")) {
+    const line = rawLine.replace(/(^|\s)#.*$/, "$1");
+    if (!line.trim()) continue;
+    const indent = line.match(/^\s*/)[0].length;
+    const match = line.trim().match(/^([A-Za-z0-9_.-]+):(?:\s*(.*))?$/);
+    if (!match) continue;
+    while (stack.length > 1 && stack[stack.length - 1].indent >= indent) stack.pop();
+    const parent = stack[stack.length - 1].node;
+    const [, key, raw = ""] = match;
+    const value = raw.trim();
+    if (!value) {
+      const child = {};
+      parent[key] = child;
+      stack.push({ indent, node: child });
+      continue;
+    }
+    parent[key] = value === "true" ? true : value === "false" ? false
+      : value.replace(/^(["'])(.*)\1$/, "$2");
+  }
+  return root;
+}
+function hasYamlKey(value, key) {
+  if (!value || typeof value !== "object") return false;
+  if (Object.hasOwn(value, key)) return true;
+  return Object.values(value).some((child) => hasYamlKey(child, key));
+}
 
 const requiredFiles = [
   "CONTRIBUTING.md",
@@ -100,17 +129,19 @@ for (const file of ["CONTRIBUTING.md", "MAINTAINERS.md", "docs/GOVERNANCE.md", "
   lacks(file, /PR-Agent|Qodo/i, "no stale self-hosted reviewer reference");
 }
 
-const coderabbit = text(".coderabbit.yaml");
-check(/^language:\s*en-US$/m.test(coderabbit), ".coderabbit.yaml: language en-US");
-check(/^  auto_approvals:\n    enabled: false\n    allow_author_approval: false$/m.test(coderabbit), ".coderabbit.yaml: automatic and author approvals off");
-check(!/^\s*request_changes_workflow:/m.test(coderabbit), ".coderabbit.yaml: no deprecated approval alias");
+const coderabbit = yamlMap(text(".coderabbit.yaml"));
+const reviews = coderabbit.reviews ?? {};
+const approvals = reviews.auto_approvals ?? {};
+check(coderabbit.language === "en-US", ".coderabbit.yaml: language en-US");
+check(approvals.enabled === false && approvals.allow_author_approval === false, ".coderabbit.yaml: automatic and author approvals off");
+check(!hasYamlKey(coderabbit, "request_changes_workflow"), ".coderabbit.yaml: no deprecated approval alias");
 for (const touch of ["unit_tests", "simplify", "autofix", "fix_ci", "resolve_merge_conflict"]) {
-  check(new RegExp(`^    ${touch}:\\n      enabled: false$`, "m").test(coderabbit), `.coderabbit.yaml: ${touch} finishing touch off`);
+  check(reviews.finishing_touches?.[touch]?.enabled === false, `.coderabbit.yaml: ${touch} finishing touch off`);
 }
 for (const key of ["auto_apply_labels", "auto_assign_reviewers", "review_progress", "commit_status", "fail_commit_status"]) {
-  check(new RegExp(`^  ${key}: false$`, "m").test(coderabbit), `.coderabbit.yaml: ${key} off`);
+  check(reviews[key] === false, `.coderabbit.yaml: ${key} off`);
 }
-check(/^  disable_cache: true$/m.test(coderabbit), ".coderabbit.yaml: review cache off");
+check(reviews.disable_cache === true, ".coderabbit.yaml: review cache off");
 
 has("CONTRIBUTING.md", /Developer Certificate of Origin/, "DCO");
 has("CONTRIBUTING.md", /Signed-off-by/, "sign-off trailer");
