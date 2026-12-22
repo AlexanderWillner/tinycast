@@ -1,0 +1,7 @@
+# Upstream commits `just pick-upstream` must never propose.
+# One per line: <sha> <reason>
+c5328552725a229018f56d0929830ee3638dfcf3 Removes Raycast extension support; Larchcast keeps the JS runtime.
+7a4d6d1984559dca0117730941a0e47b27cb0021 Removes legacy Raycast extension data; Larchcast keeps Raycast support.
+b20ff2ff98c18878b71ae79a9fd74c86276fb3b2 Removes the legacy extension prompt tied to the Raycast removal.
+bbcb7b16c2d90a57b8b878e82762857ddb8aa0c3 Removes extension migrations tied to the Raycast removal.
+94afd8ca04cb3cf8a96ed20f68ded809f2f1ab56 Adds native extension lists; Larchcast uses the JS Raycast runtime.

@@ -92,6 +92,18 @@ over its stdin and stdout, so it cannot be launched on its own. Open Settings, t
 debugger to that process (Debug › Attach to Process, the `Larchcast Dev` entry whose arguments name the
 role). See [architecture.md](architecture.md#the-settings-process).
 
+## Upstream sync
+
+`just pick-upstream` fetches `upstream` (Tinycast), skips commits listed in
+`Scripts/upstream-ignore.txt`, asks an AI to classify new commits as `pick` or `ignore`, cherry-picks
+picked commits with `-x`, and records ignored commits in the ignore list. It must run on a clean
+`main`; bookkeeping files are left uncommitted for review. If a cherry-pick conflicts, resolve it,
+run `git cherry-pick --continue`, and rerun the target; already-picked commits are skipped by their
+cherry-pick trailer. `just pick-upstream --dry-run` only prints the classification.
+
+The classifier defaults to `pi --print` with tools and context files disabled. Override the command
+with `UPSTREAM_AI_CMD`; it reads the prompt from stdin and must print the JSON array.
+
 ## Editor
 
 Xcode works out of the box and needs nothing here. Everything below is optional, and which editor you

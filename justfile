@@ -45,11 +45,16 @@ lint:
 check:
     ./Scripts/check-branding.sh
     python3 Scripts/check_brand_assets.py
+    python3 Scripts/test_pick_upstream.py
     node Scripts/check-governance.js
 
 # Format Swift sources in place
 format:
     ./Scripts/format.sh
+
+# Triage new upstream commits with AI and pick useful ones
+pick-upstream *args:
+    python3 Scripts/pick_upstream.py {{args}}
 
 # Full preflight check
 preflight:
