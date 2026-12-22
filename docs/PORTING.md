@@ -61,7 +61,8 @@ adapted to the v0.22.0 base. No Redcast branch is merged wholesale.
 - Runtime: `querystring.stringify` Node coercion, `buffer.Blob`/`File` exports for `undici`, the
   global undici fetch dispatcher, and `stream.isDisturbed`/`isErrored`/`isReadable` state probes
   (originally from `sermelipharo/tinycast-space` patches 0004, 0008 and 0009).
-  `node fixtures.mjs` runs the new `Scripts/raycast-runtime/fork-fixtures.mjs` checks.
+  `node Scripts/raycast-runtime/fixtures.mjs` from the repository root runs the new
+  `Scripts/raycast-runtime/fork-fixtures.mjs` checks.
 - HotKeys: `ShortcutRecorder` builds its clear button only while hovered; `ModifierTapMonitor`
   keeps its Accessibility warning visible when macOS creates or leaves the tap disabled after a
   stale grant. The HotKey suites pass with the monitor change.
