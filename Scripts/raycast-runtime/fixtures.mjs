@@ -851,6 +851,68 @@ export default async function Command() {
 }
 `;
 
+const controlledSearchSource = `
+import { List } from "@raycast/api";
+import { useState } from "react";
+
+export default function Command() {
+  const [searchText, setSearchText] = useState("");
+  return (
+    <List
+      searchText={searchText}
+      onSearchTextChange={(text) => setSearchText(text.toUpperCase())}
+    >
+      <List.Item title="Row" />
+    </List>
+  );
+}
+`;
+
+const missingExecutableSource = `
+import { execFile, execFileSync, spawn } from "node:child_process";
+import { promisify } from "node:util";
+const missing = "/larchcast-fixture-missing/executable";
+const shape = (error, syscall = "spawn") => error.message === syscall + " " + missing + " ENOENT"
+  && error.code === "ENOENT" && error.errno === -2
+  && error.syscall === syscall + " " + missing && error.path === missing
+  && JSON.stringify(error.spawnargs) === '["hello"]';
+export default async function Command() {
+  const results = [];
+  await new Promise(resolve => execFile(missing, ["hello"], (error, stdout, stderr) => {
+    results.push(shape(error) && stdout === "" && stderr === "");
+    resolve();
+  }));
+  try { await promisify(execFile)(missing, ["hello"]); results.push(false); }
+  catch (error) { results.push(shape(error) && error.stdout === "" && error.stderr === ""); }
+  try { execFileSync(missing, ["hello"]); results.push(false); }
+  catch (error) { results.push(shape(error, "spawnSync")); }
+  await new Promise(resolve => {
+    const child = spawn(missing, ["hello"]);
+    let output = "", failure;
+    child.stdout.on("data", chunk => output += chunk);
+    child.stderr.on("data", chunk => output += chunk);
+    child.on("error", error => { failure = error; });
+    child.on("close", () => { results.push(shape(failure) && output === ""); resolve(); });
+  });
+  globalThis.__missingExecutable = results;
+}
+`;
+
+const httpTablesSource = `
+const http = require("http");
+const https = require("https");
+
+export default function Command() {
+  globalThis.__httpTables = {
+    codes: Object.keys(http.STATUS_CODES).length,
+    notFound: http.STATUS_CODES["404"],
+    shared: https.STATUS_CODES === http.STATUS_CODES,
+    methods: http.METHODS.length,
+    getAndPatch: http.METHODS.includes("GET") && http.METHODS.includes("PATCH"),
+  };
+}
+`;
+
 // A child's output arrives in one go once the process has already exited, so both ways of reading a
 // stream have to work after the fact: `execa` async-iterates stdout, others attach a `data` listener.
 const spawnSource = `
@@ -2227,6 +2289,45 @@ export async function runFixtures() {
       },
     },
   );
+
+  await run("missing executable errors cross the host bridge", missingExecutableSource, "no-view", async (harness) => {
+    const result = harness.call("globalThis.__missingExecutable");
+    check("execFile callback has Node metadata and empty output", result?.[0] === true, JSON.stringify(result));
+    check("promisified execFile has empty strings for output", result?.[1] === true, JSON.stringify(result));
+    check("execFileSync preserves missing executable metadata", result?.[2] === true, JSON.stringify(result));
+    check("spawn emits metadata without diagnostic stream output", result?.[3] === true, JSON.stringify(result));
+  });
+
+  await run("http carries Node's status and method tables", httpTablesSource, "no-view", async (harness) => {
+    const result = harness.call("globalThis.__httpTables");
+    check("STATUS_CODES holds every code", result?.codes === 63, JSON.stringify(result));
+    check("a code maps to its reason phrase", result?.notFound === "Not Found", JSON.stringify(result));
+    check("https shares the same table", result?.shared === true, JSON.stringify(result));
+    check("METHODS holds every method", result?.methods === 35, JSON.stringify(result));
+    check("METHODS lists GET and PATCH", result?.getAndPatch === true, JSON.stringify(result));
+  });
+
+  await run("controlled searchText replies carry the typed input", controlledSearchSource, "view", async (harness) => {
+    const list = findNode(harness.state.trees.at(-1), "List");
+    const handler = list?.props?.onSearchTextChange?.$fn;
+    check("controlled List exposes its search handler", Boolean(handler), JSON.stringify(list?.props));
+    harness.dispatch("s1", handler, ["a"]);
+    await wait(120);
+    const first = harness.state.trees.at(-1);
+    check(
+      "a search reply carries the typed input identity",
+      first?.searchReply === "a" && findNode(first, "List")?.props?.searchText === "A",
+      JSON.stringify({ reply: first?.searchReply, text: findNode(first, "List")?.props?.searchText }),
+    );
+    harness.dispatch("s1", handler, ["ab"]);
+    await wait(120);
+    const next = harness.state.trees.at(-1);
+    check(
+      "the next search reply updates identity and text",
+      next?.searchReply === "ab" && findNode(next, "List")?.props?.searchText === "AB",
+      JSON.stringify({ reply: next?.searchReply, text: findNode(next, "List")?.props?.searchText }),
+    );
+  });
 
   await run("spawn's stdout survives a late reader", spawnSource, "no-view", async (harness) => {
     const result = harness.call("globalThis.__spawn");

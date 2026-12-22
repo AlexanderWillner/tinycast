@@ -201,22 +201,38 @@ enum ExtensionAsyncProcess {
     private static let uncollected = Mutex<[Int32: (child: Child, watchdog: DispatchSourceTimer?)]>([:])
 
     /// An app bundle inherits no login shell, so a bare `brew` would otherwise fail.
-    static func resolveExecutable(_ command: String) -> URL? {
+    static func resolveExecutable(
+        _ command: String, searchPath: String?, workingDirectory: URL? = nil
+    ) -> URL? {
         let fileManager = FileManager.default
+        func isExecutableFile(_ path: String) -> Bool {
+            var isDirectory: ObjCBool = false
+            return fileManager.fileExists(atPath: path, isDirectory: &isDirectory)
+                && !isDirectory.boolValue && fileManager.isExecutableFile(atPath: path)
+        }
+        func entries(_ path: String?, relativeTo base: String) -> [String] {
+            (path ?? "").split(separator: ":", omittingEmptySubsequences: false).compactMap { raw in
+                let entry = String(raw)
+                if entry.hasPrefix("/") { return entry }
+                let directory = entry.isEmpty ? "." : entry
+                return (base as NSString).appendingPathComponent(directory)
+            }
+        }
         if command.contains("/") {
             let expanded = (command as NSString).expandingTildeInPath
-            return fileManager.isExecutableFile(atPath: expanded)
-                ? URL(fileURLWithPath: expanded) : nil
+            return isExecutableFile(expanded) ? URL(fileURLWithPath: expanded) : nil
         }
+        let hostDirectory = FileManager.default.currentDirectoryPath
         let search =
-            (ProcessInfo.processInfo.environment["PATH"] ?? "").split(separator: ":").map(String.init)
+            entries(searchPath, relativeTo: workingDirectory?.path ?? hostDirectory)
+            + entries(ProcessInfo.processInfo.environment["PATH"], relativeTo: hostDirectory)
             + [
                 "/opt/homebrew/bin", "/opt/homebrew/sbin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin",
                 "/sbin"
             ]
         for directory in search {
             let candidate = (directory as NSString).appendingPathComponent(command)
-            if fileManager.isExecutableFile(atPath: candidate) {
+            if isExecutableFile(candidate) {
                 return URL(fileURLWithPath: candidate)
             }
         }
