@@ -158,14 +158,17 @@ The complete path list relative to `v0.22.0` is at the end of this file.
   gates executable commands, extensions and capability switches behind one confirmation, preserves
   quicklink identifiers and aliases, remaps snippet and quicklink hotkeys, and reports Keychain and
   permission items that cannot cross bundle ids. A marker in Application Support makes the automatic
-  run happen once; **Settings → General → Re-run migration** repeats it.
+  run happen once; **Settings → Import → Re-run migration** repeats it.
 - Added `Larchcast/Features/Migration/Model/` (`MigrationTypes`, `MigrationMerger`,
   `MigrationLiveSettings`, `AlfredImport`, `AlfredSnippetImport`, `AlfredQuicklinkImport`,
   `AlfredWorkflowImport`), `Larchcast/Features/Migration/Service/` (`MigrationDiscovery`,
   `MigrationLiveReader`, `MigrationSourceReaders`, `MigrationApplier`, `MigrationCoordinator`,
   `AlfredPreferencesReader`, `AlfredHotkeyImport`) and `Larchcast/Features/Migration/UI/`
-  (`MigrationView`, `MigrationWindowController`). Wired onboarding, startup, General settings and
-  Settings actions to the coordinator.
+  (`MigrationView`, `MigrationWindowController`, `ImportSettingsView`). Wired onboarding, startup
+  and Settings actions to the coordinator.
+- Added a separate **Settings → Import** pane with its own sidebar entry and search results.
+  Import sources are separated into **Tinycast, Alfred & Pipcast** (Re-run migration), **Raycast**
+  (Raycast Export) and **Backup** (Import Backup); **Re-run migration** moved there from General.
 - Extended backup hotkey coverage with dictation, quick actions, Apple Shortcuts, snippets and
   extension commands so imported bindings stay dormant until their targets exist. Added staged,
   untouched-checked extension store and command metadata adoption to the extension services, and
@@ -1175,6 +1178,7 @@ A	Larchcast/Features/Migration/Service/MigrationCoordinator.swift
 A	Larchcast/Features/Migration/Service/MigrationDiscovery.swift
 A	Larchcast/Features/Migration/Service/MigrationLiveReader.swift
 A	Larchcast/Features/Migration/Service/MigrationSourceReaders.swift
+A	Larchcast/Features/Migration/UI/ImportSettingsView.swift
 A	Larchcast/Features/Migration/UI/MigrationView.swift
 A	Larchcast/Features/Migration/UI/MigrationWindowController.swift
 R100	Tinycast/Features/Notes/Model/NoteDocument.swift	Larchcast/Features/Notes/Model/NoteDocument.swift

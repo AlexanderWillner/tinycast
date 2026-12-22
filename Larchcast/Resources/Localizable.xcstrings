@@ -108314,54 +108314,54 @@
         }
       }
     },
-    "Optional — you can import later in Settings › Backup." : {
+    "Optional — you can import later in Settings › Import." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Optional – du kannst später in „Einstellungen › Backup“ importieren."
+            "value" : "Optional – du kannst später in „Einstellungen › Importieren“ importieren."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opcional: puedes importarlo más tarde en Ajustes › Copia de seguridad."
+            "value" : "Opcional: puedes importarlo más tarde en Ajustes › Importar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous pourrez importer vos données plus tard dans Réglages › Sauvegarde."
+            "value" : "Vous pourrez importer vos données plus tard dans Réglages › Importer."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "オプション — あとで設定 › バックアップから読み込めます。"
+            "value" : "オプション — あとで設定 › 読み込むからインポートできます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "선택 사항 — 나중에 설정 › 백업에서 가져올 수 있습니다."
+            "value" : "선택 사항 — 나중에 설정 › 가져오기에서 가져올 수 있습니다."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opcional — você pode importar depois em Ajustes › Backup."
+            "value" : "Opcional — você pode importar depois em Ajustes › Importar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Необязательно — импортировать можно позже в разделе «Настройки» › «Резервная копия»."
+            "value" : "Необязательно — импортировать можно позже в разделе «Настройки» › «Импортировать»."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可选，你可以稍后在“设置”›“备份”中导入。"
+            "value" : "可选，你可以稍后在“设置”›“导入”中导入。"
           }
         }
       }
@@ -115736,6 +115736,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "比率"
+          }
+        }
+      }
+    },
+    "Raycast" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raycast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raycast"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raycast"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raycast"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raycast"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raycast"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raycast"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raycast"
           }
         }
       }
@@ -151505,6 +151557,58 @@
         }
       }
     },
+    "Tinycast, Alfred & Pipcast" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinycast, Alfred & Pipcast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinycast, Alfred y Pipcast"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinycast, Alfred et Pipcast"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinycast、Alfred、Pipcast"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinycast, Alfred 및 Pipcast"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinycast, Alfred e Pipcast"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinycast, Alfred и Pipcast"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinycast、Alfred 与 Pipcast"
+          }
+        }
+      }
+    },
     "Tip" : {
       "comment" : "Calculator answer badge: a gratuity",
       "localizations" : {
@@ -158220,12 +158324,12 @@
         }
       }
     },
-    "Use Backup to import a Raycast export and Extensions for built Raycast extensions." : {
+    "Import a Raycast export under Import and built Raycast extensions under Extensions." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nutze Backup, um einen Raycast-Export zu importieren, und Erweiterungen für gebaute Raycast-Erweiterungen."
+            "value" : "Importiere einen Raycast-Export unter „Importieren“ und gebaute Raycast-Erweiterungen unter „Erweiterungen“."
           }
         },
         "en" : {
@@ -158237,43 +158341,43 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa Copia de seguridad para importar una exportación de Raycast y Extensiones para las extensiones de Raycast compiladas."
+            "value" : "Importa una exportación de Raycast en Importar y las extensiones de Raycast compiladas en Extensiones."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utilisez Sauvegarde pour importer une exportation Raycast et Extensions pour les extensions Raycast compilées."
+            "value" : "Importez une exportation Raycast dans Importer et les extensions Raycast compilées dans Extensions."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raycast のエクスポートはバックアップ、ビルド済みの Raycast 拡張機能は拡張機能からインポートしてください。"
+            "value" : "Raycast のエクスポートは「読み込む」、ビルド済みの Raycast 拡張機能は「拡張機能」からインポートしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raycast 내보내기는 백업에서, 빌드된 Raycast 확장 기능은 확장 프로그램에서 가져오세요."
+            "value" : "Raycast 내보내기는 가져오기에서, 빌드된 Raycast 확장 기능은 확장 프로그램에서 가져오세요."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Use Backup para importar uma exportação do Raycast e Extensões para extensões Raycast compiladas."
+            "value" : "Importe uma exportação do Raycast em Importar e extensões Raycast compiladas em Extensões."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Используйте Резервная копия для импорта экспорта Raycast и Расширения для собранных расширений Raycast."
+            "value" : "Импортируйте экспорт Raycast в разделе «Импортировать», а собранные расширения Raycast — в разделе «Расширения»."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请在备份中导入 Raycast 导出文件，在扩展中导入已构建的 Raycast 扩展。"
+            "value" : "请在“导入”中导入 Raycast 导出文件，在“扩展”中导入已构建的 Raycast 扩展。"
           }
         }
       }

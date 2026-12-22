@@ -18,9 +18,9 @@ struct SettingsBackupTests {
         #expect(report.setup == [.pane(.notes), .pane(.snippets), .pane(.windowManagement), .hyperKey])
         #expect(report.skipped.count == 4)
         #expect(report.skipped.compactMap(\.destination) == [.hyperKey, .pane(.windowManagement)])
-        let data = try JSONEncoder().encode(SettingsHandoff.backupReport(report))
+        let data = try JSONEncoder().encode(SettingsHandoff.importReport(report))
         let decoded = try JSONDecoder().decode(SettingsHandoff.self, from: data)
-        guard case .backupReport(let received) = decoded else {
+        guard case .importReport(let received) = decoded else {
             Issue.record("Expected an import report")
             return
         }

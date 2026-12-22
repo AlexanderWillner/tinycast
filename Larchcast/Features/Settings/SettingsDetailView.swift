@@ -29,6 +29,7 @@ struct SettingsDetailView: View {
             case .calendar: CalendarSettingsView()
             case .extensions: ExtensionsSettingsView()
             case .permissions: PermissionsSettingsView()
+            case .import: ImportSettingsView()
             case .backup: BackupSettingsView()
             case .about: AboutView()
             }

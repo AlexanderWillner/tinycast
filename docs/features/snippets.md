@@ -75,7 +75,7 @@ sinks re-project on every change.
 
 ## Importing from Raycast
 
-The encrypted `.rayconfig` flow in **Settings → Backup** can import Raycast's built-in snippets as
+The encrypted `.rayconfig` flow in **Settings → Import** can import Raycast's built-in snippets as
 an independently selectable category. Larchcast reads `title`, `text` and the optional `keyword` from
 the export's `snippets.snippets` collection. Invalid entries are skipped; valid entries are added in
 source order without overwriting the existing library. Duplicate names receive the same filename

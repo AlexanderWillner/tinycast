@@ -542,7 +542,7 @@ final class AppCore {
         }
     }
 
-    /// Settings → General → Re-run migration.
+    /// Settings → Import → Re-run migration.
     func rerunMigration() {
         Task { [weak self] in
             guard let self else { return }

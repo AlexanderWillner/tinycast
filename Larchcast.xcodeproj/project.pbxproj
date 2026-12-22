@@ -1134,6 +1134,7 @@
 		E337C26690C0A2A317545FA4 /* ExtensionSocketBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67CD455B33C9D7502541D4FD /* ExtensionSocketBridge.swift */; };
 		E366F52C914E3C46D2BC71C2 /* CalcPercent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B2D060FC53C159AD3B60F84 /* CalcPercent.swift */; };
 		E37917FD4FDA8E987FF008CC /* WidgetMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2810F003EB238E7345C5FB9 /* WidgetMetrics.swift */; };
+		E3794A529BB0789FAC7900A5 /* ImportSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 290B575B207016C5702A49F1 /* ImportSettingsView.swift */; };
 		E3A1A16AAF97EF9A0A930521 /* MCPLegacySSETransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1A6F9CDBA462C396B1812D /* MCPLegacySSETransport.swift */; };
 		E3BBC65038E5EB358FF110D3 /* ExtensionCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF66F1A479DB6B950E6D35CE /* ExtensionCatalog.swift */; };
 		E3FFCBA7963144D66D5F1EBB /* MenuPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 120BC6BB3C1DEC2726A8DB05 /* MenuPanel.swift */; };
@@ -1531,6 +1532,7 @@
 		28CA66B4F655B4E237D473D8 /* ExtensionNodeShimsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionNodeShimsTests.swift; sourceTree = "<group>"; };
 		28D83142D42BEDB5D5A2C485 /* NotesTests+Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NotesTests+Store.swift"; sourceTree = "<group>"; };
 		28FF6931EDAD4FC7738DDAA1 /* SettingsHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsHistory.swift; sourceTree = "<group>"; };
+		290B575B207016C5702A49F1 /* ImportSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportSettingsView.swift; sourceTree = "<group>"; };
 		2A25A30578AE96AA0153E35C /* ClipboardSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardSettingsView.swift; sourceTree = "<group>"; };
 		2A2EC0098F5C5E1DE33742DD /* ExtensionSettingsEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionSettingsEditor.swift; sourceTree = "<group>"; };
 		2A6E99FFD8B0ABDDBD9C718E /* ExtensionSearchAccessoryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionSearchAccessoryButton.swift; sourceTree = "<group>"; };
@@ -2720,6 +2722,7 @@
 		0CEF2E4C556F23FF89825667 /* UI */ = {
 			isa = PBXGroup;
 			children = (
+				290B575B207016C5702A49F1 /* ImportSettingsView.swift */,
 				F9DCC7458DC4EAC88147C6E5 /* MigrationView.swift */,
 				DFB8680943D0C314A3411B63 /* MigrationWindowController.swift */,
 			);
@@ -6509,6 +6512,7 @@
 				D2F72DB8E59A860A0B565B36 /* IconTint.swift in Sources */,
 				A011D781AEEA5399F3A3A136 /* ImageDerivative.swift in Sources */,
 				FF218B5AD62E1D46D6D0CCC5 /* ImageThumbnail.swift in Sources */,
+				E3794A529BB0789FAC7900A5 /* ImportSettingsView.swift in Sources */,
 				96E3E1348991144F77C1195E /* InProcessInjection.swift in Sources */,
 				D0D91BF8D036D8C06B5F4C08 /* InjectableTextView.swift in Sources */,
 				0614E3984CEBB512A834203C /* InjectionTarget.swift in Sources */,

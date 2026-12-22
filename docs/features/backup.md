@@ -1,7 +1,8 @@
 # Backup
 
-Export and import of Larchcast's own data as a single `.larchcast` file, plus the entry point for
-importing a Raycast export. The feature lives in `Features/Backup/`.
+Export of Larchcast's own data as a single `.larchcast` file, plus the settings-file switch. The
+feature lives in `Features/Backup/`. Restoring a backup and the Raycast export flow are started from
+the separate **Settings → Import** pane (`Features/Migration/UI/ImportSettingsView.swift`).
 
 A backup carries one independently selectable category per feature with data of its own, ticked on
 export and again on import: **Settings & Shortcuts**, **Clipboard History**, **Snippets**, **Notes**,
@@ -69,8 +70,8 @@ forgotten.
 | `Service/RaycastDecoder.swift`                            | Container recognition, decrypt and decode                                              |
 | `Service/RaycastImportReader.swift`                       | Raycast → Larchcast field mapping                                                       |
 | `Service/Scrypt.swift`, `Platform/Compression/Zlib.swift` | The crypto and decompression primitives                                                |
-| `Settings/BackupCategorySelection.swift`                  | The category checkboxes, on both halves of the pane                                    |
-| `Settings/BackupSettingsView.swift`                       | The pane, which also holds the [settings file](settings-file.md) switch                |
+| `Settings/BackupCategorySelection.swift`                  | The category checkboxes, on the Export and Import panes                                |
+| `Settings/BackupSettingsView.swift`                       | The Export pane, which also holds the [settings file](settings-file.md) switch          |
 
 ## Inside the file
 
@@ -146,7 +147,7 @@ items and setup candidates across the Settings process boundary. Only shortcuts 
 contribute a setup candidate. A conflict keeps the existing owner and names both actions. Settings
 keeps the latest review for this window until Done, so visiting a feature and going back works.
 The launcher opens the same review when setup is needed or items were skipped. When an import
-finishes while another pane is open, the review waits in Backup without switching panes.
+finishes while another pane is open, the review waits in Import without switching panes.
 
 The review checks the current feature switches and local access. Notes, Window Management and
 File Search can be turned on directly. File results in the launcher are a separate choice.

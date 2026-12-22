@@ -133,11 +133,13 @@ extension SettingsAnchor {
     static let permissionsCalendars = Self(tab: .permissions, title: "Calendars")
     static let permissionsMicrophone = Self(tab: .permissions, title: "Microphone")
 
-    static let backupReport = Self(tab: .backup, title: "Import Summary")
+    static let importReport = Self(tab: .import, title: "Import Summary")
+    static let importLaunchers = Self(tab: .import, title: "Tinycast, Alfred & Pipcast")
+    static let importRaycast = Self(tab: .import, title: "Raycast")
+    static let importBackup = Self(tab: .import, title: "Backup")
+
     static let backupExport = Self(tab: .backup, title: "Export")
     static let backupNotIncluded = Self(tab: .backup, title: "Not Included")
-    static let backupImport = Self(tab: .backup, title: "Import")
-    static let backupImportFromRaycast = Self(tab: .backup, title: "Import from Raycast")
     static let backupSettingsFile = Self(tab: .backup, title: "Settings File")
 
     static let aboutAbout = Self(tab: .about, title: "About")

@@ -10,7 +10,7 @@ struct SettingsRequest: Codable, Sendable {
 
 /// Work a pane picks up as it opens, started from outside Settings.
 enum SettingsHandoff: Codable, Sendable {
-    case backupReport(BackupReport)
+    case importReport(BackupReport)
     case editWindowLayout(WindowLayoutEditRequest)
     case installFromStore(ExtensionDeepLink.StoreInstall)
 }

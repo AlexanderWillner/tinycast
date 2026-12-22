@@ -473,7 +473,8 @@ feature lists use the same plain symbols as Clipboard History.
   Permissions pane's rows are `.feature`: Accessibility takes the Permissions tab's tint, Full Disk
   Access gray, and Calendars and Microphone the Calendar and Dictation tabs' tints. iCloud Sync gives a
   row for a whole feature that feature's tab icon, and a row for part of one its own symbol in that
-  feature's tint; General settings are gray. The Backup pane's checkbox grids follow the same rule.
+  feature's tint; General settings are gray. The Backup and Import panes' checkbox grids follow the
+  same rule.
 - **Vector only.** `IconCache` cannot draw the rounded design off-main, so `AppIconView` draws
   `EntryIcon.tile` itself; a bitmap consumer of one gets the plain symbol tile.
 

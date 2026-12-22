@@ -44,8 +44,8 @@ final class SettingsCoordinator {
         showSettings(tab: .about)
     }
 
-    func showBackupSettings() {
-        showSettings(tab: .backup)
+    func showImportSettings() {
+        showSettings(tab: .import)
     }
 
     func focusExisting() -> Bool {

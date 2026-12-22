@@ -290,7 +290,7 @@ flags in Settings & Shortcuts.
 Unlike `snippetsEnabled`, `quicklinksEnabled` grants no permission class and enables no listening, so
 excluding it would be cargo-culting.
 
-The encrypted `.rayconfig` flow in **Settings → Backup** can import Raycast's quicklinks as an
+The encrypted `.rayconfig` flow in **Settings → Import** can import Raycast's quicklinks as an
 independently selectable category. Larchcast reads `name`, `link`, `createdAt` and the optional
 `openWith` / `applicationId` from the export's `quicklinks.quicklinks` collection, resolving an app
 path through `openWithPlatforms` when the field is a platform id. Invalid entries are skipped; valid

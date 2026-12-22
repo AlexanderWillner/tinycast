@@ -114,7 +114,7 @@ enum OnboardingSetupPages {
                             Theme.Colors.warning)
                     case nil:
                         if model.file == nil {
-                            Text("Optional — you can import later in Settings › Backup.")
+                            Text("Optional — you can import later in Settings › Import.")
                                 .font(.callout).foregroundStyle(.secondary)
                         }
                     }

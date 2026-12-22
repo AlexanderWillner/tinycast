@@ -24,7 +24,7 @@ final class SettingsWindowController {
         let current = isOpen ? navigation : nil
         let navigation = current ?? SettingsNavigationState(tab: request.tab ?? .general)
         switch request.handoff {
-        case .backupReport(let report): navigation.importReport = report
+        case .importReport(let report): navigation.importReport = report
         case .editWindowLayout(let edit): core.pendingWindowLayoutEdit = edit
         case .installFromStore(let install): core.pendingExtensionStoreInstall = install
         case nil: break

@@ -160,7 +160,7 @@ final class MigrationCoordinator {
         return needsPresentation
     }
 
-    /// Settings → General → Re-run migration.
+    /// Settings → Import → Re-run migration.
     @discardableResult
     func rerun() async -> Bool {
         needsPresentation = false

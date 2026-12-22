@@ -75,12 +75,6 @@ struct GeneralSettingsView: View {
                     SettingsRowTitle(.generalGeneral, "Welcome guide")
                     Text("The steps Larchcast showed on first launch.")
                 }
-                LabeledContent {
-                    Button("Re-run migration") { mainApp.send(.rerunMigration) }
-                } label: {
-                    SettingsRowTitle(.generalGeneral, "Re-run migration")
-                    Text("Checks again for Tinycast, Raycast, Alfred and Pipcast data.")
-                }
             } header: {
                 SettingsSectionHeader(.generalGeneral)
             }

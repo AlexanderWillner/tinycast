@@ -6,7 +6,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         appleShortcuts,
         fallbacks, widgets, clipboard, snippets, fileSearch, windowManagement, navigation, notes, calendar,
         emoji,
-        dictation, ai, quickActions, extensions, permissions, backup, about
+        dictation, ai, quickActions, extensions, permissions, `import`, backup, about
     /// The case, never an index: a selectable `List` flattens section and row IDs together.
     var id: Self { self }
 
@@ -40,6 +40,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .quickActions: "quick-actions"
         case .extensions: "extensions"
         case .permissions: "permissions"
+        case .import: "import"
         case .backup: "backup"
         case .about: "about"
         }
@@ -69,6 +70,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .calendar: return String(localized: "Calendar")
         case .extensions: return String(localized: "Extensions")
         case .permissions: return String(localized: "Permissions")
+        case .import: return String(localized: "Import")
         case .backup: return String(localized: "Backup")
         case .about: return String(localized: "About")
         }
@@ -98,6 +100,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .calendar: return "calendar"
         case .extensions: return "puzzlepiece.extension.fill"
         case .permissions: return "lock.shield.fill"
+        case .import: return "tray.and.arrow.down.fill"
         case .backup: return "arrow.up.arrow.down.circle.fill"
         case .about: return "info.circle.fill"
         }
@@ -108,6 +111,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .general, .systemSettings, .fallbacks, .about: return .gray
         case .commands, .navigation: return .graphite
         case .permissions, .quicklinks, .fileSearch: return .blue
+        case .import: return .blue
         case .applications, .backup: return .cyan
         case .windowManagement: return .mint
         case .extensions: return .green
@@ -151,7 +155,7 @@ enum SettingsSection: CaseIterable, Identifiable {
                 .clipboard, .snippets, .fileSearch, .windowManagement, .navigation, .notes,
                 .calendar, .emoji, .dictation, .ai, .quickActions, .extensions
             ]
-        case .advanced: return [.backup, .about]
+        case .advanced: return [.import, .backup, .about]
         }
     }
 }

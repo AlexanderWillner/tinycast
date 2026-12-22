@@ -25,7 +25,7 @@ Migration runs after the welcome screen and before the app is ready:
    everything listed in the review block.
 5. Save `migration.json` in Larchcast's Application Support folder with the version, sources,
    counts, conflicts and skipped items, then remove the temporary workspace. The marker makes the
-   automatic run happen once. **Settings → General → Re-run migration** runs it again on demand.
+   automatic run happen once. **Settings → Import → Re-run migration** runs it again on demand.
    A failed read leaves existing Larchcast data intact and can be retried from the summary.
 
 Skipped items are named in the summary, never silently dropped. A Raycast export cannot be read
@@ -83,14 +83,17 @@ everything automatically.
 
 ## Manual import
 
-- **Raycast export** (`Settings → Backup`): pick a `.rayconfig` file; it asks once for the
-  passphrase. Originals stay untouched. Automatic migration also reads the newest export when it
-  finds one.
+The **Settings → Import** pane separates each source:
+
+- **Tinycast, Alfred & Pipcast and automatic discovery**: **Re-run migration** repeats discovery
+  and the summary at any time.
+- **Raycast Export**: pick a `.rayconfig` file; it asks once for the passphrase. Originals stay
+  untouched. Automatic migration also reads the newest export when it finds one.
+- **Backup**: **Import Backup** restores a `.larchcast` backup with independently selectable categories.
 - **Built Raycast extensions** (`Settings → Extensions`): import the built extensions you want.
   Automatic migration adopts old extension data through the channel the selected extension code
   uses, re-checks it after staging, and rolls back when the store belongs to another channel.
 - **Alfred and Pipcast**: automatic migration reads them; there is no separate manual picker yet.
-- **Re-run**: `Settings → General → Re-run migration` repeats discovery and the summary at any time.
 
 ## Verification
 

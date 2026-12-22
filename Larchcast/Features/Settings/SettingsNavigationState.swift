@@ -10,8 +10,8 @@ final class SettingsNavigationState {
 
     func finishedImport(_ report: BackupReport) {
         importReport = report
-        guard tab == .backup else { return }
-        select(.backup, revealing: .section(.backupReport))
+        guard tab == .import else { return }
+        select(.import, revealing: .section(.importReport))
     }
 
     init(tab: SettingsTab) {

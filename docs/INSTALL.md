@@ -64,8 +64,8 @@ clones build with ad-hoc signing; `./Scripts/setup-signing.sh` selects the stabl
   same reason.
 - The login item is registered again for Larchcast.
 - Existing Tinycast, Raycast, Alfred and Pipcast data is only read. On first launch Larchcast offers
-  to bring it over; you can repeat this from **Settings → General → Re-run migration**, or import a
-  Raycast export under **Settings → Backup** and built Raycast extensions under **Settings →
+  to bring it over; you can repeat this from **Settings → Import → Re-run migration**, import a
+  Raycast export under **Settings → Import** and built Raycast extensions under **Settings →
   Extensions**. See [`docs/MIGRATION.md`](MIGRATION.md).
 
 ## Update and uninstall

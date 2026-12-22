@@ -112,7 +112,7 @@ enum BackupActions {
                     message: report.message, symbol: importSymbol, tone: .success)
             } else {
                 core.settingsCoordinator.showSettings(
-                    tab: .backup, revealing: .section(.backupReport), handoff: .backupReport(report))
+                    tab: .import, revealing: .section(.importReport), handoff: .importReport(report))
             }
         } catch {
             await present(

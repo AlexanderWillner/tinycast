@@ -22,7 +22,7 @@ struct RaycastMigrationGuide: View {
                     )
                     .foregroundStyle(.secondary)
                     Text(
-                        "Use Backup to import a Raycast export and Extensions for built Raycast extensions."
+                        "Import a Raycast export under Import and built Raycast extensions under Extensions."
                     )
                     Text("Larchcast backups don’t include extension data.")
                         .foregroundStyle(.secondary)

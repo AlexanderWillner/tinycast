@@ -10,7 +10,7 @@ between them are both gone, deleted rather than carried, as of **v0.10.5**.
   `RaycastImportReader`, not the decoder, validates them against `PopToRootTimeout` / `EmojiSkinTone` /
   `HyperKeyPhysicalKey` / `KeyShortcut`.
 - **Recognition is the container signature and nothing else.** `RaycastDecoder.isExport` needs no
-  passphrase, so the Backup pane runs it the moment a file is chosen and a wrong passphrase reports a
+  passphrase, so the Import pane runs it the moment a file is chosen and a wrong passphrase reports a
   wrong passphrase instead of "not a Raycast export".
 - **Never commit a real `.rayconfig` as a fixture.** `RaycastTests` seals its own in-process.
 - **Every scrypt derive costs about 11 s in the unoptimized Debug suite.** `RaycastTests`' fixture

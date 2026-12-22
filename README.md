@@ -54,7 +54,7 @@ xcodebuild -project Larchcast.xcodeproj -scheme Larchcast -configuration Debug \
 ## Migration and compatibility
 
 Larchcast never deletes Tinycast, Raycast, Alfred or Pipcast data. On first launch it discovers
-those sources, shows one summary and imports what you confirm; **Settings → General → Re-run
+those sources, shows one summary and imports what you confirm; **Settings → Import → Re-run
 migration** repeats it later. See [`docs/MIGRATION.md`](docs/MIGRATION.md) for the sources, merge
 rules, conflicts, Keychain and permission limits, and manual import options. Raycast extension
 support and its known gaps are in [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).

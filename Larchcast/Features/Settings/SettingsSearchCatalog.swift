@@ -121,7 +121,7 @@ enum SettingsSearchCatalog {
         + appleShortcuts + fallbacks + widgets + clipboard + permissions + snippets + fileSearch
         + windowManagement
         + navigation + notes + calendar + emoji + ai + quickActions + dictation + extensions
-        + backup + about
+        + imports + backup + about
 
     private static let general: [SettingsSearchEntry] = [
         .init(pane: .general, keywords: ["preferences", "settings"]),
@@ -155,9 +155,6 @@ enum SettingsSearchCatalog {
         .init(
             .generalGeneral, "Welcome guide",
             keywords: ["onboarding", "welcome", "setup", "first run", "intro", "tour"]),
-        .init(
-            .generalGeneral, "Re-run migration",
-            keywords: ["import", "tinycast", "raycast", "alfred", "pipcast", "backup", "switch"]),
         .init(
             .generalAppearance, "Appearance",
             keywords: ["dark", "light", "mode", "theme"]),
@@ -720,22 +717,34 @@ enum SettingsSearchCatalog {
             keywords: ["dictation", "recording", "privacy", "grant"])
     ]
 
+    private static let imports: [SettingsSearchEntry] = [
+        .init(
+            pane: .import,
+            keywords: [
+                "migrate", "migration", "tinycast", "alfred", "pipcast", "raycast", "export",
+                "backup", "restore", "switch", "file"
+            ]),
+        .init(
+            .importLaunchers, "Re-run migration",
+            keywords: ["tinycast", "alfred", "pipcast", "raycast", "switch", "launch", "move"]),
+        .init(
+            .importRaycast, "Raycast Export",
+            keywords: ["raycast export", "rayconfig", "passphrase", "choose", "migrate"]),
+        .init(
+            .importBackup, "Import Backup",
+            keywords: ["backup file", "restore", "choose", "larchcast file"])
+    ]
+
     private static let backup: [SettingsSearchEntry] = [
         .init(
             pane: .backup,
-            keywords: ["export", "import", "restore", "migrate", "raycast"]),
+            keywords: ["export", "backup", "archive", "settings file"]),
         .init(
             .backupExport, "Export Backup",
             keywords: ["save", "larchcast file", "archive"]),
         .init(
             group: .backupNotIncluded, "Not Included",
             keywords: ["excluded", "extensions", "chats", "passwords", "api keys"]),
-        .init(
-            .backupImport, "Backup File",
-            keywords: ["restore", "choose", "larchcast file"]),
-        .init(
-            .backupImportFromRaycast, "Raycast Export",
-            keywords: ["migrate", "rayconfig", "passphrase"]),
         .init(
             .backupSettingsFile, "Sync settings file",
             keywords: ["settings.json", "config", "json", "dotfiles", ".config", "edit"])
