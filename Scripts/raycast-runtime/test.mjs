@@ -385,6 +385,16 @@ async function stubHostCall(api, method, args) {
         (found) => found.map((entry) => entry.address),
         () => [],
       );
+    case "dns.lookup": {
+      const family = args[1] === 4 || args[1] === 6 ? args[1] : 0;
+      return lookup(args[0], { all: true, family }).then((found) =>
+        found.map((entry) => ({ address: entry.address, family: entry.family })),
+      );
+    }
+    case "oauth.getTokens":
+      return null;
+    case "oauth.setTokens":
+      return null;
     case "websocket.receive": {
       const entry = openSockets.get(args[0]);
       if (!entry) throw new Error("harness: no socket");
@@ -510,6 +520,10 @@ export function bootConfig(overrides = {}) {
     },
     environment: {
       extensionName: "fixture",
+      ownerOrAuthorName: "fixture",
+      entryPointName: "fixture",
+      entryPointMode: "view",
+      entryPointType: "command",
       commandName: "fixture",
       commandMode: "view",
       assetsPath: "/tmp",
@@ -518,6 +532,7 @@ export function bootConfig(overrides = {}) {
       raycastVersion: "2.0.3",
       textSize: "medium",
       appearance: "dark",
+      theme: "dark",
       launchType: "userInitiated",
     },
     preferences: {},

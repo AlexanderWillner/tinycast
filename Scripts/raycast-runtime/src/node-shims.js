@@ -33,6 +33,7 @@ const UNSUPPORTED_EXPORTS = {
   net: ["BlockList", "SocketAddress", "connect", "createConnection", "createServer", "isIP", "isIPv4", "isIPv6", "Server", "Socket", "Stream"],
   tls: ["getCiphers", "checkServerIdentity", "convertALPNProtocols", "createSecureContext", "SecureContext", "TLSSocket", "Server", "createServer", "connect"],
   dns: ["lookup", "lookupService", "Resolver", "getServers", "setServers", "getDefaultResultOrder", "setDefaultResultOrder", "resolve", "resolve4", "resolve6", "resolveAny", "resolveCaa", "resolveCname", "resolveMx", "resolveNaptr", "resolveNs", "resolvePtr", "resolveSoa", "resolveSrv", "resolveTlsa", "resolveTxt", "reverse"],
+  "dns/promises": ["lookup", "lookupService", "Resolver", "getServers", "setServers", "getDefaultResultOrder", "setDefaultResultOrder", "resolve", "resolve4", "resolve6", "resolveAny", "resolveCaa", "resolveCname", "resolveMx", "resolveNaptr", "resolveNs", "resolvePtr", "resolveSoa", "resolveSrv", "resolveTlsa", "resolveTxt", "reverse"],
   vm: ["Script", "createContext", "createScript", "runInContext", "runInNewContext", "runInThisContext", "isContext", "compileFunction", "measureMemory"],
   readline: ["Interface", "clearLine", "clearScreenDown", "createInterface", "cursorTo", "emitKeypressEvents", "moveCursor"],
   worker_threads: ["MessagePort", "MessageChannel", "markAsUncloneable", "markAsUntransferable", "isMarkedAsUntransferable", "moveMessagePortToContext", "receiveMessageOnPort", "postMessageToThread", "Worker", "BroadcastChannel", "setEnvironmentData", "getEnvironmentData"],
@@ -1806,6 +1807,90 @@ const streamModule = unsupportedModule(
   }),
 );
 
+async function consumeStream(stream) {
+  if (!stream || typeof stream[Symbol.asyncIterator] !== "function") {
+    throw new TypeError("stream/consumers expects an async iterable byte stream");
+  }
+  const chunks = [];
+  for await (const chunk of stream) {
+    if (typeof chunk === "string") chunks.push(Buffer.from(chunk));
+    else if (chunk instanceof Uint8Array) chunks.push(Buffer.from(chunk));
+    else if (chunk instanceof ArrayBuffer) chunks.push(Buffer.from(new Uint8Array(chunk)));
+    else if (chunk !== null && chunk !== undefined) {
+      throw new TypeError("stream/consumers expects a byte stream");
+    }
+  }
+  return Buffer.concat(chunks);
+}
+
+const streamConsumers = unsupportedModule("stream/consumers", {
+  text: async (stream) => (await consumeStream(stream)).toString("utf8"),
+  buffer: (stream) => consumeStream(stream),
+  json: async (stream) => JSON.parse(await streamConsumers.text(stream)),
+  arrayBuffer: async (stream) => {
+    const bytes = await consumeStream(stream);
+    return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  },
+  blob: async (stream) => new globalThis.Blob([await consumeStream(stream)]),
+});
+
+// ─── dns.lookup ─────────────────────────────────────────────────────
+
+function lookupError(hostname) {
+  const error = new Error(`getaddrinfo ENOTFOUND ${hostname}`);
+  error.code = "ENOTFOUND";
+  error.errno = -3008;
+  error.syscall = "getaddrinfo";
+  error.hostname = hostname;
+  return error;
+}
+
+function normalizeLookupOptions(options) {
+  if (typeof options === "number") {
+    return { family: options === 4 || options === 6 ? options : 0, all: false };
+  }
+  if (options && typeof options === "object") {
+    return {
+      family: options.family === 4 || options.family === 6 ? options.family : 0,
+      all: options.all === true,
+    };
+  }
+  return { family: 0, all: false };
+}
+
+async function lookupResult(hostname, options) {
+  const host = String(hostname);
+  const { family, all } = normalizeLookupOptions(options);
+  const literal = netModule.isIP(host);
+  let addresses;
+  if (literal) addresses = [{ address: host, family: literal }];
+  else addresses = await hostCall("dns", "lookup", [host, family]);
+  if (!Array.isArray(addresses) || !addresses.length) throw lookupError(host);
+  const normalized = addresses.map((entry) => ({
+    address: String(entry.address),
+    family: entry.family === 6 ? 6 : 4,
+  }));
+  return all ? normalized : normalized[0];
+}
+
+function lookup(hostname, options, callback) {
+  if (typeof options === "function") {
+    callback = options;
+    options = undefined;
+  }
+  if (typeof callback !== "function") throw new TypeError("callback must be a function");
+  lookupResult(hostname, options).then(
+    (result) => {
+      if (Array.isArray(result)) callback(null, result);
+      else callback(null, result.address, result.family);
+    },
+    (error) => callback(error),
+  );
+}
+
+const dnsPromises = unsupportedModule("dns/promises", { lookup: (hostname, options) => lookupResult(hostname, options) });
+const dnsModule = unsupportedModule("dns", { lookup, promises: dnsPromises });
+
 const webStreamModule = { ReadableStream, WritableStream, TransformStream };
 
 /// http2-wrapper reads `new tls.TLSSocket(stream)._handle._parentWrap.constructor` at import time.
@@ -1927,10 +2012,11 @@ export const nodeModules = {
   // Client sockets and address helpers are real; serving (`createServer`) still refuses.
   net: unsupportedModule("net", netModule),
   tls: unsupportedModule("tls", { TLSSocket }),
-  dns: unsupportedModule("dns"),
+  dns: dnsModule,
   stream: streamModule,
   "stream/web": webStreamModule,
   "stream/promises": { pipeline: (...stages) => pipelinePromise(stages), finished: finishedPromise },
+  "stream/consumers": streamConsumers,
   // No-ops rather than refusals: undici's `markAsUncloneable || (() => {})` never falls back.
   worker_threads: unsupportedModule("worker_threads", {
     isMainThread: true,
@@ -1954,9 +2040,9 @@ export const nodeModules = {
 // long tail (http2, domain, repl, …) from dependencies that only touch them on paths an
 // extension never reaches, so a require-time throw would fail extensions that actually work.
 const REMAINING_BUILTINS = [
-  "assert/strict", "console", "dns/promises", "domain", "http2",
+  "assert/strict", "console", "domain", "http2",
   "inspector/promises", "path/posix", "path/win32", "readline/promises", "repl",
-  "stream/consumers", "sys", "trace_events", "util/types", "wasi", "sea", "sqlite", "test",
+  "sys", "trace_events", "util/types", "wasi", "sea", "sqlite", "test",
   "test/reporters",
 ];
 for (const name of REMAINING_BUILTINS) {
@@ -1966,7 +2052,7 @@ nodeModules["assert/strict"] = assert;
 nodeModules["path/posix"] = path;
 nodeModules["path/win32"] = path;
 nodeModules["util/types"] = util.types;
-nodeModules["dns/promises"] = nodeModules.dns;
+nodeModules["dns/promises"] = dnsPromises;
 nodeModules["readline/promises"] = nodeModules.readline;
 nodeModules.console = globalThis.console;
 

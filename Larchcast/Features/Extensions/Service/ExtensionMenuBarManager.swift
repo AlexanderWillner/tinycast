@@ -196,7 +196,8 @@ final class ExtensionMenuBarManager: ExtensionRuntimeDelegate {
         if controllers[entryID]?.isOpen == true { session.enableInteraction() }
         let support = supportDirectory.appendingPathComponent(ExtensionCatalog.safeName(owner.manifest.name))
         let context = ExtensionLaunchContext(
-            extensionName: owner.manifest.name, extensionTitle: owner.title, commandName: command.name,
+            extensionName: owner.manifest.name, ownerOrAuthorName: owner.manifest.storeHandle,
+            commandName: command.name,
             commandMode: command.mode, assetsPath: owner.assetsPath, supportPath: support.path,
             preferences: storage.resolvedPreferences(
                 extension: owner.manifest.name,

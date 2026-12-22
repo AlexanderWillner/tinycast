@@ -74,7 +74,7 @@ struct ExtensionBootConfig: Sendable {
 
 struct ExtensionLaunchContext: Sendable {
     var extensionName: String
-    var extensionTitle: String
+    var ownerOrAuthorName: String
     var commandName: String
     var commandMode: ExtensionCommandMode
     var assetsPath: String
@@ -94,6 +94,10 @@ struct ExtensionLaunchContext: Sendable {
     func jsonString() -> String {
         var environment: [String: Any] = [
             "extensionName": extensionName,
+            "ownerOrAuthorName": ownerOrAuthorName,
+            "entryPointName": commandName,
+            "entryPointMode": commandMode.rawValue,
+            "entryPointType": "command",
             "commandName": commandName,
             "commandMode": commandMode.rawValue,
             "assetsPath": assetsPath,
@@ -103,14 +107,17 @@ struct ExtensionLaunchContext: Sendable {
             "raycastVersion": ExtensionRuntimeVersion.raycastAPI,
             "textSize": "medium",
             "appearance": isDarkAppearance ? "dark" : "light",
+            "theme": isDarkAppearance ? "dark" : "light",
             "launchType": launchType.rawValue,
             "canAccess": false
         ]
-        environment["ownerOrAuthorName"] = extensionTitle
 
         var launchProps: [String: Any] = ["launchType": launchType.rawValue, "arguments": arguments]
         if let fallbackText { launchProps["fallbackText"] = fallbackText }
-        if !launchContext.isEmpty { launchProps["launchContext"] = launchContext.mapValues(\.jsonValue) }
+        if !launchContext.isEmpty {
+            environment["launchContext"] = launchContext.mapValues(\.jsonValue)
+            launchProps["launchContext"] = launchContext.mapValues(\.jsonValue)
+        }
 
         return ExtensionRuntime.jsonString(
             from: [

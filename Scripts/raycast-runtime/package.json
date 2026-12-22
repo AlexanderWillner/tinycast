@@ -8,7 +8,7 @@
     "build": "node build.mjs"
   },
   "devDependencies": {
-    "@raycast/api": "^2.8.2",
+    "@raycast/api": "^2.18.1",
     "@raycast/utils": "2.3.2",
     "esbuild": "^0.25.0",
     "react": "^19.2.0",

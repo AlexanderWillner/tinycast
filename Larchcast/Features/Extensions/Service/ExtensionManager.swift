@@ -574,7 +574,7 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
         let schemas = owner.manifest.preferences + command.preferences
         return ExtensionLaunchContext(
             extensionName: owner.manifest.name,
-            extensionTitle: owner.title,
+            ownerOrAuthorName: owner.manifest.storeHandle,
             commandName: command.name,
             commandMode: command.mode,
             assetsPath: owner.assetsPath,
