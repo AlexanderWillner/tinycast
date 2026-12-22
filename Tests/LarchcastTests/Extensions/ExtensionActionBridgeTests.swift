@@ -9,6 +9,7 @@ private final class ExtensionActionContextSpy: ExtensionHostContext {
     let storage: ExtensionStorage
     var activeExtensionName: String? { "fixture" }
     var activeLaunchType: ExtensionLaunchType = .userInitiated
+    var isOpenedByUser = true
     var targetApp: NSRunningApplication? { nil }
     var applicationURLs: [URL] { [] }
     var createdQuicklink: (name: String, link: String, application: RenderValue?, icon: RenderValue?)?
@@ -34,12 +35,13 @@ private final class ExtensionActionContextSpy: ExtensionHostContext {
 
     func launch(
         command: String, extensionName: String?, arguments: [String: String],
-        fallbackText: String?, launchType: ExtensionLaunchType, launchContext: [String: RenderValue]
+        fallbackText: String?, launchType: ExtensionLaunchType, launchContext: [String: RenderValue],
+        openedByUser: Bool
     ) throws {
         throw ExtensionHostError.unsupported("launch")
     }
 
-    func launch(_ link: ExtensionDeepLink) throws {
+    func launch(_ link: ExtensionDeepLink, openedByUser: Bool) throws {
         throw ExtensionHostError.unsupported("launch")
     }
 
