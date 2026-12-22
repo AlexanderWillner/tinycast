@@ -279,7 +279,7 @@ final class ExtensionHostBridge: ExtensionHostAPI {
 
     /// The file, its picture and its path: receivers choose the representation they support.
     private func writeFileToPasteboard(_ path: String, concealed: Bool) {
-        let url = URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
+        let url = PasteboardFiles.fileURL(for: path)
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         var items: [NSPasteboardWriting] = [url as NSURL]

@@ -21,8 +21,8 @@ The complete path list relative to `v0.22.0` is at the end of this file.
 - Extended the Raycast runtime for closed upstream reports: `TextDecoder` streaming and
   `TextDecoderStream` (#1935 by @kongkk233), the legacy `Buffer` constructor and empty-key HMAC
   (#1895 by @akaready), structured `structuredClone` values and `Clipboard.read()` file URLs
-  (#1920 by @akaready), with JS fixtures, `PasteboardFiles.firstURL`, a Swift test and rebuilt
-  `Larchcast/Resources/RaycastRuntime.generated.js`.
+  (#1920 by @akaready), with JS fixtures, `PasteboardFiles.firstURL`/`fileURL`, a Swift test and
+  rebuilt `Larchcast/Resources/RaycastRuntime.generated.js`.
 - Disabled JavaScriptCore's concurrent JIT at launch before the first extension context to stop
   retired worker threads leaking 512 KB arenas during background refresh (#2137 by
   @afonsojramos).

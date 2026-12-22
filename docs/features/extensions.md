@@ -332,8 +332,8 @@ screens hold (see [palette.md](palette.md)).
   only ⇥ leaves it. A field marked `autoFocus`
   is where the form opens, otherwise the first one; the form re-states that focus after the first layout,
   because SwiftUI drops a focus value set before the field's binding mounts. A supplied `value` of
-  `null` behaves like an absent value, so the field takes its fallback (`""`, `false`, `[]`, or `null`
-  for a date). While a control holds focus
+  `null` behaves like an absent value, so the field takes its fallback (`""`, `false`, or `[]`);
+  a date picker keeps `null` as No Date. While a control holds focus
   `PaletteState.isEditingField` is set, which is what keeps a bare backspace deleting text rather
   than backing out of the command. The footer's Actions half is drawn only when the panel holds more
   than the one action the ⌘↵ pill already runs, so a plain Submit-only form shows just the pill.
@@ -722,7 +722,8 @@ interval floor instead of sixty.
 `ShowInFinder`, `Trash`, `Push`, `SubmitForm`, `PickDate`). Deprecated aliases (`ActionPanel.Item`,
 `Form.DropdownItem`, `CopyToClipboardAction`, …) are present too: shipped bundles still use them.
 
-**APIs**: `Clipboard` (`read()` reports the first file as a percent-encoded `file://` URL in `file`),
+**APIs**: `Clipboard` (`read()` reports the first file as a percent-encoded `file://` URL in `file`,
+and `copy`/`paste` accept a path or that URL),
 `LocalStorage`, `Cache`, `environment`, `getPreferenceValues`, `showToast`,
 `showHUD`, `confirmAlert`, `closeMainWindow`, `popToRoot`, `clearSearchBar`, `open`, `trash`,
 `showInFinder`, `getApplications`, `getDefaultApplication`, `getFrontmostApplication`,

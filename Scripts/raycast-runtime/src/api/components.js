@@ -93,9 +93,9 @@ function useFormRegistration(id, value, setValue, storeValue) {
   return form;
 }
 
-/// A field's local value, or the controlled `value` prop when the extension supplies a non-null one.
-function useFieldValue(props, fallback, restore) {
-  const supplied = props.value !== undefined && props.value !== null;
+/// A field's local value, or the controlled `value` prop; null is unset except for the date picker.
+function useFieldValue(props, fallback, restore, allowNull) {
+  const supplied = props.value !== undefined && (props.value !== null || allowNull);
   const [local, setLocal] = useState(() => {
     if (supplied) return props.value;
     const stored = props.storeValue && props.id ? effects.storedFormValue(props.id) : undefined;
@@ -291,7 +291,7 @@ function storedValues(fields) {
 function makeField(type, fallback) {
   const restore = type === "Form.DatePicker" ? decodeDate : (value) => value;
   return function Field(props) {
-    const [value, setValue] = useFieldValue(props, fallback, restore);
+    const [value, setValue] = useFieldValue(props, fallback, restore, type === "Form.DatePicker");
     useFieldRef(props.ref, { setValue, initial: props.defaultValue ?? fallback, id: props.id });
     const rest = omit(props, ["children", "ref", "value", "defaultValue", "onChange", "onBlur", "onFocus"]);
     return h(

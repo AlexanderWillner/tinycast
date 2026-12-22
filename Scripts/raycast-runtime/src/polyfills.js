@@ -838,7 +838,14 @@ function structuredCloneValue(value, seen) {
   }
   const copy = {};
   seen.set(value, copy);
-  for (const key of Object.keys(value)) copy[key] = structuredCloneValue(value[key], seen);
+  for (const key of Object.keys(value)) {
+    Object.defineProperty(copy, key, {
+      value: structuredCloneValue(value[key], seen),
+      writable: true,
+      enumerable: true,
+      configurable: true,
+    });
+  }
   return copy;
 }
 
@@ -903,9 +910,13 @@ if (!g.TextDecoder) {
         if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) bytes = bytes.subarray(3);
         this._bomChecked = true;
       }
-      const result = utf8DecodeChunk(bytes, this.fatal, streaming);
+      let result;
+      try {
+        result = utf8DecodeChunk(bytes, this.fatal, streaming);
+      } finally {
+        if (!streaming) this._bomChecked = false;
+      }
       if (streaming) this._pending = result.remainder;
-      else this._bomChecked = false;
       return result.text;
     }
   };

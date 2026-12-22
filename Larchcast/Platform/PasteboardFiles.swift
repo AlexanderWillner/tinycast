@@ -19,6 +19,12 @@ enum PasteboardFiles {
         return nil
     }
 
+    /// Resolves a clipboard file value, which may be a path or a percent-encoded file URL.
+    static func fileURL(for value: String) -> URL {
+        if let url = URL(string: value), url.isFileURL { return url }
+        return URL(fileURLWithPath: (value as NSString).expandingTildeInPath)
+    }
+
     /// Empty when the board names no file, so a caller falls through to text or bytes.
     static func urls(on pasteboard: NSPasteboard) -> [URL] {
         urls(on: pasteboard, limit: .max) { _ in true }

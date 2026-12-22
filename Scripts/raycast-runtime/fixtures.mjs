@@ -166,6 +166,20 @@ export default function Command() {
 }
 `;
 
+const controlledDateFormSource = `
+import { Form, ActionPanel, Action } from "@raycast/api";
+import { useState } from "react";
+
+export default function Command() {
+  const [when, setWhen] = useState(new Date("2026-04-18T10:00:00Z"));
+  return (
+    <Form actions={<ActionPanel><Action.SubmitForm title="Save" onSubmit={(values) => { globalThis.__controlledDate = values; }} /></ActionPanel>}>
+      <Form.DatePicker id="when" title="When" value={when} onChange={setWhen} />
+    </Form>
+  );
+}
+`;
+
 const navigationSource = `
 import { List, ActionPanel, Action, useNavigation, Detail } from "@raycast/api";
 
@@ -369,11 +383,22 @@ export default function Command() {
   const bytes = new Buffer("6869", "hex");
   const text = new Buffer("hello", "utf8");
   const zeros = new Buffer(3);
+  const original = Buffer.from([1, 2, 3]);
+  const sub = original.subarray(0, 2);
+  sub[0] = 8;
+  const slice = original.slice(0, 1);
+  slice[0] = 7;
+  const arrayBuffer = new ArrayBuffer(2);
+  new Uint8Array(arrayBuffer).set([4, 5]);
+  const view = new Buffer(arrayBuffer);
+  view[1] = 6;
   globalThis.__legacyBuffer = {
     isBuffer: Buffer.isBuffer(zeros),
     hex: bytes.toString("utf8"),
     base64: text.toString("base64"),
     zeros: Array.from(zeros),
+    subarrayShared: original[0] === 7 && sub[0] === 7 && slice[0] === 7,
+    arrayBufferShared: new Uint8Array(arrayBuffer)[1] === 6 && view[1] === 6,
     hmac: crypto.createHmac("sha256", new Buffer(0)).update("data").digest("hex"),
     hash: crypto.createHash("sha256").update("data").digest("hex"),
   };
@@ -392,6 +417,7 @@ export default async function Command() {
   };
   source.self = source;
   const copy = structuredClone(source);
+  const ownProto = structuredClone(JSON.parse('{"__proto__":{"marker":1}}'));
   let functionThrew = false;
   try { structuredClone(() => {}); } catch (error) { functionThrew = error?.name === "DataCloneError"; }
   globalThis.__structuredClone = {
@@ -402,6 +428,7 @@ export default async function Command() {
     bytes: copy.bytes instanceof Uint8Array && copy.bytes !== source.bytes && copy.bytes[1] === 5 && copy.bytes.buffer !== source.bytes.buffer,
     cycle: copy.self === copy,
     nested: copy.nested.list.length === 3 && copy.nested.list[1] === undefined && copy.nested !== source.nested,
+    protoOwn: Object.keys(ownProto).includes("__proto__") && ownProto.marker === undefined && Object.getPrototypeOf(ownProto) === Object.prototype,
     functionThrew,
   };
 }
@@ -418,10 +445,52 @@ export default async function Command() {
   });
   let text = "";
   for await (const chunk of source.pipeThrough(new TextDecoderStream())) text += chunk;
+
+  const fatalStream = new TextDecoderStream("utf-8", { fatal: true });
+  const fatalReader = fatalStream.readable.getReader();
+  const pendingRead = fatalReader.read().then(() => "value", () => "error");
+  const fatalWriter = fatalStream.writable.getWriter();
+  let fatalWriteRejected = false;
+  try { await fatalWriter.write(new Uint8Array([255])); } catch { fatalWriteRejected = true; }
+  const fatalRead = await pendingRead;
+  let laterWriteRejected = false;
+  try { await fatalWriter.write(new Uint8Array([65])); } catch { laterWriteRejected = true; }
+
+  const closeStream = new TextDecoderStream("utf-8", { fatal: true });
+  const closeReader = closeStream.readable.getReader();
+  const pendingCloseRead = closeReader.read().then(() => "value", () => "error");
+  const closeWriter = closeStream.writable.getWriter();
+  let closeRejected = false;
+  try {
+    await closeWriter.write(new Uint8Array([0xc3]));
+    await closeWriter.close();
+  } catch { closeRejected = true; }
+  const closeRead = await pendingCloseRead;
+
+  const cancelStream = new TextDecoderStream();
+  const cancelReader = cancelStream.readable.getReader();
+  const cancelWriter = cancelStream.writable.getWriter();
+  await cancelReader.cancel("stop");
+  let cancelWriteRejected = false;
+  try { await cancelWriter.write(new TextEncoder().encode("late")); } catch { cancelWriteRejected = true; }
+
+  const fatalDecoder = new TextDecoder("utf-8", { fatal: true });
+  let fatalDecoderThrew = false;
+  try { fatalDecoder.decode(new Uint8Array([255])); } catch { fatalDecoderThrew = true; }
+  const afterFatal = fatalDecoder.decode(new Uint8Array([0xef, 0xbb, 0xbf, 0x41]));
+
   globalThis.__decoderStream = {
     text,
     encoding: new TextDecoderStream().encoding,
     isFunction: typeof TextDecoderStream === "function",
+    fatalWriteRejected,
+    fatalRead,
+    laterWriteRejected,
+    closeRejected,
+    closeRead,
+    cancelWriteRejected,
+    fatalDecoderThrew,
+    afterFatal,
   };
 }
 `;
@@ -1824,6 +1893,19 @@ export async function runFixtures() {
       JSON.stringify(submitted));
   });
 
+  await run("controlled DatePicker clears to No Date", controlledDateFormSource, "view", async (harness) => {
+    const field = findNode(harness.state.trees.at(-1), "Form.DatePicker");
+    harness.dispatch("s1", field.props.onLarchcastChange.$fn, [null]);
+    await wait();
+    const updated = findNode(harness.state.trees.at(-1), "Form.DatePicker");
+    check("No Date reaches the controlled value", updated.props.value === null, JSON.stringify(updated.props));
+    const submit = findNode(harness.state.trees.at(-1), "Action");
+    harness.dispatch("s1", submit.props.onAction.$fn);
+    await wait();
+    const submitted = harness.call("globalThis.__controlledDate");
+    check("submit sends No Date as null", submitted?.when === null, JSON.stringify(submitted));
+  });
+
   await run("Navigation push and pop", navigationSource, "view", async (harness) => {
     const push = findNode(harness.state.trees.at(-1), "Action");
     harness.dispatch("s1", push.props.onAction.$fn);
@@ -1853,22 +1935,27 @@ export async function runFixtures() {
     const result = harness.call("globalThis.__legacyBuffer");
     check("new Buffer(string, encoding) decodes like Buffer.from", result?.hex === "hi" && result?.base64 === "aGVsbG8=", JSON.stringify(result));
     check("new Buffer(number) allocates a zero-filled Buffer", result?.isBuffer === true && JSON.stringify(result?.zeros) === "[0,0,0]", JSON.stringify(result));
+    check("subarray and slice keep shared storage", result?.subarrayShared === true, JSON.stringify(result));
+    check("the ArrayBuffer constructor keeps shared storage", result?.arrayBufferShared === true, JSON.stringify(result));
     check("an empty HMAC key is still HMAC", result?.hmac === "e528c4d99e6177f5841f712a143b90843299a4aa181a06501422d9ca862bd2a5", JSON.stringify(result));
     check("createHash is unchanged", result?.hash === "3a6eb0790f39ac87c94f3856b2dd2c5d110e6811602261a9a923d3bb23adc8b7", JSON.stringify(result));
   });
 
   await run("structuredClone preserves structured values", structuredCloneSource, "no-view", async (harness) => {
     const result = harness.call("globalThis.__structuredClone");
-    for (const [name, passed] of Object.entries(result ?? {})) {
-      check(`clones ${name}`, passed === true, JSON.stringify(result));
-    }
-    check("clones every structured value", Object.values(result ?? {}).every(Boolean), JSON.stringify(result));
+    const expected = ["regex", "date", "map", "set", "bytes", "cycle", "nested", "protoOwn", "functionThrew"];
+    check("the clone command reported no failures", harness.state.failures.length === 0, harness.state.failures.join(" | "));
+    check("structuredClone preserves every tested value", result !== undefined && expected.every((key) => result[key] === true), JSON.stringify(result));
   });
 
   await run("TextDecoderStream decodes split chunks", decoderStreamSource, "no-view", async (harness) => {
     const result = harness.call("globalThis.__decoderStream");
     check("decodes a multi-byte sequence split across chunks", result?.text === "héllo", JSON.stringify(result));
     check("exposes the normalized encoding", result?.isFunction === true && result?.encoding === "utf-8", JSON.stringify(result));
+    check("fatal write rejects and fails the pending read", result?.fatalWriteRejected === true && result?.fatalRead === "error" && result?.laterWriteRejected === true, JSON.stringify(result));
+    check("fatal flush rejects and fails the pending read", result?.closeRejected === true && result?.closeRead === "error", JSON.stringify(result));
+    check("reader cancellation stops the writer", result?.cancelWriteRejected === true, JSON.stringify(result));
+    check("non-streaming fatal decode resets BOM handling", result?.fatalDecoderThrew === true && result?.afterFatal === "A", JSON.stringify(result));
   });
 
   await run("EventEmitter.once preserves the emitter receiver", onceSource, "no-view", async (harness) => {

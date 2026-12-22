@@ -15,9 +15,9 @@ merged. Credits are also in [PROVENANCE.md](PROVENANCE.md).
 [@Muzosh](https://github.com/Muzosh).
 
 - `useFieldValue` treats a supplied `value` of `null` like an absent value, so text, checkbox,
-  dropdown, tag picker, file picker and date fields take their fallback (`""`, `false`, `[]`, or
-  `null` for a date) instead of handing `null` to `onSubmit`. The Apple Mail Share form crashes on
-  `values.cc.split` without this.
+  dropdown, tag picker and file picker fields take their fallback (`""`, `false` or `[]`) instead of
+  handing `null` to `onSubmit`; a controlled date picker keeps `null` as No Date. The Apple Mail
+  Share form crashes on `values.cc.split` without this.
 - `ExtensionFormView` keeps its direct initial focus and re-states it on the next main-actor turn,
   because SwiftUI drops a focus value set before the field's focus binding mounts. That gives the
   first or `autoFocus` field focus without Tab stopping on the hidden header search field.
@@ -40,10 +40,12 @@ merged. Credits are also in [PROVENANCE.md](PROVENANCE.md).
 - `Buffer` gains the legacy constructor: `new Buffer(string, encoding)` decodes like `Buffer.from`
   and `new Buffer(size)` allocates zeros. `createHmac` marks the hash as HMAC explicitly, so an empty
   key no longer falls back to a plain digest; Proton Authenticator's TOTP secrets now differ.
-- `structuredClone` clones dates, regular expressions, maps, sets, typed arrays and circular
-  references instead of a JSON round trip. `Clipboard.read()` reports the first `public.file-url` as
-  a percent-encoded `file://` URL through `PasteboardFiles.firstURL`, with the old `.URL` string as
-  fallback; EXIF and image-flow extensions find the copied file.
+- `structuredClone` clones dates, regular expressions, maps, sets, typed arrays, circular
+  references and own properties such as `__proto__` instead of a JSON round trip. `Clipboard.read()`
+  reports the first `public.file-url` as a percent-encoded `file://` URL through
+  `PasteboardFiles.firstURL`, with the old `.URL` string as fallback; `Clipboard.copy` and `paste`
+  parse that URL back in `PasteboardFiles.fileURL`, so EXIF and image-flow extensions can pass
+  file values back.
 - Fixtures cover `TextDecoderStream` split chunks, legacy `Buffer`/empty-key HMAC and structured
   clones. `PasteboardTests.theFirstFileURLReadsBackAsAPercentEncodedFileURL` covers the file-URL
   read on a private board.
