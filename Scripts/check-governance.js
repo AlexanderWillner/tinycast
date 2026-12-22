@@ -28,6 +28,141 @@ function lacks(path, pattern, label) {
   const value = text(path);
   check(!pattern.test(value), `${path}: ${label}`);
 }
+function stripYamlComment(line) {
+  let quote = "";
+  for (let index = 0; index < line.length; index += 1) {
+    const char = line[index];
+    if (quote) {
+      if (quote === '"' && char === "\\") {
+        index += 1;
+        continue;
+      }
+      if (char === quote) quote = "";
+    } else if (char === '"' || char === "'") {
+      quote = char;
+    } else if (char === "#" && (index === 0 || /\s/.test(line[index - 1]))) {
+      return line.slice(0, index);
+    }
+  }
+  return line;
+}
+function yamlScalar(raw) {
+  const value = raw.trim();
+  if (value === "true") return true;
+  if (value === "false") return false;
+  return value.replace(/^(["'])(.*)\1$/, "$2");
+}
+function yamlKeyValue(content) {
+  const match = content.match(/^(?:"([^"]+)"|'([^']+)'|([A-Za-z0-9_.-]+)):(?:\s*(.*))?$/);
+  if (!match) return null;
+  return { key: match[1] ?? match[2] ?? match[3], value: (match[4] ?? "").trim() };
+}
+function parseYamlBlock(lines, start, indent) {
+  return lines[start]?.content.startsWith("-")
+    ? parseYamlSequence(lines, start, indent)
+    : parseYamlMap(lines, start, indent);
+}
+function parseYamlMap(lines, start, indent) {
+  const node = {};
+  let index = start;
+  while (index < lines.length) {
+    const { indent: currentIndent, content } = lines[index];
+    if (currentIndent < indent) break;
+    if (currentIndent > indent) {
+      index += 1;
+      continue;
+    }
+    if (content.startsWith("-")) break;
+    const entry = yamlKeyValue(content);
+    if (!entry) {
+      index += 1;
+      continue;
+    }
+    if (entry.value) {
+      node[entry.key] = yamlScalar(entry.value);
+      index += 1;
+      continue;
+    }
+    const next = index + 1;
+    if (next < lines.length && lines[next].indent > currentIndent) {
+      const [child, end] = parseYamlBlock(lines, next, lines[next].indent);
+      node[entry.key] = child;
+      index = end;
+    } else {
+      node[entry.key] = null;
+      index = next;
+    }
+  }
+  return [node, index];
+}
+function parseYamlSequence(lines, start, indent) {
+  const node = [];
+  let index = start;
+  while (index < lines.length) {
+    const { indent: currentIndent, content } = lines[index];
+    if (currentIndent < indent) break;
+    if (currentIndent > indent) {
+      index += 1;
+      continue;
+    }
+    if (!content.startsWith("-")) break;
+    const rest = content.slice(1).trim();
+    if (!rest) {
+      const next = index + 1;
+      if (next < lines.length && lines[next].indent > currentIndent) {
+        const [child, end] = parseYamlBlock(lines, next, lines[next].indent);
+        node.push(child);
+        index = end;
+      } else {
+        node.push(null);
+        index = next;
+      }
+      continue;
+    }
+    const entry = yamlKeyValue(rest);
+    if (!entry) {
+      node.push(yamlScalar(rest));
+      index += 1;
+      continue;
+    }
+    const item = {};
+    if (entry.value) {
+      item[entry.key] = yamlScalar(entry.value);
+      index += 1;
+    } else {
+      const next = index + 1;
+      if (next < lines.length && lines[next].indent > currentIndent) {
+        const [child, end] = parseYamlBlock(lines, next, lines[next].indent);
+        item[entry.key] = child;
+        index = end;
+      } else {
+        item[entry.key] = null;
+        index = next;
+      }
+    }
+    if (index < lines.length && lines[index].indent > currentIndent) {
+      const [more, end] = parseYamlMap(lines, index, lines[index].indent);
+      Object.assign(item, more);
+      index = end;
+    }
+    node.push(item);
+  }
+  return [node, index];
+}
+function yamlMap(source) {
+  const lines = [];
+  for (const rawLine of source.split("\n")) {
+    const line = stripYamlComment(rawLine);
+    if (!line.trim()) continue;
+    lines.push({ indent: line.match(/^\s*/)[0].length, content: line.trim() });
+  }
+  return lines.length ? parseYamlBlock(lines, 0, lines[0].indent)[0] : {};
+}
+function hasYamlKey(value, key) {
+  if (!value || typeof value !== "object") return false;
+  if (Object.hasOwn(value, key)) return true;
+  return Object.values(value).some((child) => hasYamlKey(child, key));
+}
 
 const requiredFiles = [
   "CONTRIBUTING.md",
@@ -41,11 +176,13 @@ const requiredFiles = [
   "docs/MIGRATION.md",
   "docs/COMPATIBILITY.md",
   "docs/GOVERNANCE.md",
+  "docs/AI-REVIEW.md",
   "docs/release.md",
   "docs/PROVENANCE.md",
   "docs/README.md",
   ".github/PULL_REQUEST_TEMPLATE.md",
   ".github/CODEOWNERS",
+  ".coderabbit.yaml",
   ".github/labels.json",
   ".github/repository-settings.json",
   ".github/ISSUE_TEMPLATE/config.yml",
@@ -78,11 +215,49 @@ for (const name of workflowFiles) {
     [/closeIssue|closePullRequest/i, "auto-closing PR or issue"],
     [/tinycast:ai-coauthors|AI tool as a co-author/i, "AI co-author ban"],
     [/only maintainers open issues/i, "maintainer-only issue gate"],
+    [/\bLLM_API_KEY\b/, "self-hosted model key"],
+    [/PR-Agent|Qodo/i, "self-hosted AI reviewer"],
   ];
   for (const [pattern, label] of forbidden) {
     check(!pattern.test(body), `workflow ${name}: no ${label}`);
   }
 }
+
+has("docs/AI-REVIEW.md", /CodeRabbit/, "AI review: CodeRabbit provider");
+has("docs/AI-REVIEW.md", /open.source/i, "AI review: open-source plan");
+has("docs/AI-REVIEW.md", /1[–-]10/, "AI review: plan rate limits");
+has("docs/AI-REVIEW.md", /never\s+approves, merges, pushes commits, closes pull requests or resolves review threads/i, "AI review: advisory only");
+has("docs/AI-REVIEW.md", /organization\s+owner/i, "AI review: organization owner installation");
+has("docs/AI-REVIEW.md", /Installed GitHub Apps/, "AI review: installation verification");
+has("CONTRIBUTING.md", /AI-REVIEW\.md/, "CONTRIBUTING links AI review");
+has("docs/GOVERNANCE.md", /AI-REVIEW\.md/, "GOVERNANCE links AI review");
+for (const file of ["CONTRIBUTING.md", "MAINTAINERS.md", "docs/GOVERNANCE.md", "docs/release.md"]) {
+  lacks(file, /PR-Agent|Qodo/i, "no stale self-hosted reviewer reference");
+}
+
+const coderabbit = yamlMap(text(".coderabbit.yaml"));
+const reviews = coderabbit.reviews ?? {};
+const approvals = reviews.auto_approvals ?? {};
+const autoReview = reviews.auto_review ?? {};
+check(coderabbit.language === "en-US", ".coderabbit.yaml: language en-US");
+check(approvals.enabled === false && approvals.allow_author_approval === false, ".coderabbit.yaml: automatic and author approvals off");
+check(!hasYamlKey(coderabbit, "request_changes_workflow"), ".coderabbit.yaml: no deprecated approval alias");
+check(autoReview.drafts === false, ".coderabbit.yaml: drafts skipped");
+check(
+  Array.isArray(autoReview.ignore_title_keywords)
+    && ["WIP", "Draft"].every((keyword) => autoReview.ignore_title_keywords.includes(keyword)),
+  ".coderabbit.yaml: draft title keywords skipped",
+);
+for (const filter of ["!Brand/**", "!Larchcast/Resources/EmojiKeywords/**", "!Larchcast/Resources/RaycastRuntime.generated.js", "!**/*.generated.swift"]) {
+  check(Array.isArray(reviews.path_filters) && reviews.path_filters.includes(filter), `.coderabbit.yaml: path filter ${filter}`);
+}
+for (const touch of ["unit_tests", "simplify", "autofix", "fix_ci", "resolve_merge_conflict"]) {
+  check(reviews.finishing_touches?.[touch]?.enabled === false, `.coderabbit.yaml: ${touch} finishing touch off`);
+}
+for (const key of ["auto_apply_labels", "auto_assign_reviewers", "review_progress", "commit_status", "fail_commit_status"]) {
+  check(reviews[key] === false, `.coderabbit.yaml: ${key} off`);
+}
+check(reviews.disable_cache === true, ".coderabbit.yaml: review cache off");
 
 has("CONTRIBUTING.md", /Developer Certificate of Origin/, "DCO");
 has("CONTRIBUTING.md", /Signed-off-by/, "sign-off trailer");
@@ -296,6 +471,7 @@ const linkFiles = [
   "docs/MIGRATION.md",
   "docs/COMPATIBILITY.md",
   "docs/GOVERNANCE.md",
+  "docs/AI-REVIEW.md",
   "docs/PROVENANCE.md",
   "docs/release.md",
 ];

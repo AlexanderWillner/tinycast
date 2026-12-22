@@ -25,8 +25,10 @@ authoritative list of code owners for runtime, workflow, release and migration p
 ## Decisions
 
 - Maintainers decide by consensus and break any tie in project decisions.
-- The advisory AI reviewer comments on issues and pull requests. It never approves, merges, pushes or
-  closes anything, and a maintainer makes every merge decision.
+- The advisory AI reviewer (CodeRabbit, configured by [`.coderabbit.yaml`](.coderabbit.yaml) and
+  documented in [`docs/AI-REVIEW.md`](docs/AI-REVIEW.md)) comments on pull requests. It never
+  approves, merges, pushes commits, closes anything or resolves threads, and a maintainer makes
+  every merge decision.
 - Merges are recorded in the open so anyone can review the result.
 - PRs are squash-merged. `main` is protected and linear; direct pushes are reserved for release
   recovery by a maintainer.
