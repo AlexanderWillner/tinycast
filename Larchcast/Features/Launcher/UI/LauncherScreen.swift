@@ -346,7 +346,10 @@ struct LauncherScreen: PaletteScreen {
     }
 
     func perform(_ shortcut: PaletteShortcut, at selection: Int) -> Bool {
-        if case .favoriteSlot(let index) = shortcut { return launchFavorite(at: index) }
+        if case .favoriteSlot(let index) = shortcut {
+            return core.settings.numberShortcutsOpenItems
+                ? launchItem(at: index) : launchFavorite(at: index)
+        }
         if case .widgets = row(at: selection) {
             return shortcut == .delete || shortcut == .deleteAll || shortcut == .commandDelete
         }
@@ -445,6 +448,21 @@ struct LauncherScreen: PaletteScreen {
     private func launchFavorite(at index: Int) -> Bool {
         guard pinnedFavorites.indices.contains(index) else { return false }
         activate(at: index + entryStart)
+        return true
+    }
+
+    /// Maps a numbered item slot to its row, skipping the widget row and any lead card.
+    static func itemRow(forSlot index: Int, entryStart: Int, rowCount: Int) -> Int? {
+        let row = index + entryStart
+        guard index >= 0, index < FavoriteSlots.itemCount, row < rowCount else { return nil }
+        return row
+    }
+
+    /// ⌘1–⌘9 with numbered items on — the Nth row below any lead card, which carries no number.
+    private func launchItem(at index: Int) -> Bool {
+        guard let row = Self.itemRow(forSlot: index, entryStart: entryStart, rowCount: rows.count)
+        else { return false }
+        activate(at: row)
         return true
     }
 
@@ -583,7 +601,8 @@ struct LauncherScreen: PaletteScreen {
             },
             onDropped: { core.paletteCoordinator.dragLanded() },
             files: fileSection,
-            fallbacks: fallbackSection
+            fallbacks: fallbackSection,
+            numbersItems: core.settings.numberShortcutsOpenItems
         )
     }
 

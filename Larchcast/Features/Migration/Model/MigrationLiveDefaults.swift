@@ -32,6 +32,7 @@ enum MigrationLiveDefaults {
         .automaticallyCheckForUpdates: .automaticallyCheckForUpdates,
         .popToRootTimeout: .popToRootTimeout,
         .escapeKeyBehavior: .escapeKeyBehavior,
+        .numberShortcutsOpenItems: .numberShortcutsOpenItems,
         .appearance: .appearance,
         .language: .language,
         .calcNumberStyle: .calcNumberStyle,

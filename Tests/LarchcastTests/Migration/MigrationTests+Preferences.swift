@@ -41,6 +41,7 @@ extension MigrationTests {
             "interfaceSize": "large",
             "compactMode": true,
             "clipboardRetentionDays": 30,
+            "numberShortcutsOpenItems": true,
             "AppleLanguages": ["de"],
             "launcherSearchScopes": ["/Applications", "/opt"],
             "widgetLayout": try encoder.encode(WidgetLayout()),
@@ -101,6 +102,7 @@ extension MigrationTests {
         #expect(payload.settings?.interfaceSize == "large")
         #expect(payload.settings?.compactMode == true)
         #expect(payload.settings?.clipboardRetentionDays == 30)
+        #expect(payload.settings?.numberShortcutsOpenItems == true)
         #expect(payload.settings?.language == "de")
         #expect(payload.settings?.searchScopes == ["/Applications", "/opt"])
         #expect(payload.settings?.widgetLayout != nil)

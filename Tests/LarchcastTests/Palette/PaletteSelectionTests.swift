@@ -16,6 +16,15 @@ struct PaletteSelectionTests {
         #expect(state.selection == selection)
     }
 
+    @Test(arguments: [(0, 2, 9, 2), (8, 1, 12, 9), (9, 0, 20, nil), (-1, 0, 5, nil), (3, 1, 4, nil)])
+    func numberedItemSlotsMapPastTheWidgetRowAndCard(
+        _ slot: Int, _ entryStart: Int, _ rowCount: Int, _ expected: Int?
+    ) {
+        #expect(
+            LauncherScreen.itemRow(forSlot: slot, entryStart: entryStart, rowCount: rowCount)
+                == expected)
+    }
+
     @Test func anEmptyLauncherHasNoSelectableRows() {
         let list = LauncherScreen.makeRows(
             hasWidgets: false, card: nil, favorites: [], results: [], files: [], fallbacks: [])
