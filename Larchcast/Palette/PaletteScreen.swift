@@ -13,17 +13,21 @@ enum PaletteAxis {
     let view: (MenuPanelCorner) -> AnyView
     /// Bounds-checked by the caller against `rowCount`, so a row index is always one this menu has.
     let activate: (Int) -> Void
+    /// True when activating the row edits it in place, so the menu stays up.
+    let keepsOpen: (Int) -> Bool
 
     init(
         rowCount: Int, preferredSelection: Int? = nil,
         view: @escaping (MenuPanelCorner) -> AnyView,
         activate: @escaping (Int) -> Void,
+        keepsOpen: @escaping (Int) -> Bool = { _ in false },
         isSelectable: @escaping (Int) -> Bool = { _ in true }
     ) {
         self.rowCount = rowCount
         self.preferredSelection = preferredSelection
         self.view = view
         self.activate = activate
+        self.keepsOpen = keepsOpen
         self.isSelectable = isSelectable
     }
 
@@ -44,6 +48,7 @@ enum PaletteAxis {
                         extraRowsHeight: extraRowsHeight))
             },
             activate: { popover.items[$0].action() },
+            keepsOpen: { popover.items[$0].keepsMenuOpen },
             isSelectable: { popover.items[$0].isSelectable })
     }
 }

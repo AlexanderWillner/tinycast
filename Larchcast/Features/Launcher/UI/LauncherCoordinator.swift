@@ -90,7 +90,7 @@ final class LauncherCoordinator {
                 return
             }
             guard let id = CustomQuickAction.id(fromEntryID: app.id) else { return }
-            core.quickActionCoordinator.run(id: id)
+            core.quickActionCoordinator.run(id: id, values: arguments)
             return
         }
         if app.kind == .customCommand {
@@ -306,6 +306,11 @@ final class LauncherCoordinator {
             guard let quicklink = Quicklink.id(fromEntryID: entry.id).flatMap(core.quicklinks.quicklink)
             else { return [:] }
             return QuicklinkArgumentsAccessory.values(for: quicklink, vm: palette)
+        case .quickAction:
+            guard let action = CustomQuickAction.id(fromEntryID: entry.id)
+                .flatMap(core.customQuickActions.action)
+            else { return [:] }
+            return QuickActionArgumentsAccessory.values(for: action, vm: palette)
         case .customCommand:
             guard let command = core.customCommands.command(entryID: entry.id) else { return [:] }
             return CustomCommandArgumentsAccessory.values(for: command, vm: palette)

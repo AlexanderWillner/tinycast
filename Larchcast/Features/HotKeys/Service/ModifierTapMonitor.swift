@@ -307,7 +307,8 @@ final class ModifierTapMonitor: HealthCheckable {
         runLoopSource = source
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
         installer.enable(port, true)
-        needsAccessibility = false
+        // A tap macOS keeps disabled warns until the grant is fixed, though AX still says yes.
+        needsAccessibility = !installer.isEnabled(port)
     }
 
     private func tearDownTap() {
@@ -337,11 +338,13 @@ final class ModifierTapMonitor: HealthCheckable {
             tearDownTap()
             return installTapIfNeeded()
         }
-        guard !installer.isEnabled(tapPort) else { return }
-        tapWasDisabled()
         if !installer.isEnabled(tapPort) {
-            tearDownTap()
-            needsAccessibility = true
+            tapWasDisabled()
+            guard let port = self.tapPort, CFMachPortIsValid(port) else { return }
+            let refused = !installer.isEnabled(port)
+            if needsAccessibility != refused { needsAccessibility = refused }
+        } else if needsAccessibility {
+            needsAccessibility = false
         }
     }
 }

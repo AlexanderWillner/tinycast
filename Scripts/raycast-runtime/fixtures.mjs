@@ -9,6 +9,7 @@ import { statSync } from "node:fs";
 import { transformSync } from "esbuild";
 import { runModuleFixtures } from "./modules-fixtures.mjs";
 import { runOAuthFixtures } from "./oauth-fixtures.mjs";
+import { runForkFixtures } from "./fork-fixtures.mjs";
 
 let failures = 0;
 
@@ -2530,6 +2531,7 @@ export async function runFixtures() {
 
   await runModuleFixtures(check);
   await runOAuthFixtures(check);
+  await runForkFixtures(check);
 
   const { runAIFixtures } = await import("./ai-fixtures.mjs");
   failures += await runAIFixtures();
