@@ -162,6 +162,23 @@ function writeUIntBEGeneric(buffer, value, offset, byteLength) {
 }
 
 export class Buffer extends Uint8Array {
+  constructor(value, encodingOrOffset, length) {
+    if (value instanceof ArrayBuffer) {
+      const offset = encodingOrOffset ?? 0;
+      super(value, offset, length ?? value.byteLength - offset);
+      return;
+    }
+    if (typeof value === "number") {
+      super(Math.max(0, Math.trunc(value) || 0));
+      return;
+    }
+    if (value === undefined) {
+      super(0);
+      return;
+    }
+    super(Buffer.from(value, encodingOrOffset, length));
+  }
+
   static from(value, encodingOrOffset, length) {
     if (typeof value === "string") return wrap(encode(value, encodingOrOffset));
     if (value instanceof ArrayBuffer) {

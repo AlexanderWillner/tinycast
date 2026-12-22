@@ -158,6 +158,21 @@ struct PasteboardTests {
         #expect(PasteboardFiles.urls(on: board).isEmpty)
     }
 
+    @Test func theFirstFileURLReadsBackAsAPercentEncodedFileURL() throws {
+        let file = try scratch.file("Screen Shot 2026.png")
+        let item = NSPasteboardItem()
+        item.setData(file.dataRepresentation, forType: .fileURL)
+        let board = boards.make()
+        board.writeObjects([item])
+        #expect(PasteboardFiles.firstURL(on: board)?.absoluteString == file.absoluteString)
+    }
+
+    @Test func clipboardFileValuesAcceptPathsAndFileURLs() throws {
+        let file = try scratch.file("Screen Shot 2026.png")
+        #expect(PasteboardFiles.fileURL(for: file.path) == file)
+        #expect(PasteboardFiles.fileURL(for: file.absoluteString) == file)
+    }
+
     /// Reversed, so inserting in order leaves the first file copied leading the history.
     @Test func severalFilesReadBackReversed() throws {
         let urls = try ["a.txt", "b.txt", "c.txt"].map { try scratch.file($0) }

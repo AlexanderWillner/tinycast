@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import Testing
 
@@ -10,6 +11,11 @@ struct ExtensionRefreshTests {
     func parsesIntervals(_ raw: String, _ expected: TimeInterval) throws {
         let parsed = try #require(ExtensionRefreshPolicy.parse(raw))
         #expect(parsed == expected)
+    }
+
+    @Test func concurrentJITIsDisabledForExtensionRuntimes() {
+        let value = getenv("JSC_useConcurrentJIT").map { String(cString: $0) }
+        #expect(value == "false")
     }
 
     @Test func backgroundFeedbackSurfacesAsAHUD() {

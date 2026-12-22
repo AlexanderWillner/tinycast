@@ -11,6 +11,24 @@ preserved in [LICENSE](LICENSE); third-party notices are in [NOTICE.md](NOTICE.m
 Changes are listed newest first. Upstream names and links appear only for attribution and migration.
 The complete path list relative to `v0.22.0` is at the end of this file.
 
+## Extension compatibility fixes
+
+- Fixed Raycast form fields supplied with `value={null}`: the runtime treats `null` as an unset
+  value so each field takes its empty fallback instead of submitting `null`. Fixed form initial
+  focus in `ExtensionFormView` so the first or `autoFocus` field is focused after the delayed
+  SwiftUI binding mounts. Credit upstream discussions #1898 by @JackGallowitz, #1909 by @n0nick and
+  #2088 by @Muzosh; added a runtime fixture and a manual check in `docs/testing.md`.
+- Extended the Raycast runtime for closed upstream reports: `TextDecoder` streaming and
+  `TextDecoderStream` (#1935 by @kongkk233), the legacy `Buffer` constructor and empty-key HMAC
+  (#1895 by @akaready), structured `structuredClone` values and `Clipboard.read()` file URLs
+  (#1920 by @akaready), with JS fixtures, `PasteboardFiles.firstURL`/`fileURL`, a Swift test and
+  rebuilt `Larchcast/Resources/RaycastRuntime.generated.js`.
+- Disabled JavaScriptCore's concurrent JIT at launch before the first extension context to stop
+  retired worker threads leaking 512 KB arenas during background refresh (#2137 by
+  @afonsojramos).
+- Updated `docs/features/extensions.md`, `docs/PORTING.md`, `docs/PROVENANCE.md` and added the
+  upstream credit and visibility rule to `AGENTS.md`.
+
 ## Raycast extension notice
 
 - Removed the fork's first-launch Raycast backup notice, its launcher `Notice` pill and the

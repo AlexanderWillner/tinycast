@@ -703,9 +703,10 @@ export function utf8Encode(text) {
 }
 
 /// WHATWG decoding, as Node does: a malformed sequence becomes U+FFFD, or throws when `fatal`.
-export function utf8Decode(bytes, fatal = false) {
+function utf8DecodeChunk(bytes, fatal, stream) {
   let out = "";
   for (let i = 0; i < bytes.length; ) {
+    const start = i;
     const byte = bytes[i++];
     if (byte < 0x80) {
       out += String.fromCharCode(byte);
@@ -724,13 +725,19 @@ export function utf8Decode(bytes, fatal = false) {
       seen++;
     }
     if (needed > 0 && seen === needed) out += String.fromCodePoint(code);
-    else if (!fatal) out += "\ufffd";
+    else if (stream && seen < needed && i === bytes.length) {
+      return { text: out, remainder: bytes.slice(start) };
+    } else if (!fatal) out += "\ufffd";
     else {
       const error = new TypeError("The encoded data was not valid for encoding utf-8");
       throw Object.assign(error, { code: "ERR_ENCODING_INVALID_ENCODED_DATA" });
     }
   }
-  return out;
+  return { text: out, remainder: new Uint8Array(0) };
+}
+
+export function utf8Decode(bytes, fatal = false) {
+  return utf8DecodeChunk(bytes, fatal, false).text;
 }
 
 const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -774,8 +781,76 @@ if (!g.btoa) {
   };
 }
 
+function structuredCloneValue(value, seen) {
+  if (value === null || typeof value !== "object") {
+    if (typeof value === "function" || typeof value === "symbol") {
+      const error = new Error("Value could not be cloned");
+      error.name = "DataCloneError";
+      throw error;
+    }
+    return value;
+  }
+  if (seen.has(value)) return seen.get(value);
+  if (value instanceof Date) {
+    const copy = new Date(value.getTime());
+    seen.set(value, copy);
+    return copy;
+  }
+  if (value instanceof RegExp) {
+    const copy = new RegExp(value.source, value.flags);
+    copy.lastIndex = value.lastIndex;
+    seen.set(value, copy);
+    return copy;
+  }
+  if (value instanceof ArrayBuffer) {
+    const copy = value.slice(0);
+    seen.set(value, copy);
+    return copy;
+  }
+  if (ArrayBuffer.isView(value)) {
+    const buffer = structuredCloneValue(value.buffer, seen);
+    const copy =
+      value instanceof DataView
+        ? new DataView(buffer, value.byteOffset, value.byteLength)
+        : new value.constructor(buffer, value.byteOffset, value.length);
+    seen.set(value, copy);
+    return copy;
+  }
+  if (value instanceof Map) {
+    const copy = new Map();
+    seen.set(value, copy);
+    for (const [key, item] of value) copy.set(structuredCloneValue(key, seen), structuredCloneValue(item, seen));
+    return copy;
+  }
+  if (value instanceof Set) {
+    const copy = new Set();
+    seen.set(value, copy);
+    for (const item of value) copy.add(structuredCloneValue(item, seen));
+    return copy;
+  }
+  if (Array.isArray(value)) {
+    const copy = new Array(value.length);
+    seen.set(value, copy);
+    for (let i = 0; i < value.length; i++) {
+      if (i in value) copy[i] = structuredCloneValue(value[i], seen);
+    }
+    return copy;
+  }
+  const copy = {};
+  seen.set(value, copy);
+  for (const key of Object.keys(value)) {
+    Object.defineProperty(copy, key, {
+      value: structuredCloneValue(value[key], seen),
+      writable: true,
+      enumerable: true,
+      configurable: true,
+    });
+  }
+  return copy;
+}
+
 if (!g.structuredClone) {
-  g.structuredClone = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
+  g.structuredClone = (value) => structuredCloneValue(value, new Map());
 }
 
 // JavaScriptCore has no TextEncoder/TextDecoder (they're WebCore APIs), and bundled deps reach for
@@ -803,19 +878,69 @@ if (!g.TextDecoder) {
       this.encoding = String(encoding).toLowerCase();
       this.fatal = !!options.fatal;
       this.ignoreBOM = !!options.ignoreBOM;
+      this._pending = new Uint8Array(0);
+      this._bomChecked = false;
     }
-    decode(input) {
-      if (input === undefined) return "";
+    decode(input, options = {}) {
       let bytes;
-      if (input instanceof Uint8Array) bytes = input;
+      if (input === undefined) bytes = new Uint8Array(0);
+      else if (input instanceof Uint8Array) bytes = input;
       else if (input instanceof ArrayBuffer) bytes = new Uint8Array(input);
       else if (ArrayBuffer.isView(input))
         bytes = new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
       else throw new TypeError("TextDecoder.decode: unsupported input");
-      if (!this.ignoreBOM && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
-        bytes = bytes.subarray(3);
+      if (this._pending.length) {
+        const joined = new Uint8Array(this._pending.length + bytes.length);
+        joined.set(this._pending);
+        joined.set(bytes, this._pending.length);
+        bytes = joined;
+        this._pending = new Uint8Array(0);
       }
-      return utf8Decode(bytes, this.fatal);
+      const streaming = !!options.stream;
+      if (!this.ignoreBOM && !this._bomChecked) {
+        if (streaming && bytes.length < 3) {
+          const bom = [0xef, 0xbb, 0xbf];
+          let prefix = true;
+          for (let i = 0; i < bytes.length; i++) if (bytes[i] !== bom[i]) prefix = false;
+          if (prefix) {
+            this._pending = bytes.slice();
+            return "";
+          }
+        }
+        if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) bytes = bytes.subarray(3);
+        this._bomChecked = true;
+      }
+      let result;
+      try {
+        result = utf8DecodeChunk(bytes, this.fatal, streaming);
+      } finally {
+        if (!streaming) this._bomChecked = false;
+      }
+      if (streaming) this._pending = result.remainder;
+      return result.text;
+    }
+  };
+}
+
+if (!g.TextDecoderStream) {
+  g.TextDecoderStream = class TextDecoderStream {
+    constructor(label = "utf-8", options = {}) {
+      const decoder = new g.TextDecoder(label, options);
+      const transform = new TransformStream({
+        transform(chunk, controller) {
+          const text = decoder.decode(chunk, { stream: true });
+          if (text) controller.enqueue(text);
+        },
+        flush(controller) {
+          const text = decoder.decode();
+          if (text) controller.enqueue(text);
+        },
+      });
+      this.encoding = decoder.encoding;
+      this.fatal = decoder.fatal;
+      this.ignoreBOM = decoder.ignoreBOM;
+      this.readable = transform.readable;
+      this.writable = transform.writable;
     }
   };
 }

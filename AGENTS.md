@@ -82,6 +82,10 @@ The public website at www.larchcast.app is maintained in its own repository, not
   [CODEOWNERS](.github/CODEOWNERS) and [docs/GOVERNANCE.md](docs/GOVERNANCE.md).
 - Do not add a workflow or template that gates PRs on a prior issue, auto-closes, or rejects AI
   co-authors. `Scripts/check-governance.js` fails if one reappears.
+- **Credit upstream ideas and make them visible.** Name the original author or reporter in the PR
+  title or description and in `docs/PORTING.md` or `docs/PROVENANCE.md`. After the change lands,
+  leave a short note on the original upstream issue or discussion with the Larchcast link and
+  credit, never implying upstream endorsement.
 
 ## Non-negotiables
 

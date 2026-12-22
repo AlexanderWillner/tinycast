@@ -58,6 +58,21 @@ never merge upstream `main`.
 | [abue-ammar/tinycast#1863](https://github.com/abue-ammar/tinycast/pull/1863) | [@reycn](https://github.com/reycn) | Open launcher rows with ⌘1–9 behind a general toggle | Part 8 | Closed unmerged upstream. Ported as opt-in `numberShortcutsOpenItems`; credit reycn. |
 | [abue-ammar/tinycast#1941](https://github.com/abue-ammar/tinycast/pull/1941) | [@notkainoa](https://github.com/notkainoa) | Actions menu: jump to the first or last action with ⌘↑ and ⌘↓ | Part 8 | Closed unmerged upstream. Ported with credit to notkainoa. |
 
+### Integrated upstream issue and discussion ports
+
+These reports were closed upstream without a fix. Larchcast implemented the fixes from the public
+requests and discussions; the merges credit the original reporters here and in the PR description.
+
+| Source | Author | Fix | Credit and provenance |
+| ------ | ------ | --- | --------------------- |
+| [abue-ammar/tinycast#1898](https://github.com/abue-ammar/tinycast/discussions/1898) | [@JackGallowitz](https://github.com/JackGallowitz) | Form `value={null}` falls back like an unset field | Closed discussion. Credit JackGallowitz. |
+| [abue-ammar/tinycast#1909](https://github.com/abue-ammar/tinycast/discussions/1909) | [@n0nick](https://github.com/n0nick) | Extension form initial focus and hidden-header Tab trap | Closed discussion. Credit n0nick. |
+| [abue-ammar/tinycast#2088](https://github.com/abue-ammar/tinycast/discussions/2088) | [@Muzosh](https://github.com/Muzosh) | Extension forms open with no field focused | Closed discussion. Credit Muzosh. |
+| [abue-ammar/tinycast#1935](https://github.com/abue-ammar/tinycast/discussions/1935) | [@kongkk233](https://github.com/kongkk233) | Add `TextDecoderStream` to the extension runtime | Closed discussion. Credit kongkk233. |
+| [abue-ammar/tinycast#1895](https://github.com/abue-ammar/tinycast/discussions/1895) | [@akaready](https://github.com/akaready) | Legacy `Buffer` constructor and empty HMAC key | Closed discussion. Credit akaready. |
+| [abue-ammar/tinycast#1920](https://github.com/abue-ammar/tinycast/discussions/1920) | [@akaready](https://github.com/akaready) | `Clipboard.read()` file URL and `structuredClone` values | Closed discussion. Credit akaready. |
+| [abue-ammar/tinycast#2137](https://github.com/abue-ammar/tinycast/discussions/2137) | [@afonsojramos](https://github.com/afonsojramos) | Disable concurrent JIT before the extension runtime boots | Closed discussion. Credit afonsojramos. |
+
 ### Pre-migration Larchcast branches
 
 Branches in the pre-migration Larchcast fork were audited for the same work queue. Where a port
@@ -100,5 +115,6 @@ repository exists. Decisions, rejected pieces and verification for Part 8 are re
 ## Reports and verification
 
 Checked on 2026-12-19: upstream `v0.22.0` at `9b36e135`; the listed upstream PRs (all closed,
-unmerged); the branch tips listed above. Every PR and issue number in this document belongs to the
-repository linked beside it.
+unmerged); the branch tips listed above. Extension issue and discussion ports were checked on
+2026-12-22. Every PR, issue and discussion number in this document belongs to the repository linked
+beside it.
