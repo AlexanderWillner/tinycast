@@ -28,6 +28,8 @@ struct PopoverMenuItem {
     var isDestructive: Bool = false
     var iconTint: Color?
     var accessory: AnyView?
+    /// Activating the row edits it in place, so the menu stays open.
+    var keepsMenuOpen = false
     let action: () -> Void
 
     /// What the keyboard and pointer may land on; a loading or disabled row only states itself.

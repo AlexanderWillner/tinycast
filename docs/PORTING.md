@@ -4,6 +4,54 @@ This file records the Part 8 feature-queue decisions and what was verified again
 base (`v0.22.0`). Upstream PRs and branches were read from patches or cached branches; none was
 merged. Credits are also in [PROVENANCE.md](PROVENANCE.md).
 
+## Extension AI gate and consent
+
+**Decision:** ported the gate, per-extension consent, requested-model routing and
+`experimental_decide` from Redcast commits `11c23ca5`, `dcce7c09`, `9a221c99`, `975ecda4` and
+`01831ac4`, adapted to Larchcast's single-call streaming host bridge instead of Redcast's pull
+`ai.start`/`read`/`cancel` protocol. The local `AI.ask` and `AI.Model` foundation already existed.
+
+- `ExtensionAIPolicy`, `ExtensionAIRefusal`, `ExtensionAIRateLimit`, `ExtensionAIModelRoute` and
+  `ExtensionAISettingsStore` implement the gates, prompt bounds, rate limit, vendor matching and
+  persistence. New keys (`extensionsAIEnabled`, `extensionsAIHonorsModels`, `extensionsAIModel`,
+  `extensionsAIGrants`) are local-only and excluded from backups.
+- `ExtensionAIGate` and `ExtensionAIHost` replace the old `ExtensionAIBridge`; `ExtensionHostBridge`
+  passes the current context origin (`isActingForUser`) and progress chunks. `ExtensionManager` and
+  `ExtensionMenuBarManager` carry user origin and menu-bar action state so background refreshes and
+  menu renders cannot spend AI.
+- `ExtensionsSettingsView` includes `ExtensionAISettingsSection`; `ExtensionAICoordinator` owns the
+  consent dialog and Settings actions. Settings-process edits reach the main app through
+  `AppCore.reloadDefaultsStores`.
+- `ai.js` implements `AI.experimental_decide` on top of `AI.ask`; `ai-fixtures.mjs` covers the
+  decision shapes and malformed input. `RaycastAITests` and `ExtensionAITests` cover streaming,
+  retries, consent, origin gates, policy, rate limit, model routing and persistence.
+- Credits are in [PROVENANCE.md](PROVENANCE.md).
+
+## Redcast priority 2
+
+**Decision:** ported the priority 2 Redcast commits on 2026-12-22 in steps, each with its own
+commit and tests; see PROVENANCE for commit links and credits.
+
+- `312862d0`: custom Quick Action instructions expand through `SnippetTemplateEngine` in
+  `QuickActionTemplate`; required `{argument}` values ask in root search through
+  `QuickActionArgumentsAccessory`, and `{selection}` names the text rather than duplicating it.
+  `QuickActionTests` covers placeholders, arguments and the selection boundary.
+- `19a7c0f2`: the result panel gains Continue in AI Chat (⌘J), seeding a fresh window chat through
+  `AIChatState.seed` and `AIChatSurfacesState.openSeededInWindow` with the action's route and a
+  request above the selection. `QuickActionResultView` hides the button while AI is off.
+- `3944de40`: `SendToAIPayload` and `SendToAIActions` add Send to AI and Send to AI Chat to
+  Clipboard History and Search Files on ⌘J and ⌘K; files stage through the composer's attachment
+  path and long text as a cut note. Dictation History is not in Larchcast's tree, so that screen's
+  hookup and `DictationHistoryEntry` initializer are omitted; `SendToAITests` pins the payloads.
+- `1295b85a` and `d9f1d56d`: `InlineEntryEditor` adds Change Alias and Change Shortcut rows to
+  persistent launcher entries' ⌘K menu, with `InlineAliasDraft` for trimming/cancel/printable
+  input and a menu shortcut box reading `ShortcutCaptureSession` states. `AliasActionsTests`
+  covers the draft; `RootPaletteView` ends the edit when the menu closes.
+- Updated `docs/features/quick-actions.md`, `docs/features/snippets.md`,
+  `docs/features/send-to-ai.md`, `docs/features/alias-actions.md`, `docs/features/clipboard.md`,
+  `docs/features/file-search.md`, `docs/README.md`, `docs/PROVENANCE.md`, `docs/PORTING.md`,
+  `MODIFICATIONS.md` and `Localizable.xcstrings`.
+
 ## Redcast ports
 
 **Decision:** ported selected commits from

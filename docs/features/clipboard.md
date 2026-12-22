@@ -2,6 +2,9 @@
 
 ## Invariants
 
+- **⌘J sends the entry to Quick AI** ([Send to AI](send-to-ai.md)): text quoted or attached,
+  a colour quoted with its hex, an image or file through the composer's own attachment path, a
+  folder's path quoted; ⌘K adds Send to AI Chat for a new chat.
 - **Clipboard History defaults to on.** `AppSettings.init` respects a stored `false` for
   `clipboardEnabled`. Turning it off stops the poller, closes the SQLite file, removes the
   launcher commands, pauses their shortcuts and makes Tab skip the screen.

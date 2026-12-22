@@ -98,6 +98,25 @@ The ready-to-create issue files for these items are in
 repository exists. Decisions, rejected pieces and verification for Part 8 are recorded in
 [`PORTING.md`](PORTING.md).
 
+## Redcast Extension AI ports
+
+| Source | Author | Title | What Larchcast took |
+| ------ | ------ | ----- | ------------------- |
+| [`11c23ca5`](https://github.com/alesha-pro/redcast/commit/11c23ca547918b7f011c27fb208e35c519cc53a5) | Alexey Fateev | Spend extension AI only in a command the user opened | Origin gates and context origin propagation |
+| [`dcce7c09`](https://github.com/alesha-pro/redcast/commit/dcce7c09fbb11fb2b55e86d49bb0b74ff42e113b) | Alexey Fateev | Keep only a chosen answer to an extension's AI question | Per-extension consent and grant store |
+| [`9a221c99`](https://github.com/alesha-pro/redcast/commit/9a221c9938f8761037587b91ee26143a33edbd02) | Alexey Fateev | Honour an extension's requested AI model and creativity | Model routing, creativity levels and dangling-route repair |
+| [`975ecda4`](https://github.com/alesha-pro/redcast/commit/975ecda4c32fa0404dfdbe1b77bfee5e0b44b190) | Alexey Fateev | Let a menu-bar item's action use extension AI | Menu-bar action origin gate |
+| [`01831ac4`](https://github.com/alesha-pro/redcast/commit/01831ac4d0b1b8cb979742434279a128681b0507) | Alexey Fateev | Answer AI.experimental_decide with the extension model | `experimental_decide` and fixtures |
+
+## Redcast priority 2 ports
+
+| Source | Author | Title | What Larchcast took |
+| ------ | ------ | ----- | ------------------- |
+| [`312862d0`](https://github.com/alesha-pro/redcast/commit/312862d0b7a299316ffcd05b506943432abe15f1) | Alexey Fateev | Expand snippet placeholders in custom Quick Action prompts | `QuickActionTemplate`, inline argument fields and placeholder docs/tests |
+| [`19a7c0f2`](https://github.com/alesha-pro/redcast/commit/19a7c0f228c65f65bd480b19566499c01f9b094a) | Alexey Fateev | Continue a Quick Action result in AI Chat | Continue in AI Chat (⌘J), seeded chat and prompt credit |
+| [`3944de40`](https://github.com/alesha-pro/redcast/commit/3944de4074bb45844cb64d14c47b0695c75884b9) | Alexey Fateev | Send a clipboard entry, a file or a dictation to Quick AI with ⌘J | `Features/SendToAI`, Clipboard and File Search hooks; Dictation History hooks omitted because that feature is not in this tree |
+| [`1295b85a`](https://github.com/alesha-pro/redcast/commit/1295b85a38e57b3f1bf5ee9b5be5f6bb182eaa01), [`d9f1d56d`](https://github.com/alesha-pro/redcast/commit/d9f1d56d54953ca9f430969fed231c9d12543885) | Alexey Fateev; upstream credits [subhashjha](https://github.com/subhashjha) and [sermelipharo](https://github.com/sermelipharo) | Change an entry's alias and shortcut from its ⌘K menu; show the recording state | `Features/AliasActions`, inline alias/shortcut editor and recording box |
+
 ## Redcast ports
 
 Selected commits from [alesha-pro/redcast](https://github.com/alesha-pro/redcast) by Alexey Fateev

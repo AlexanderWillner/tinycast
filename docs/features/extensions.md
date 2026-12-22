@@ -865,8 +865,10 @@ resolvable selection, and `AI.Creativity` is a 0–2 temperature (Anthropic halv
 scale; a route that rejects temperature is retried once without it). `AI.ask` throws the localized
 off sentence when AI is off or has no route, and an abort rejects with `AbortError`. No provider
 key leaves through the extension host to an upstream server: requests use the configured AI
-connections and the bridge's streaming host call. `ai-fixtures.mjs` pins `canAccess`, streaming,
-abort, host failures and the `useAI` hook.
+connections and the bridge's streaming host call. Settings → Extensions → AI adds the switch,
+per-extension consent, requested-model routing and rate limit described in
+[Extension AI](extension-ai.md). `ai-fixtures.mjs` pins `canAccess`, streaming, abort, host
+failures, `experimental_decide` and the `useAI` hook.
 
 **WebSockets**: `WebSocket` is a global backed by `URLSessionWebSocketTask`. Swift owns the wire and
 the framing, and JS reads a socket by keeping one `receive` call outstanding, so an inbound message

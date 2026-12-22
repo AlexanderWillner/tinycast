@@ -886,6 +886,9 @@ final class AppSettings {
             .mcpServers, .quickActionModel, .quickActionModelOverrides, .quickActionPreviews,
             .quickActionInstructions, .quickActionLanguage:
             break
+        // Read by the Extension AI store, which keeps its own defaults.
+        case .extensionsAIEnabled, .extensionsAIHonorsModels, .extensionsAIModel, .extensionsAIGrants:
+            break
         }
     }
 
