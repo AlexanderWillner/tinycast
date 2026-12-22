@@ -63,6 +63,19 @@ enum TextReplacementPolicy {
         expected.replaceSubrange(stringRange, with: insertedText)
         return observedValue == expected
     }
+
+    /// A typed keyword is replaced as one paste so a renderer never sees a half-expanded keyword.
+    static func usesUnicodeEvents(text: String, keywordLength: Int) -> Bool {
+        guard !text.isEmpty else { return true }
+        let isShortSingleLine =
+            text.count <= 100 && !text.contains("\n") && !text.contains("\r")
+        return keywordLength == 0 && isShortSingleLine
+    }
+
+    /// Without a pasteboard lease, only a delivery with no keyword to replace can still type.
+    static func canFallBackToUnicodeWhenPasteboardUnavailable(keywordLength: Int) -> Bool {
+        keywordLength == 0
+    }
 }
 
 @MainActor
@@ -440,11 +453,7 @@ final class TextInjector {
         targetApp: NSRunningApplication,
         automaticGeneration: AutomaticGeneration?
     ) async -> Bool {
-        let isShortSingleLine =
-            text.count <= 100
-            && !text.contains("\n")
-            && !text.contains("\r")
-        if isShortSingleLine {
+        if TextReplacementPolicy.usesUnicodeEvents(text: text, keywordLength: keywordLength) {
             return await deliverUsingUnicodeEvents(
                 text,
                 keywordLength: keywordLength,
@@ -453,6 +462,9 @@ final class TextInjector {
         }
 
         guard let lease = beginTemporaryPasteboardLease(text) else {
+            guard TextReplacementPolicy.canFallBackToUnicodeWhenPasteboardUnavailable(
+                keywordLength: keywordLength)
+            else { return false }
             return await deliverUsingUnicodeEvents(
                 text,
                 keywordLength: keywordLength,

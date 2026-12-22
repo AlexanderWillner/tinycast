@@ -11,6 +11,36 @@ preserved in [LICENSE](LICENSE); third-party notices are in [NOTICE.md](NOTICE.m
 Changes are listed newest first. Upstream names and links appear only for attribution and migration.
 The complete path list relative to `v0.22.0` is at the end of this file.
 
+## Fork and PR ports
+
+- Ported @vacekj's wide extension Detail image fix
+  ([vacekj/tinycast@011a8e86](https://github.com/vacekj/tinycast/commit/011a8e86)): an image with an
+  explicit `?raycast-width=` wider than the pane scrolls horizontally instead of shrinking.
+- Ported @quguai's keyword snippet paste fix
+  ([quguai/tinycast@66d540bc](https://github.com/quguai/tinycast/commit/66d540bc)): a nonempty keyword
+  expansion requires the clipboard loan before deletion and pastes as one operation; empty and
+  keyword-free expansions keep their old paths. Added pure `TextReplacementPolicy` rules and tests.
+- Ported @gillkyle's exclusive system-chord registration
+  ([abue-ammar/tinycast#1873](https://github.com/abue-ammar/tinycast/pull/1873)): `KeyShortcut` reads
+  enabled system shortcuts, `HotKeyCenter` claims them exclusively with a shared fallback, and cache
+  refresh happens after recording. Added `KeyShortcut.systemShortcuts(in:)` tests.
+- Ported @xpepper's optional Apple Shortcuts input
+  ([abue-ammar/tinycast#1876](https://github.com/abue-ammar/tinycast/pull/1876)): inline **Input**
+  field, `AppleShortcut.invocation`, `AppleShortcutArgumentsAccessory`, deeplink field filling,
+  standard-input support in `ToolRunner`, and tests for invocations and standard input.
+- Ported @luangjokaj's LaunchServices activation fix
+  ([luangjokaj/tinycast@5be24075](https://github.com/luangjokaj/tinycast/commit/5be24075)): new
+  `Platform/AppActivation.swift`; AI Chat, Settings and other titled windows raise to the front even
+  when another app is frontmost. Updated `docs/architecture.md` and the Settings manual check.
+- Ported @MJYKIM99's Shift-on-non-typing-key binding fix
+  ([MJYKIM99/tinycast@28857432](https://github.com/MJYKIM99/tinycast/commit/28857432)): `KeyShortcut`
+  and `HotKeySpelling` accept ⇧ on Space, Return, Tab, arrows and function keys but still refuse
+  ⇧A; added capture and spelling tests and documented what can be bound.
+- Updated `docs/PORTING.md`, `docs/PROVENANCE.md`, `docs/features/extensions.md`,
+  `docs/features/snippets.md`, `docs/features/hotkeys.md`, `docs/features/apple-shortcuts.md`,
+  `docs/testing.md` and `docs/architecture.md`. `Larchcast.xcodeproj` was regenerated with xcodegen
+  for the new `AppleShortcutArgumentsAccessory.swift` and `AppActivation.swift`.
+
 ## Extension compatibility fixes
 
 - Fixed Raycast form fields supplied with `value={null}`: the runtime treats `null` as an unset
@@ -611,6 +641,7 @@ R100	Tinycast/Features/AI/UI/QuickAICoordinator.swift	Larchcast/Features/AI/UI/Q
 R095	Tinycast/Features/AppleShortcuts/Model/AppleShortcut.swift	Larchcast/Features/AppleShortcuts/Model/AppleShortcut.swift
 R100	Tinycast/Features/AppleShortcuts/Service/AppleShortcutRunner.swift	Larchcast/Features/AppleShortcuts/Service/AppleShortcutRunner.swift
 R100	Tinycast/Features/AppleShortcuts/Settings/AppleShortcutsSettingsView.swift	Larchcast/Features/AppleShortcuts/Settings/AppleShortcutsSettingsView.swift
+A	Larchcast/Features/AppleShortcuts/UI/AppleShortcutArgumentsAccessory.swift
 R099	Tinycast/Features/AppleShortcuts/UI/AppleShortcutCoordinator.swift	Larchcast/Features/AppleShortcuts/UI/AppleShortcutCoordinator.swift
 R097	Tinycast/Features/Backup/Model/BackupArchive.swift	Larchcast/Features/Backup/Model/BackupArchive.swift
 R098	Tinycast/Features/Backup/Model/BackupBundle.swift	Larchcast/Features/Backup/Model/BackupBundle.swift
@@ -1407,6 +1438,7 @@ R100	Tinycast/Palette/WindowReader.swift	Larchcast/Palette/WindowReader.swift
 R100	Tinycast/Platform/ASCIIKeyboardLayout.swift	Larchcast/Platform/ASCIIKeyboardLayout.swift
 R100	Tinycast/Platform/AccessibilityText.swift	Larchcast/Platform/AccessibilityText.swift
 R100	Tinycast/Platform/ActivationPolicy.swift	Larchcast/Platform/ActivationPolicy.swift
+A	Larchcast/Platform/AppActivation.swift
 R098	Tinycast/Platform/AppDisplayName.swift	Larchcast/Platform/AppDisplayName.swift
 R079	Tinycast/Platform/AppPaths.swift	Larchcast/Platform/AppPaths.swift
 A	Larchcast/Platform/AppURLScheme.swift
@@ -1716,6 +1748,7 @@ R099	Tests/TinycastTests/SystemActions/SystemActionTests.swift	Tests/LarchcastTe
 R099	Tests/TinycastTests/SystemActions/VolumeTests.swift	Tests/LarchcastTests/SystemActions/VolumeTests.swift
 R096	Tests/TinycastTests/Uninstall/UninstallCoordinatorTests.swift	Tests/LarchcastTests/Uninstall/UninstallCoordinatorTests.swift
 R097	Tests/TinycastTests/Uninstall/UninstallTests.swift	Tests/LarchcastTests/Uninstall/UninstallTests.swift
+A	Tests/LarchcastTests/Updates/ToolRunnerTests.swift
 R099	Tests/TinycastTests/Updates/UpdateCheckTests.swift	Tests/LarchcastTests/Updates/UpdateCheckTests.swift
 R072	Tests/TinycastTests/Updates/UpdatesTests.swift	Tests/LarchcastTests/Updates/UpdatesTests.swift
 R098	Tests/TinycastTests/Widgets/FlightTests.swift	Tests/LarchcastTests/Widgets/FlightTests.swift

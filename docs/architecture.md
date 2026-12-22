@@ -251,7 +251,10 @@ and nothing is copied.
   It exits after one second if the peer stalls. The main app reopens Settings when an outstanding
   show request reaches a closing process.
 - **Focus.** macOS lets only the app the user just addressed bring another forward, so the child asks
-  (`.activate`) once its window is up and the main app calls `activate(from:)`.
+  (`.activate`) once its window is up and the main app calls `activate(from:)` after
+  `AppActivation.ensureActive` makes the main app active. `AppWindowController` raises AI Chat, Settings
+  and the other titled windows the same way: `ensureActive` asks LaunchServices, swallows the reopen
+  it causes, and re-asserts the window once active rather than opening behind another app.
 - **State.** The main app owns shortcut writes, deletion of launcher items and their cross-store
   references, and backup work. Settings asks for those changes and reads the resulting state through
   the mirror. The live clipboard database opens only in the main app. For other preferences,
@@ -333,8 +336,8 @@ Larchcast/
   Platform/         system shims: Permissions, LaunchAtLogin, InputSourceSwitcher, ScreenTarget,
                     AppDisplayName,
                     NotificationToken, AppPaths, Signposts, HealthTicker, Memo, ActivationPolicy,
-                    PipeFraming, ProcessLink, ProcessDisplayName, LaunchedExecutable, QuickLookPolicy,
-                    Images/, Compression/
+                    AppActivation, PipeFraming, ProcessLink, ProcessDisplayName, LaunchedExecutable,
+                    QuickLookPolicy, Images/, Compression/
   Resources/        RaycastRuntime.generated.js, the embedded extension runtime
   Palette/          the palette shell: PalettePanel, PaletteWindowController, RootPaletteView,
                     the PaletteScreen protocol, PaletteCoordinator, PaletteState, PaletteMode
