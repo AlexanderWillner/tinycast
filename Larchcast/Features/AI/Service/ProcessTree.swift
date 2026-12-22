@@ -3,7 +3,7 @@ import Foundation
 
 /// A helper's descendants, identified by pid and start time so a reused pid is never signalled.
 nonisolated enum ProcessTree {
-    struct Member: Equatable, Sendable {
+    struct Member: Hashable, Sendable {
         let pid: pid_t
         let started: UInt64
     }
@@ -13,19 +13,23 @@ nonisolated enum ProcessTree {
 
     static func members(under root: pid_t) -> [Member] {
         var found: [Member] = []
-        var queue = [root]
-        while let parent = queue.popLast(), found.count < maxMembers {
+        var seen: Set<Member> = []
+        func visit(_ parent: pid_t) {
+            guard found.count < maxMembers else { return }
             var buffer = [pid_t](repeating: 0, count: 256)
             let count = buffer.withUnsafeMutableBytes {
                 proc_listchildpids(parent, $0.baseAddress, Int32($0.count))
             }
-            guard count > 0 else { continue }
+            guard count > 0 else { return }
             for pid in buffer.prefix(Int(min(count, 256))) where pid > 0 {
-                guard let started = startTime(of: pid) else { continue }
-                found.append(Member(pid: pid, started: started))
-                queue.append(pid)
+                guard found.count < maxMembers, let started = startTime(of: pid) else { continue }
+                let member = Member(pid: pid, started: started)
+                guard seen.insert(member).inserted else { continue }
+                found.append(member)
+                visit(pid)
             }
         }
+        visit(root)
         return found
     }
 
@@ -33,12 +37,19 @@ nonisolated enum ProcessTree {
     static func reap(_ members: [Member], root: Process?) {
         guard !members.isEmpty || root != nil else { return }
         Task.detached {
+            var targets = Set(members)
+            if let root, root.isRunning {
+                targets.formUnion(ProcessTree.members(under: root.processIdentifier))
+            }
             try? await Task.sleep(for: .seconds(1))
             if let root, root.isRunning { root.terminate() }
-            for member in members where isAlive(member) { kill(member.pid, SIGTERM) }
+            for member in targets where isAlive(member) { kill(member.pid, SIGTERM) }
             try? await Task.sleep(for: .seconds(2))
-            if let root, root.isRunning { kill(root.processIdentifier, SIGKILL) }
-            for member in members where isAlive(member) { kill(member.pid, SIGKILL) }
+            if let root, root.isRunning {
+                targets.formUnion(ProcessTree.members(under: root.processIdentifier))
+                kill(root.processIdentifier, SIGKILL)
+            }
+            for member in targets where isAlive(member) { kill(member.pid, SIGKILL) }
         }
     }
 
