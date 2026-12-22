@@ -18,7 +18,8 @@ let failures = 0;
 function isDirectInvocation() {
   const entry = process.argv[1];
   if (!entry || !isAbsolute(entry)) return false;
-  if (process.execArgv.some((arg) => arg === "-e" || arg === "--eval" || arg.startsWith("--eval="))) return false;
+  const evalFlags = ["-e", "--eval", "--print", "-p", "--input-type"];
+  if (process.execArgv.some((arg) => evalFlags.some((flag) => arg === flag || arg.startsWith(`${flag}=`)))) return false;
   try {
     return import.meta.url === pathToFileURL(entry).href
       || import.meta.url === pathToFileURL(realpathSync(entry)).href;
@@ -2551,7 +2552,6 @@ export async function runFixtures() {
   failures += await runAIFixtures();
 
   console.log(failures === 0 ? "\nAll runtime fixtures passed." : `\n${failures} check(s) failed.`);
-  if (isDirectInvocation()) process.exit(failures === 0 ? 0 : 1);
   return failures;
 }
 
@@ -2570,4 +2570,7 @@ function findNode(tree, type) {
   return undefined;
 }
 
-if (isDirectInvocation()) await runFixtures();
+if (isDirectInvocation()) {
+  const count = await runFixtures();
+  process.exit(count === 0 ? 0 : 1);
+}
