@@ -98,6 +98,21 @@ The ready-to-create issue files for these items are in
 repository exists. Decisions, rejected pieces and verification for Part 8 are recorded in
 [`PORTING.md`](PORTING.md).
 
+## Redcast ports
+
+Selected commits from [alesha-pro/redcast](https://github.com/alesha-pro/redcast) by Alexey Fateev
+were ported on 2026-12-22 and adapted to Larchcast's v0.22.0 base. Redcast is an independent
+AGPL-3.0-or-later fork of Tinycast; no Redcast branch or release is merged wholesale.
+
+| Source | Author | Title | What Larchcast took |
+| ------ | ------ | ----- | ------------------- |
+| [`a2e01a8f`](https://github.com/alesha-pro/redcast/commit/a2e01a8fab583fb6e0465ca4ddb085ea1b001324) | Alexey Fateev, from [`sermelipharo/tinycast-space`](https://github.com/sermelipharo/tinycast-space) patch 0004 | Coerce querystring values like Node | `querystring.stringify` coercion and fixture |
+| [`9ea74acf`](https://github.com/alesha-pro/redcast/commit/9ea74acf30ed480a6a00d655e8430d1c847e79a4) | Alexey Fateev, from `sermelipharo/tinycast-space` patch 0008 | Re-export Blob and File from buffer | `buffer` exports for `undici` and fixture |
+| [`490e9f91`](https://github.com/alesha-pro/redcast/commit/490e9f9189c295a01d87d4ac0178b769e372dd73) | Alexey Fateev, from `sermelipharo/tinycast-space` patch 0009 | Send bundled undici requests through the fetch bridge | Dispatcher, stream state probes and fixtures |
+| [`273f1403`](https://github.com/alesha-pro/redcast/commit/273f1403f720348c521ba73a096d59fa91f1939d) | Alexey Fateev | Build a recorder's clear button only under the pointer | `ShortcutRecorder` hover-only button |
+| [`aa967d37`](https://github.com/alesha-pro/redcast/commit/aa967d376742f626f6c832dc253698d46573b91b) | Alexey Fateev | Warn when macOS keeps the modifier tap disabled | `ModifierTapMonitor` warning state |
+| [`7e4e1490`](https://github.com/alesha-pro/redcast/commit/7e4e1490006d7a841bf900dd73d5e6d898e277ce), [`e4147bc0`](https://github.com/alesha-pro/redcast/commit/e4147bc0a600750c8ea9b4ec7ece7d55d1e80208) | Alexey Fateev | Keep the Codex helper up only while it is used; move `ProcessTree` | Stop after a check without an active turn and reap the helper's process tree |
+
 ## Porting rules
 
 - Credit the author by GitHub handle in the PR description, the commit when appropriate, and the

@@ -195,7 +195,10 @@ details are load-bearing:
   chord and correctly reads as "not a lone modifier"; the left-side twin still double-taps.
 - The monitor never prompts. Its one-second health check keeps a working listener even when app
   control is unavailable. It resets interrupted presses, re-enables a disabled tap and retries a missing
-  or invalid one. The recorder's inline warning opens System Settings.
+  or invalid one. The recorder's inline warning opens System Settings, and stays visible while macOS
+  keeps the installed tap disabled: a stale grant still passes the Accessibility check while the
+  system refuses to enable the tap and strips its key events until Larchcast is removed from
+  Accessibility and Input Monitoring and granted again.
 
 ⇧ is bindable this way even though `KeyShortcut` rejects a bare ⇧ combo: a double-_tap_ is unambiguous
 where a bare ⇧ combo would shadow typing.

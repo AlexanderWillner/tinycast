@@ -4,6 +4,24 @@ This file records the Part 8 feature-queue decisions and what was verified again
 base (`v0.22.0`). Upstream PRs and branches were read from patches or cached branches; none was
 merged. Credits are also in [PROVENANCE.md](PROVENANCE.md).
 
+## Redcast ports
+
+**Decision:** ported selected commits from
+[alesha-pro/redcast](https://github.com/alesha-pro/redcast) by Alexey Fateev on 2026-12-22,
+adapted to the v0.22.0 base. No Redcast branch is merged wholesale.
+
+- Runtime: `querystring.stringify` Node coercion, `buffer.Blob`/`File` exports for `undici`, the
+  global undici fetch dispatcher, and `stream.isDisturbed`/`isErrored`/`isReadable` state probes
+  (originally from `sermelipharo/tinycast-space` patches 0004, 0008 and 0009).
+  `node fixtures.mjs` runs the new `Scripts/raycast-runtime/fork-fixtures.mjs` checks.
+- HotKeys: `ShortcutRecorder` builds its clear button only while hovered; `ModifierTapMonitor`
+  keeps its Accessibility warning visible when macOS creates or leaves the tap disabled after a
+  stale grant. The HotKey suites pass with the monitor change.
+- Codex helper: `ProcessTree` reaps the app-server's descendants on stop, and a status check with no
+  active turn stops the server after reading it. `ProcessTreeTests` covers descendant discovery and
+  reaping, and the existing Codex app-server tests cover stop and request behavior.
+- Credits and source commit links are in [PROVENANCE.md](PROVENANCE.md).
+
 ## Raycast form compatibility
 
 **Decision:** implemented from closed upstream discussions

@@ -11,6 +11,21 @@ preserved in [LICENSE](LICENSE); third-party notices are in [NOTICE.md](NOTICE.m
 Changes are listed newest first. Upstream names and links appear only for attribution and migration.
 The complete path list relative to `v0.22.0` is at the end of this file.
 
+## Redcast ports
+
+- Ported selected Redcast commits into the extension runtime: Node-compatible `querystring.stringify`
+  coercion, `buffer.Blob`/`File` re-exports so `undici` loads, a global undici dispatcher through
+  the fetch bridge, and `stream.isDisturbed`/`isErrored`/`isReadable` probes. Added
+  `Scripts/raycast-runtime/fork-fixtures.mjs` and rebuilt `Larchcast/Resources/RaycastRuntime.generated.js`.
+- Ported the hover-only clear button in `ShortcutRecorder` and the `ModifierTapMonitor` warning
+  while macOS keeps the installed modifier tap disabled.
+- Ported `ProcessTree` for descendant process discovery and reaping; the Codex app-server now stops
+  after a status check with no active turn and reaps its whole process tree on stop. Added
+  `Tests/LarchcastTests/AI/ProcessTreeTests.swift`.
+- Updated `docs/features/extensions.md`, `docs/features/hotkeys.md`, `docs/features/ai.md`,
+  `docs/PROVENANCE.md` and `docs/PORTING.md`. See `docs/PROVENANCE.md` for Redcast and
+  `sermelipharo/tinycast-space` credits.
+
 ## Extension compatibility fixes
 
 - Fixed Raycast form fields supplied with `value={null}`: the runtime treats `null` as an unset
@@ -561,6 +576,7 @@ R100	Tinycast/Features/AI/Service/OpenCodeCatalogService.swift	Larchcast/Feature
 R098	Tinycast/Features/AI/Service/OpenCodeMCPBridge.swift	Larchcast/Features/AI/Service/OpenCodeMCPBridge.swift
 R100	Tinycast/Features/AI/Service/OpenCodeServer.swift	Larchcast/Features/AI/Service/OpenCodeServer.swift
 R100	Tinycast/Features/AI/Service/PlanUsageMonitor.swift	Larchcast/Features/AI/Service/PlanUsageMonitor.swift
+A	Larchcast/Features/AI/Service/ProcessTree.swift
 R100	Tinycast/Features/AI/Settings/AIConnectionEditorPanel.swift	Larchcast/Features/AI/Settings/AIConnectionEditorPanel.swift
 R100	Tinycast/Features/AI/Settings/AIModelChecklist.swift	Larchcast/Features/AI/Settings/AIModelChecklist.swift
 R100	Tinycast/Features/AI/Settings/AIModelSelectionRows.swift	Larchcast/Features/AI/Settings/AIModelSelectionRows.swift
@@ -1513,6 +1529,7 @@ A	Scripts/preflight.sh
 A	Scripts/raycast-runtime/ai-fixtures.mjs
 M	Scripts/raycast-runtime/build.mjs
 M	Scripts/raycast-runtime/fixtures.mjs
+A	Scripts/raycast-runtime/fork-fixtures.mjs
 M	Scripts/raycast-runtime/gen-enums.mjs
 M	Scripts/raycast-runtime/modules-fixtures.mjs
 M	Scripts/raycast-runtime/package.json
@@ -1563,6 +1580,7 @@ R099	Tests/TinycastTests/AI/ChatMarkdownTests.swift	Tests/LarchcastTests/AI/Chat
 R099	Tests/TinycastTests/AI/OpenCodeCatalogTests.swift	Tests/LarchcastTests/AI/OpenCodeCatalogTests.swift
 R098	Tests/TinycastTests/AI/OpenCodeMCPTests.swift	Tests/LarchcastTests/AI/OpenCodeMCPTests.swift
 R099	Tests/TinycastTests/AI/PlanUsageTests.swift	Tests/LarchcastTests/AI/PlanUsageTests.swift
+A	Tests/LarchcastTests/AI/ProcessTreeTests.swift
 A	Tests/LarchcastTests/AI/RaycastAITests.swift
 R099	Tests/TinycastTests/AI/SyntaxHighlightTests.swift	Tests/LarchcastTests/AI/SyntaxHighlightTests.swift
 R099	Tests/TinycastTests/App/SharedStateMirrorTests.swift	Tests/LarchcastTests/App/SharedStateMirrorTests.swift

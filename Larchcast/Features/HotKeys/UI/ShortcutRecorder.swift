@@ -102,16 +102,17 @@ struct ShortcutRecorder: View {
         .frame(maxWidth: .infinity)
         // Overlaid, not a row member, so it costs the caps no width.
         .overlay(alignment: .trailing) {
-            Button {
-                hotKeys.setBinding(nil, for: action)
-            } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.tertiary)
+            if hovered {
+                Button {
+                    hotKeys.setBinding(nil, for: action)
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.tertiary)
+                }
+                .buttonStyle(.plain)
+                .transition(.opacity)
             }
-            .buttonStyle(.plain)
-            .opacity(hovered ? 1 : 0)
-            .allowsHitTesting(hovered)
         }
     }
 }

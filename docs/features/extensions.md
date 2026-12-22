@@ -850,6 +850,15 @@ on a paused stream still schedules the final `end` when draining to EOF; `_pull`
 non-positive `highWaterMark` as one byte instead of deadlocking; and `stream.pipeline`/`pipe` work
 across those shapes. The `got` fixture in `Scripts/raycast-runtime/fixtures.mjs` pins each one.
 
+Runtime fixes ported through Redcast cover extensions that bundle Google auth and `undici`.
+`querystring.stringify` now coerces `undefined`, `null`, non-finite numbers and booleans like
+Node, so a missing OAuth client secret is sent as an empty value rather than `undefined`.
+`buffer` re-exports `Blob` and `File` for `undici` to subclass at load time, and a global undici
+dispatcher replays requests through the fetch bridge and reports the response through undici's
+handler, including aborts. `stream` answers `isDisturbed`, `isErrored` and `isReadable` for the
+same bundle. `Scripts/raycast-runtime/fork-fixtures.mjs` pins the coercion, buffer exports,
+dispatcher callbacks, aborts and stream probes.
+
 **AI**: `AI.ask` streams on the user's own Settings → AI routes; `AI.Model` is generated from
 `@raycast/api`'s types with a name-to-route fallback, `canAccess(AI)` follows `aiEnabled` and a
 resolvable selection, and `AI.Creativity` is a 0–2 temperature (Anthropic halves it to its 0–1
