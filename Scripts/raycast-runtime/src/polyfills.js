@@ -1,6 +1,6 @@
 // Globals JavaScriptCore doesn't ship that extension bundles (and React's scheduler) assume.
 
-import { hostCall, hostRaw, log } from "./host.js";
+import { cancelHostCall, hostCallStreaming, hostRaw, log } from "./host.js";
 import {
   ReadableStream,
   TransformStream,
@@ -381,7 +381,7 @@ async function larchcastFetch(input, init = {}) {
   const signal = init.signal || request.signal;
   if (signal?.aborted) throw abortError();
 
-  const raw = await hostCall("fetch", "request", [
+  const call = hostCallStreaming("fetch", "request", [
     {
       url: request.url,
       method: request.method,
@@ -389,6 +389,29 @@ async function larchcastFetch(input, init = {}) {
       bodyBase64: encodeBody(request.body),
     },
   ]);
+  let raw;
+  if (signal?.addEventListener) {
+    let abort = () => {};
+    const cancelled = new Promise((_, reject) => {
+      abort = reject;
+    });
+    const onAbort = () => {
+      cancelHostCall(call.callId);
+      abort(abortError());
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    try {
+      if (signal.aborted) {
+        cancelHostCall(call.callId);
+        throw abortError();
+      }
+      raw = await Promise.race([call.promise, cancelled]);
+    } finally {
+      signal.removeEventListener?.("abort", onAbort);
+    }
+  } else {
+    raw = await call.promise;
+  }
   if (signal?.aborted) throw abortError();
   return new LarchcastResponse(
     base64ToBytes(raw.bodyBase64 || ""),
@@ -975,27 +998,73 @@ async function undiciBody(body) {
   return concatBytes(chunks);
 }
 
+function undiciURL(path, origin, query) {
+  const url = new URL(path || "/", origin);
+  if (query && typeof g.URLSearchParams === "function" && query instanceof g.URLSearchParams) {
+    for (const [name, value] of query) url.searchParams.append(name, value);
+  } else if (query && typeof query === "object") {
+    for (const [name, value] of Object.entries(query)) {
+      if (value === undefined || value === null) continue;
+      for (const item of Array.isArray(value) ? value : [value]) {
+        url.searchParams.append(name, String(item));
+      }
+    }
+  }
+  return url.href;
+}
+
 // Replays each request through the fetch bridge and its answer through undici's handler, whole.
 class LarchcastUndiciDispatcher {
+  constructor() {
+    this._active = new Map();
+    this._nextId = 1;
+    this._closing = false;
+  }
   dispatch(options, handler) {
+    if (this._closing) {
+      const error = new Error("The dispatcher is closed");
+      error.name = "AbortError";
+      queueMicrotask(() => handler.onError?.(error));
+      return false;
+    }
     const controller = new g.AbortController();
+    const id = this._nextId++;
     let done = false;
+    let finished = false;
+    let resolveCompletion;
+    const completion = new Promise((resolve) => {
+      resolveCompletion = resolve;
+    });
+    this._active.set(id, { controller, completion });
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      this._active.delete(id);
+      resolveCompletion();
+    };
     const fail = (error) => {
-      if (done) return;
+      if (done) {
+        finish();
+        return;
+      }
       done = true;
       controller.abort(error);
-      handler.onError?.(error instanceof Error ? error : new Error(String(error)));
+      try {
+        handler.onError?.(error instanceof Error ? error : new Error(String(error)));
+      } finally {
+        finish();
+      }
     };
     try {
       handler.onConnect?.((reason) => fail(reason ?? abortError()));
     } catch (error) {
       fail(error);
     }
-    if (done) return true;
+    if (done) return false;
     (async () => {
       const method = (options.method || "GET").toUpperCase();
       // The bridge itself, not `g.fetch`: an extension that installs undici's fetch would loop.
-      const response = await larchcastFetch(new URL(options.path || "/", options.origin).href, {
+      const response = await larchcastFetch(undiciURL(options.path, options.origin, options.query), {
         method,
         headers: undiciHeaders(options.headers),
         body: method === "GET" || method === "HEAD" ? undefined : await undiciBody(options.body),
@@ -1005,21 +1074,44 @@ class LarchcastUndiciDispatcher {
       const rawHeaders = [];
       response.headers.forEach((value, name) => rawHeaders.push(g.Buffer.from(name), g.Buffer.from(value)));
       handler.onHeaders?.(response.status, rawHeaders, () => {}, response.statusText || "");
+      if (done) return;
       const body = await response.bytes();
       if (done) return;
-      if (body.length) handler.onData?.(g.Buffer.from(body));
+      if (body.length) {
+        handler.onData?.(g.Buffer.from(body));
+        if (done) return;
+      }
       done = true;
       handler.onComplete?.([]);
-    })().catch(fail);
+    })().catch(fail).then(finish, finish);
     return true;
   }
+  _pending() {
+    return Array.from(this._active.values(), (entry) => entry.completion);
+  }
   close(callback) {
-    callback?.();
-    return Promise.resolve();
+    this._closing = true;
+    const pending = Promise.all(this._pending()).then(() => undefined);
+    if (typeof callback === "function") {
+      pending.then(() => callback(null), (error) => callback(error));
+      return;
+    }
+    return pending;
   }
   destroy(error, callback) {
-    (typeof error === "function" ? error : callback)?.();
-    return Promise.resolve();
+    if (typeof error === "function") {
+      callback = error;
+      error = undefined;
+    }
+    this._closing = true;
+    const reason = error ?? abortError();
+    for (const entry of this._active.values()) entry.controller.abort(reason);
+    const pending = Promise.all(this._pending()).then(() => undefined);
+    if (typeof callback === "function") {
+      pending.then(() => callback(null), (error) => callback(error));
+      return;
+    }
+    return pending;
   }
   on() {
     return this;

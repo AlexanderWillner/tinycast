@@ -358,6 +358,7 @@ export class Writable extends Stream {
     const state = this._writableState;
     if (state.destroyed) return this;
     state.destroyed = true;
+    state.errored = error ?? null;
     state.writable = false;
     state.buffer.length = 0;
     const close = (reason) => {
