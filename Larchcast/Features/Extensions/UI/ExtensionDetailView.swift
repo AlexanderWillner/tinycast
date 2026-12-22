@@ -522,7 +522,7 @@ private struct ExtensionMarkdownImage: View {
     private func pinned(_ image: NSImage, width: CGFloat) -> some View {
         let natural = image.size.width > 0 ? width * image.size.height / image.size.width : 0
         return drawn(image)
-            .frame(width: width, height: min(natural, maxHeight))
+            .frame(width: width, height: min(natural, maxHeight), alignment: .leading)
             .clipShape(RoundedRectangle(cornerRadius: metrics.radius.menu, style: .continuous))
     }
 

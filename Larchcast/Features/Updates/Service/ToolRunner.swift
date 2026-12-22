@@ -51,6 +51,7 @@ enum ToolRunner {
                 // The handler never fires for a process that never started, so resume here instead.
                 pipe.fileHandleForReading.readabilityHandler = nil
                 process.terminationHandler = nil
+                try? inputPipe?.fileHandleForWriting.close()
                 continuation.resume(throwing: error)
                 return
             }

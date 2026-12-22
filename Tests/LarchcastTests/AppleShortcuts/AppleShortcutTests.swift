@@ -52,6 +52,9 @@ struct AppleShortcutTests {
         #expect(
             AppleShortcutArgumentsAccessory.values(forEntryID: entryID, vm: state)
                 == [AppleShortcut.inputFieldID: "25"])
+
+        state.commandArguments[PaletteState.argumentKey(entryID, AppleShortcut.inputFieldID)] = " \n"
+        #expect(AppleShortcutArgumentsAccessory.values(forEntryID: entryID, vm: state).isEmpty)
     }
 
     @Test func parenthesesInsideTheNameSurviveParsing() throws {

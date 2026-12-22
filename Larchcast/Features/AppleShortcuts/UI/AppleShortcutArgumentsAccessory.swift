@@ -34,7 +34,7 @@ enum AppleShortcutArgumentsAccessory {
 
     static func values(forEntryID entryID: String, vm: PaletteState) -> [String: String] {
         let key = PaletteState.argumentKey(entryID, AppleShortcut.inputFieldID)
-        guard let typed = vm.commandArguments[key], !typed.isEmpty else { return [:] }
+        guard let typed = vm.commandArguments[key], !typed.allSatisfy(\.isWhitespace) else { return [:] }
         return [AppleShortcut.inputFieldID: typed]
     }
 }

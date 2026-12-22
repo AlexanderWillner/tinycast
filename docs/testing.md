@@ -1059,7 +1059,8 @@ Debug answers `larchcast-dev://`; use that scheme for every link below.
 - Every command under Settings ▸ Extensions has Add Alias, and Record Hotkey when the mode is
   supported; an alias set there finds the command from its start and shows the chip
 - An extension Detail markdown image with `?raycast-width=` wider than the pane scrolls sideways
-  instead of shrinking, while an image with no width still shrinks to fit and is never enlarged
+  instead of shrinking, while an image with neither width nor height hints still shrinks to fit and
+  is never enlarged
 - Hiding the extension from the launcher, or turning off Show in launcher, dims its alias fields
 
 ### Settings and backup
