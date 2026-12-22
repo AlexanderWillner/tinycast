@@ -40,7 +40,7 @@ enum AppActivation {
         NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration)
         reopenResetTask?.cancel()
         reopenResetTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(5))
+            try? await Task.sleep(for: .seconds(10))
             guard !Task.isCancelled else { return }
             awaitingOwnReopen = false
         }
@@ -48,7 +48,11 @@ enum AppActivation {
 
     /// True once for the reopen our own `openApplication` caused.
     static func consumeOwnReopen() -> Bool {
-        guard awaitingOwnReopen else { return false }
+        guard awaitingOwnReopen,
+            let event = NSAppleEventManager.shared().currentAppleEvent,
+            let senderPID = event.attributeDescriptor(forKeyword: keySenderPIDAttr)?.int32Value,
+            senderPID == getpid()
+        else { return false }
         awaitingOwnReopen = false
         reopenResetTask?.cancel()
         reopenResetTask = nil

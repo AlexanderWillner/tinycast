@@ -253,8 +253,9 @@ and nothing is copied.
 - **Focus.** macOS lets only the app the user just addressed bring another forward, so the child asks
   (`.activate`) once its window is up and the main app calls `activate(from:)` after
   `AppActivation.ensureActive` makes the main app active. `AppWindowController` raises AI Chat, Settings
-  and the other titled windows the same way: `ensureActive` asks LaunchServices, swallows the reopen
-  it causes, and re-asserts the window once active rather than opening behind another app.
+  and the other titled windows the same way: `ensureActive` asks LaunchServices, swallows only the
+  reopen whose sender PID is Larchcast itself, and re-asserts the window once active rather than
+  opening behind another app.
 - **State.** The main app owns shortcut writes, deletion of launcher items and their cross-store
   references, and backup work. Settings asks for those changes and reads the resulting state through
   the mirror. The live clipboard database opens only in the main app. For other preferences,
