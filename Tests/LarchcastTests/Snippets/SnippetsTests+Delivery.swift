@@ -239,6 +239,31 @@ extension SnippetsTests {
         #expect(mutation == board.changeCount)
     }
 
+    @Test func failedRestoreKeepsTheLeaseOwnedForRetry() throws {
+        let board = ClipboardFixture()
+        try board.seedMultitype()
+        let lease = try #require(TemporaryPasteboardLease.begin(text: "Temporary", pasteboard: board))
+        board.rejectNextWrite = true
+
+        #expect(lease.restoreIfOwned() == .failed)
+        #expect(lease.isOwned)
+        #expect(lease.restoreIfOwned() == .restored(changeCount: board.changeCount))
+        #expect(board.text == "Original")
+        #expect(board.pasteboardItems?.count == 2)
+    }
+
+    @Test func aForeignCopyAfterFailedRestoreSupersedesTheLease() throws {
+        let board = ClipboardFixture()
+        try board.seedText("Original")
+        let lease = try #require(TemporaryPasteboardLease.begin(text: "Temporary", pasteboard: board))
+        board.rejectNextWrite = true
+        #expect(lease.restoreIfOwned() == .failed)
+
+        try board.seedText("Newer")
+        #expect(lease.restoreIfOwned() == .superseded)
+        #expect(board.text == "Newer")
+    }
+
     @Test func supersededLeaseLeavesTheNewerCopyOnTheBoard() throws {
         let board = ClipboardFixture()
         try board.seedText("Original")

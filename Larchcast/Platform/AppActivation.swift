@@ -6,8 +6,10 @@ enum AppActivation {
     /// A reopen LaunchServices sends for our own request, which `handleReopen` must not act on.
     private static var awaitingOwnReopen = false
     private static var pending: [() -> Void] = []
-    private static var observer: NSObjectProtocol?
-    private static var timeout: DispatchWorkItem?
+    private static var observer: NotificationToken?
+    private static var timeoutTask: Task<Void, Never>?
+    private static var reopenResetTask: Task<Void, Never>?
+    private static var generation = 0
 
     /// Runs `action` once active, or after a second if macOS still refuses.
     static func ensureActive(then action: @escaping () -> Void = {}) {
@@ -17,23 +19,30 @@ enum AppActivation {
         }
         pending.append(action)
         guard observer == nil else { return }
-        observer = NotificationCenter.default.addObserver(
-            forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
-        ) { _ in
-            MainActor.assumeIsolated { finish() }
+        generation += 1
+        let current = generation
+        observer = NotificationToken(
+            NotificationCenter.default.addObserver(
+                forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+            ) { _ in
+                Task { @MainActor in finish(generation: current) }
+            }, center: .default)
+        scheduleGiveUp(generation: current)
+        guard ProcessRole.current == .main else {
+            NSApp.activate()
+            return
         }
-        scheduleGiveUp()
-        NSApp.activate()
-        // Settings' own process is handed activation by the main app instead.
-        guard ProcessRole.current == .main else { return }
         // `activate()` is refused while another app is frontmost; asking LaunchServices is not.
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = true
         configuration.addsToRecentItems = false
         awaitingOwnReopen = true
         NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-            MainActor.assumeIsolated { awaitingOwnReopen = false }
+        reopenResetTask?.cancel()
+        reopenResetTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(5))
+            guard !Task.isCancelled else { return }
+            awaitingOwnReopen = false
         }
     }
 
@@ -41,20 +50,25 @@ enum AppActivation {
     static func consumeOwnReopen() -> Bool {
         guard awaitingOwnReopen else { return false }
         awaitingOwnReopen = false
+        reopenResetTask?.cancel()
+        reopenResetTask = nil
         return true
     }
 
-    private static func scheduleGiveUp() {
-        timeout?.cancel()
-        let item = DispatchWorkItem { MainActor.assumeIsolated { finish() } }
-        timeout = item
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: item)
+    private static func scheduleGiveUp(generation: Int) {
+        timeoutTask?.cancel()
+        timeoutTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            finish(generation: generation)
+        }
     }
 
-    private static func finish() {
-        timeout?.cancel()
-        timeout = nil
-        if let observer { NotificationCenter.default.removeObserver(observer) }
+    private static func finish(generation: Int) {
+        guard generation == self.generation else { return }
+        self.generation += 1
+        timeoutTask?.cancel()
+        timeoutTask = nil
         observer = nil
         let actions = pending
         pending = []

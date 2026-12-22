@@ -1042,7 +1042,7 @@ final class TemporaryPasteboardLease {
     }
 
     private let pasteboard: any PasteboardAccess
-    private let ownedChangeCount: Int
+    private var ownedChangeCount: Int
     private let original: PasteboardSnapshot
     private var isFinished = false
 
@@ -1095,8 +1095,9 @@ final class TemporaryPasteboardLease {
         }
         guard let items = original.pasteboardItems() else { return .failed }
         pasteboard.clearContents()
-        isFinished = true
+        ownedChangeCount = pasteboard.changeCount
         guard items.isEmpty || pasteboard.writeObjects(items) else { return .failed }
+        isFinished = true
         return .restored(changeCount: pasteboard.changeCount)
     }
 }

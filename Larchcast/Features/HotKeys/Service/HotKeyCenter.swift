@@ -1,3 +1,4 @@
+import AppKit
 import Carbon.HIToolbox
 
 @MainActor
@@ -49,8 +50,18 @@ final class HotKeyCenter: HotKeyRegistering {
     private var nextCarbonID: UInt32 = 0
     private var eventHandler: EventHandlerRef?
     private let signature: OSType = 0x5459_4354  // FourCC "TYCT"
-    /// Each read costs milliseconds, so it is taken once and refreshed when a recording ends.
+    /// Each read costs milliseconds, so it is taken once and refreshed when the system list can change.
     private var systemShortcutsCache: Set<KeyShortcut>?
+    private var activationObserver: NotificationToken?
+
+    init() {
+        activationObserver = NotificationToken(
+            NotificationCenter.default.addObserver(
+                forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor in self?.refreshSystemShortcutsIfNeeded() }
+            }, center: .default)
+    }
 
     /// While true every hotkey is soft-unregistered, so a recorder can capture combos.
     var isPaused = false {
@@ -146,6 +157,17 @@ final class HotKeyCenter: HotKeyRegistering {
         let shortcuts = KeyShortcut.systemShortcuts()
         systemShortcutsCache = shortcuts
         return shortcuts
+    }
+
+    /// A change in System Settings can make an existing shared chord need exclusive registration.
+    private func refreshSystemShortcutsIfNeeded() {
+        let current = KeyShortcut.systemShortcuts()
+        guard current != systemShortcutsCache else { return }
+        systemShortcutsCache = current
+        for key in entries.keys {
+            deactivate(key)
+            activate(key)
+        }
     }
 
     private func deactivate(_ id: String) {

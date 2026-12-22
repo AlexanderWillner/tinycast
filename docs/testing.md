@@ -636,6 +636,8 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
   quit Larchcast and Karabiner's own remaps keep working. Remap Caps Lock in Karabiner instead:
   Diagnostics… reports a Karabiner conflict
 - Every binding survives quit and relaunch
+- Bind ⌃↑ while Mission Control also uses ⌃↑, then return from System Settings: only the Larchcast
+  action runs, not Mission Control as well
 - `Enable Commands` off leaves every pane-owned command listed, searchable and firing: Notes,
   Clipboard, Emoji, File Search, Snippets, Quicklinks, Calendar, AI and the two layout commands
 

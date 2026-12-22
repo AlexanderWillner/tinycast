@@ -27,7 +27,8 @@ therefore registered exclusively, so its system action does not run beside Larch
 Arrows and F-keys carry fn in that list but not in a recording made without Globe, so both spellings
 are claimed. An exclusive registration fails while another app holds the chord, and falls back to a
 shared one. Each read costs milliseconds, so `HotKeyCenter` takes it once and refreshes it when a
-recording ends. Conflict detection still covers only Larchcast's own bindings.
+recording ends or the app becomes active, re-registering its bindings if the list changed. Conflict
+detection still covers only Larchcast's own bindings.
 
 Onboarding's last step listens instead of waiting for a click: `startListening(for:)` opens a
 `.live` capture that stays on while the window is key. It records combinations and double taps as
