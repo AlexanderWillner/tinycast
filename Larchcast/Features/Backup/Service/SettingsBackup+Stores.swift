@@ -187,7 +187,7 @@ extension SettingsBackup {
         }
         if let favoriteApps {
             core.favorites.replace(keys: favoriteApps)
-            summary.favorites += favoriteApps.count
+            summary.favorites += core.favorites.keys.count
         }
         if hiddenLauncherItems != nil || hiddenLauncherKinds != nil {
             let items = hiddenLauncherItems ?? Array(core.visibility.hiddenItemKeys)
