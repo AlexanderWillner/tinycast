@@ -48,17 +48,20 @@ struct ExtensionIconCacheTests {
     @Test func changedArtworkAtTheSamePathIsReloaded() async throws {
         let scratch = try ScratchDirectory("extension-icon-reload")
         let url = scratch.url.appending(path: "icon.png")
-        try Self.pngData(width: 512, height: 256).write(to: url)
+        let stamp = Date(timeIntervalSince1970: 1_700_000_000)
+        let wideData = try Self.pngData(width: 512, height: 128)
+        let tallData = try Self.pngData(width: 64, height: 256)
+        try wideData.write(to: url)
+        try FileManager.default.setAttributes([.modificationDate: stamp], ofItemAtPath: url.path)
         let wide = try #require(await ExtensionIconCache.loadAsync(atPath: url.path))
         let wideInk = try #require(Self.inkBounds(wide))
-        #expect(abs(wideInk.width / wideInk.height - 2) < 0.1, "\(wideInk)")
+        #expect(abs(wideInk.width / wideInk.height - 4) < 0.4, "\(wideInk)")
 
-        try Self.pngData(width: 256, height: 512).write(to: url)
-        try FileManager.default.setAttributes(
-            [.modificationDate: Date().addingTimeInterval(5)], ofItemAtPath: url.path)
+        try tallData.write(to: url)
+        try FileManager.default.setAttributes([.modificationDate: stamp], ofItemAtPath: url.path)
         let tall = try #require(await ExtensionIconCache.loadAsync(atPath: url.path))
         let tallInk = try #require(Self.inkBounds(tall))
-        #expect(abs(tallInk.width / tallInk.height - 0.5) < 0.1, "\(tallInk)")
+        #expect(abs(tallInk.width / tallInk.height - 0.25) < 0.05, "\(tallInk)")
     }
 
     private static func svgData(width: Double, height: Double) -> Data {

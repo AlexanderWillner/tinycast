@@ -554,7 +554,9 @@ final class ExtensionNodeShims: @unchecked Sendable {
         let useShell = spec["shell"] as? Bool ?? false
         let environment = spec["env"] as? [String: String]
         let cwd = (spec["cwd"] as? String).flatMap { value -> URL? in
-            value.isEmpty ? nil : URL(fileURLWithPath: (value as NSString).expandingTildeInPath)
+            value.isEmpty ? nil
+                : URL(fileURLWithPath: (value as NSString).expandingTildeInPath)
+                    .standardizedFileURL
         }
 
         let task = Process()
