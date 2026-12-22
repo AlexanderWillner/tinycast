@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// Every `AI.ask` an extension makes: the gates, its one question, the route and the limit.
 @MainActor
@@ -11,8 +12,29 @@ final class ExtensionAIGate: ExtensionAIHost {
     private let ask: @MainActor (_ extensionName: String) async -> Bool?
     private let makeProvider: @MainActor (AIModelSelection) throws -> any AIProvider
     private var rateLimit = ExtensionAIRateLimit()
+    private final class PendingQuestion: Sendable {
+        let task: Task<Bool?, Never>
+        private let waiters = Mutex<Set<UUID>>([])
+
+        init(task: Task<Bool?, Never>) {
+            self.task = task
+        }
+
+        func add(_ waiter: UUID) {
+            waiters.withLock { _ = $0.insert(waiter) }
+        }
+
+        func remove(_ waiter: UUID, cancelIfEmpty: Bool) {
+            let shouldCancel = waiters.withLock { waiters in
+                waiters.remove(waiter)
+                return cancelIfEmpty && waiters.isEmpty
+            }
+            if shouldCancel { task.cancel() }
+        }
+    }
+
     /// One question per extension, however many of its asks arrive while it is up.
-    private var questions: [String: Task<Bool?, Never>] = [:]
+    private var questions: [String: PendingQuestion] = [:]
 
     init(
         defaults: UserDefaults = .standard, aiSettings: AISettingsStore,
@@ -137,18 +159,29 @@ final class ExtensionAIGate: ExtensionAIHost {
 
     /// Only a chosen button is kept: a question dismissed or never shown asks again next time.
     private func answer(for name: String) async -> Bool? {
-        if let pending = questions[name] { return await pending.value }
-        let asking = Task {
-            defer { questions[name] = nil }
-            let answer = await ask(name)
-            if let answer, settings.grants[name] == nil { settings.setGrant(answer, for: name) }
-            return answer
+        let question: PendingQuestion
+        if let pending = questions[name] {
+            question = pending
+        } else {
+            let asking = Task<Bool?, Never> { [weak self] in
+                defer { self?.questions[name] = nil }
+                guard let self else { return nil }
+                let answer = await self.ask(name)
+                if let answer, self.settings.grants[name] == nil {
+                    self.settings.setGrant(answer, for: name)
+                }
+                return answer
+            }
+            question = PendingQuestion(task: asking)
+            questions[name] = question
         }
-        questions[name] = asking
+        let waiter = UUID()
+        question.add(waiter)
+        defer { question.remove(waiter, cancelIfEmpty: false) }
         return await withTaskCancellationHandler {
-            await asking.value
+            await question.task.value
         } onCancel: {
-            asking.cancel()
+            question.remove(waiter, cancelIfEmpty: true)
         }
     }
 }

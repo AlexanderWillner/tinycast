@@ -275,6 +275,34 @@ struct RaycastAITests {
     }
 
     @MainActor
+    @Test func cancellingOneWaiterKeepsTheSharedConsentQuestion() async throws {
+        let provider = ScriptedAIProvider { _, _ in .events([.text("ok"), .finished]) }
+        let asks = Mutex(0)
+        let gate = try makeGate(provider: provider) { _ in
+            asks.withLock { $0 += 1 }
+            try? await Task.sleep(for: .milliseconds(80))
+            return Task.isCancelled ? nil : true
+        }
+        let args = [RenderValue.object(["prompt": .string("hi")])]
+        let first = Task {
+            try await gate.ask(
+                arguments: args, extensionName: "fixture", actingForUser: true, progress: { _ in })
+        }
+        let second = Task {
+            try await gate.ask(
+                arguments: args, extensionName: "fixture", actingForUser: true, progress: { _ in })
+        }
+        while asks.withLock({ $0 }) == 0 { await Task.yield() }
+        try await Task.sleep(for: .milliseconds(20))
+        first.cancel()
+        let text = try await second.value
+        #expect(text == "ok")
+        await #expect(throws: CancellationError.self) { try await first.value }
+        #expect(asks.withLock { $0 } == 1)
+        #expect(provider.requests.withLock { $0 }.count == 1)
+    }
+
+    @MainActor
     @Test func consentAndOriginGateTheExtensionAI() async throws {
         let provider = ScriptedAIProvider { _, _ in .events([.text("ok"), .finished]) }
         let gate = try makeGate(provider: provider, consent: false)
