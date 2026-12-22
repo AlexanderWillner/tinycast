@@ -21,6 +21,15 @@ enum SettingsPaneScanner {
     /// Panes that shouldn't appear in the launcher at all (contextual/one-shot panes).
     private static let skippedBundleIDs: Set<String> = []
 
+    /// Rows inside a pane that users search for by name, mapped to the pane that owns them.
+    private static let aliases: [String: [String]] = [
+        "com.apple.Sharing-Settings.extension": ["Internet Sharing"]
+    ]
+
+    static func searchAliases(for bundleID: String) -> [String] {
+        aliases[bundleID] ?? []
+    }
+
     /// Panes change only on an OS update, and an unreadable listing or date is never cached.
     struct Cache: Sendable {
         fileprivate let modified: Date
@@ -61,7 +70,8 @@ enum SettingsPaneScanner {
                     id: url.path, name: names.first ?? base, url: url,
                     bundleID: bundleID, kind: .systemSettings,
                     // `EntryNaming` drops whatever repeats the name, so the whole list can go in.
-                    alternateTitles: names, iconOverride: iconOverrides[bundleID]))
+                    alternateTitles: names + searchAliases(for: bundleID),
+                    iconOverride: iconOverrides[bundleID]))
         }
         let panes = result.sorted {
             $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
