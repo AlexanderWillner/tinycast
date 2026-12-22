@@ -465,6 +465,20 @@ Escape and a bare backspace pop the extension's own navigation stack, and only l
 it's at its root. Pushed screens stay mounted, so popping back restores their state. Each pushed
 screen starts with an empty search; going back restores the parent's query and selected row.
 
+A List or Grid's `searchText` is the field's controlled value, as in Raycast: when the rendered prop
+changes, the field shows it with the caret after it, line breaks folded to spaces as a paste is, and
+it is compared in that form. Like a native field changed in code, that is no edit, so
+`ExtensionManager.dispatch` holds back the field's `onSearchTextChange` for a text the extension set
+itself; without that, two values could chase each other through the handler forever.
+`ExtensionSearchState` keeps the texts that were sent and tells the extension's replies to them
+apart from values it sets: only the newest reply can move the field, so an older one never swallows
+keystrokes typed since, and an unchanged prop never reverts typing. Once the user clears a value the
+extension set, it does not refill the empty field by setting that value again, as dict-cc does on
+every clear, so the next Escape still leaves the command; an action asking for it again does. Each
+covered screen keeps the `searchText` it last rendered to compare on return; a pushed screen's own
+replaces its empty search, while a first render's empty value keeps text typed during launch for the
+handler that mounts.
+
 ## Turning it on
 
 Extensions are **off until asked for**, and the switch is a real one rather than a filter: while it is
@@ -746,14 +760,17 @@ redirect. On the web method `state` is an envelope (nonce, provider name and cal
 base64url JSON) because the hosted redirect page reads its target scheme from it; every other
 method sends a plain random nonce. Whatever `state` the outgoing URL ends up with, an
 `extraParameters` override or a custom `{ url }` included, is the value checked: the redirect must
-echo it back once, unchanged. Each provider's token set lives in the extension's data file, beside
-its preferences, keyed by `providerId`. Only a command the user opened can start a sign-in; a
-background refresh fails until then. While the browser is up the palette hides, but Pop to Root
-Search holds off, because resetting would stop the command and cancel the sign-in. Summoning the
-palette meanwhile returns to the waiting command, and the palette comes back on its own when the
-redirect lands. Leaving the command cancels its browser session and finishes the pending host call
-without waiting for a browser callback, so the sign-in hold cannot outlive the command. A browser
-session that refuses to start fails immediately; duplicate or late callbacks cannot finish it twice.
+echo it back once, unchanged. Concurrent authorization requests wait their turn before opening the
+browser, including requests from separate clients. Each keeps its own state, verifier and
+authorization code; a failed request does not block the next. Each provider's token set lives in the
+extension's data file, beside its preferences, keyed by `providerId`. Only a command the user opened
+can start a sign-in; a background refresh fails until then. While the browser is up the palette hides,
+but Pop to Root Search holds off, because resetting would stop the command and cancel the sign-in.
+Summoning the palette meanwhile returns to the waiting command, and the palette comes back on its own
+when the redirect lands. Leaving the command cancels its browser session and finishes the pending
+host call without waiting for a browser callback, so the sign-in hold cannot outlive the command. A
+browser session that refuses to start fails immediately; duplicate or late callbacks cannot finish it
+twice.
 
 **Node built-ins**: `path`, `fs` (+ `fs/promises`, including `open`/`close`, `createReadStream`/`createWriteStream`, a snapshot-backed `opendir`, and
 the descriptor calls `tar` unpacks through), `os` (`networkInterfaces` reports every MAC as zeros),
@@ -763,7 +780,7 @@ each async form reporting the child's real `pid` for `process.kill`: Timers paus
 `crypto` (hashes, HMAC, PBKDF2, AES-CBC/ECB, AES-GCM with 16-byte tags and nonces of 12 bytes or
 more (CryptoKit's limits, narrower than Node's), random, UUID), `zlib` (gzip/zlib/raw deflate, both
 directions, plus `create*` streams that buffer until `end`), `http`/`https` (`request`, `get` and `Agent`, buffered over the same URLSession bridge
-as `fetch`, with `socketPath` for Unix-socket HTTP), `net` (TCP client `Socket` and `createConnection`,
+as `fetch`, with `socketPath` for Unix-socket HTTP, plus Node's `STATUS_CODES` and `METHODS` tables), `net` (TCP client `Socket` and `createConnection`,
 plus `isIP`, `SocketAddress` and `BlockList`; `createServer` still refuses), `stream` (`Readable`, `Writable`, `Duplex`, `Transform`, `PassThrough`, `pipeline`,
 `finished`, plus `stream/promises` and `stream/web`), `util`, `events`, `buffer`, `url`, `querystring`, `punycode`, `assert`,
 `string_decoder`, `timers`. Every other built-in resolves to a stub that throws only when used, so a
@@ -903,6 +920,13 @@ downloads and some store zips lose their executable mode, so installation preser
 both generated wrappers and extensions that call a helper directly with `execFile`. `spawn` covers
 the rest of a Swift wrapper. Color Picker is the reference case.
 
+Missing executables report Node's `spawn <command> ENOENT` error (`spawnSync` for synchronous calls)
+with `code`, `errno`, `syscall`, `path` and `spawnargs`. Failed launches leave stdout and stderr empty,
+allowing extensions to try another binary; a process that starts and exits unsuccessfully retains its
+actual output. Bare executable names search the child's `env.PATH` first, then Larchcast's inherited
+PATH and standard system/Homebrew folders. This lets extensions supply nvm directories when falling
+back to `npx`.
+
 **Command modes**: `view` renders into the palette; `no-view` runs headless with the palette closed.
 Both receive `props.arguments` and `props.launchType`. A `no-view` command declaring `interval`
 (`"1m"`, `"12h"`, `"1d"`) also refreshes in the background; see [Background refresh](#background-refresh).
@@ -1017,11 +1041,13 @@ the same tile `IconCache` draws for the built-in commands, so the row reads as p
 
 An extension's own artwork has its own cache (`Service/ExtensionIconCache.swift`) rather than
 living in `IconCache`. That split is the point: `IconCache` stays the app-and-symbol layer and knows
-nothing about extensions. It lends out only the pixel work (`displayPixel`, `artworkExtent`,
-`paintedExtent`, `rasterized`), so there is one definition of how an icon is measured and drawn.
+nothing about extensions. It lends out only the pixel work (`IconCache.fitted`, which measures and
+rasterizes), so there is one definition of how an icon is measured and drawn. Fitted row and remote
+icons keep an 8 MB cache apart from Detail's 16 MB budget, so one large markdown image cannot evict
+every row's icon.
 
 `ExtensionIconCache.extent` fits that artwork to **0.76** of the canvas, where an app icon and a
-symbol tile both sit at `IconCache.artworkExtent` **0.83**. The gap is deliberate and optical, not a
+symbol tile both sit at `IconCache.appIconExtent` **0.83**. The gap is deliberate and optical, not a
 size correction: measured, all three paths already produce an identical 40pt box.
 
 Every macOS 26 app icon is a squircle with a glyph inside it, and the ground disappears into the
@@ -1034,7 +1060,13 @@ fitted: the extension that drew it has already sized it, and rasterizing would c
 Change the number only against a rendered strip of real icons; it means nothing on its own.
 The invariant: padding in the source cannot change the drawn size, a `data:` payload decodes in
 either encoding, and one naming a `raycast-*` colour draws ink, in the stroke that appearance
-calls for.
+calls for. `ExtensionIconCacheTests` covers padding and non-square sources keeping their drawn
+geometry.
+
+Fitting fills a square, so `ExtensionIconCache` first centres anything wider or taller on a square
+canvas of its longer side. Drawn straight in, every non-square image stretches, a PNG as much as an
+SVG, with or without a `viewBox`: Weather's 27×17 SF Symbol eye rounded into a circle and its
+8×21 pin spread into a T. `NSImage` already reads an SVG's intrinsic size from `width`/`height`.
 
 - `ExtensionAppearance` (a symbol) is stored per extension by manifest name in
   `ExtensionAppearanceStore`, and applies to **every command** of that extension, the same inheritance

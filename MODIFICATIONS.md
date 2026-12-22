@@ -64,6 +64,16 @@ The complete path list relative to `v0.22.0` is at the end of this file.
   `sermelipharo/tinycast-space` credits.
 ## Fork and PR ports
 
+- Ported four @mSarheed extension fixes from the AGPL-3.0-or-later `mSarheed/pipcast` fork:
+  [PR #40](https://github.com/mSarheed/pipcast/pull/40) fills `http.STATUS_CODES` and
+  `http.METHODS` with Node's tables; [PR #51](https://github.com/mSarheed/pipcast/pull/51) shows a
+  List or Grid's controlled `searchText` in the palette search bar and centres non-square icons
+  before fitting; [PR #2](https://github.com/mSarheed/pipcast/pull/2) resolves child executables
+  against the child's own `env.PATH` and returns Node-shaped spawn error fields; and
+  [PR #11](https://github.com/mSarheed/pipcast/pull/11) queues concurrent OAuth browser sign-ins.
+  Added Swift Testing suites for `ExtensionSearchState`, `ExtensionIconCache` and spawn errors,
+  runtime fixtures for HTTP tables, missing executables and the OAuth queue, and rebuilt
+  `Larchcast/Resources/RaycastRuntime.generated.js`.
 - Ported @vacekj's wide extension Detail image fix
   ([vacekj/tinycast@011a8e86](https://github.com/vacekj/tinycast/commit/011a8e86)): an image with an
   explicit `?raycast-width=` wider than the pane scrolls horizontally instead of shrinking.
@@ -1614,12 +1624,14 @@ M	Scripts/raycast-runtime/fixtures.mjs
 A	Scripts/raycast-runtime/fork-fixtures.mjs
 M	Scripts/raycast-runtime/gen-enums.mjs
 M	Scripts/raycast-runtime/modules-fixtures.mjs
+M	Scripts/raycast-runtime/oauth-fixtures.mjs
 M	Scripts/raycast-runtime/package.json
 M	Scripts/raycast-runtime/pnpm-lock.yaml
 A	Scripts/raycast-runtime/src/api/ai.js
 M	Scripts/raycast-runtime/src/api/components.js
 M	Scripts/raycast-runtime/src/api/enums.generated.js
 M	Scripts/raycast-runtime/src/api/index.js
+M	Scripts/raycast-runtime/src/api/oauth.js
 M	Scripts/raycast-runtime/src/api/system.js
 M	Scripts/raycast-runtime/src/dgram.js
 M	Scripts/raycast-runtime/src/events.js
@@ -1719,8 +1731,10 @@ R099	Tests/TinycastTests/Emoji/EmojiSearchTests.swift	Tests/LarchcastTests/Emoji
 R099	Tests/TinycastTests/Emoji/EmojiTests+Grid.swift	Tests/LarchcastTests/Emoji/EmojiTests+Grid.swift
 R099	Tests/TinycastTests/Emoji/EmojiTests.swift	Tests/LarchcastTests/Emoji/EmojiTests.swift
 A	Tests/LarchcastTests/Extensions/ExtensionAITests.swift
+A	Tests/LarchcastTests/Extensions/ExtensionIconCacheTests.swift
 A	Tests/LarchcastTests/Extensions/ExtensionNodeShimsTests.swift
 A	Tests/LarchcastTests/Extensions/ExtensionRefreshTests.swift
+A	Tests/LarchcastTests/Extensions/ExtensionSearchStateTests.swift
 A	Tests/LarchcastTests/Extensions/ExtensionSocketBridgeTests.swift
 R099	Tests/TinycastTests/FileSearch/FileIndexTests.swift	Tests/LarchcastTests/FileSearch/FileIndexTests.swift
 R079	Tests/TinycastTests/FileSearch/FileSearchSessionTests.swift	Tests/LarchcastTests/FileSearch/FileSearchSessionTests.swift

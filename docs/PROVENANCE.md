@@ -60,6 +60,19 @@ upstream. Port from patches or branches with credit; never merge upstream `main`
 | [abue-ammar/tinycast#1873](https://github.com/abue-ammar/tinycast/pull/1873) | [@gillkyle](https://github.com/gillkyle) | Claim every enabled macOS shortcut chord, not only the emoji one | Fork/PR waves | Closed unmerged upstream. Ported with credit to gillkyle. |
 | [abue-ammar/tinycast#1876](https://github.com/abue-ammar/tinycast/pull/1876) | [@xpepper](https://github.com/xpepper) | Pass typed input to Apple Shortcuts from the launcher | Fork/PR waves | Closed unmerged upstream. Ported with credit to xpepper. |
 
+### Pipcast PRs ported
+
+All four PRs below were read from `mSarheed/pipcast` on 2026-12-22 and adapted to the Larchcast
+tree; none was merged from its `main`. `mSarheed/pipcast` is **AGPL-3.0-or-later**, compatible with
+Larchcast's inbound-equals-outbound terms.
+
+| Source | Author | Change | Credit and provenance |
+| ------ | ------ | ------ | --------------------- |
+| [mSarheed/pipcast#40](https://github.com/mSarheed/pipcast/pull/40) | [@mSarheed](https://github.com/mSarheed) | Fill `http.STATUS_CODES` and `http.METHODS` with Node's tables | Credit mSarheed; ported with runtime fixtures for both tables and shared `https` references. |
+| [mSarheed/pipcast#51](https://github.com/mSarheed/pipcast/pull/51) | [@mSarheed](https://github.com/mSarheed) | Show a List or Grid's controlled `searchText` in the search bar and centre non-square icons before fitting | Credit mSarheed; adapted to `ExtensionSearchState`, `ExtensionManager`, `ExtensionCoordinator` and `ExtensionIconCache`, with Swift Testing coverage. |
+| [mSarheed/pipcast#2](https://github.com/mSarheed/pipcast/pull/2) | [@mSarheed](https://github.com/mSarheed) | Search the child's `env.PATH` for executables and return Node-shaped spawn errors | Credit mSarheed; ported in `ExtensionAsyncProcess`, `ExtensionNodeShims`, the runtime and fixtures. |
+| [mSarheed/pipcast#11](https://github.com/mSarheed/pipcast/pull/11) | [@mSarheed](https://github.com/mSarheed) | Queue OAuth browser authorization so concurrent sign-ins wait | Credit mSarheed; Larchcast already had the cancellation recovery, so the JS queue and OAuth fixtures were ported while the host guard stays as backstop. |
+
 ### Fork commits ported
 
 All commits below were read from each fork on 2026-12-22 and adapted to the Larchcast tree; none

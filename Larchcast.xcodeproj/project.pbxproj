@@ -373,6 +373,7 @@
 		47AEB54DA82BE7156DA2FA9F /* FileSearchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D42A838FE1B1313FF62F5538 /* FileSearchTests.swift */; };
 		47C4F22F715E31D5DC468F11 /* QuickActionsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 371B7D2F23EF4EE4BF0DC865 /* QuickActionsSettingsView.swift */; };
 		47FE3D218E8181EE2742EE29 /* AIConversationOpenPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C5E4C6E69887DA230950ABA /* AIConversationOpenPolicy.swift */; };
+		47FF5164CBF12E51261F7300 /* ExtensionIconCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4254B39ED239D8E831CE6262 /* ExtensionIconCacheTests.swift */; };
 		486146BB0D78F567A7838921 /* MathBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CC684D9AEBA35F2C62DE0DF /* MathBox.swift */; };
 		48A627B221A14EAE6347F9E8 /* SettingsFileJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9526B00515DA52134E3041E /* SettingsFileJSON.swift */; };
 		48B637DC7EC9BB22F20CB6AE /* ClipboardFileKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCCA32EB37D5486798AE63B5 /* ClipboardFileKind.swift */; };
@@ -591,6 +592,7 @@
 		780187B0991E56FA1F5BDAF0 /* SyncCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 480E763503353536206D6EB9 /* SyncCategory.swift */; };
 		7878D1382714041205E75BFF /* UpcomingWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D47901D894ABAA7F4B242B71 /* UpcomingWindow.swift */; };
 		78A2519DD2B0290DED85768D /* ExtensionPickerField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78FC88941A174C11539667DE /* ExtensionPickerField.swift */; };
+		791F4539EBD07067524FCE06 /* ExtensionSearchStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8C9E9C948D700B1648EDEF4 /* ExtensionSearchStateTests.swift */; };
 		7944C8CB24982DED89A87561 /* ApplicationsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E078558885EC79618F0414B /* ApplicationsSettingsView.swift */; };
 		79454EABE1C36708A82392B8 /* WindowActionMemory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E2024F4D83AD320761EE48C /* WindowActionMemory.swift */; };
 		794A2E606EED24D53A3EB825 /* WeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26AF4F1952DDFB794626B414 /* WeatherService.swift */; };
@@ -1656,6 +1658,7 @@
 		40B9D96BB282FA1A1A218B45 /* AIModelOption.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIModelOption.swift; sourceTree = "<group>"; };
 		40F0A6F2299420B7758E171D /* WidgetForecast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetForecast.swift; sourceTree = "<group>"; };
 		41BEAAB3F53FE1A33FBCC99B /* WindowLayoutEditorPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowLayoutEditorPanel.swift; sourceTree = "<group>"; };
+		4254B39ED239D8E831CE6262 /* ExtensionIconCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionIconCacheTests.swift; sourceTree = "<group>"; };
 		42E826A3013FF921075F5C2C /* CalcZoneSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalcZoneSchedule.swift; sourceTree = "<group>"; };
 		42EB91C79A413E4A580B8BC2 /* ColorSwatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorSwatch.swift; sourceTree = "<group>"; };
 		42ED5BDE977AF142CD95F8D2 /* ExtensionLaunchType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionLaunchType.swift; sourceTree = "<group>"; };
@@ -2390,6 +2393,7 @@
 		D7F4E65360E8678F9CC4C67B /* DictationPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationPanel.swift; sourceTree = "<group>"; };
 		D82EFFFEE77F4CB9F66137E8 /* ExtensionHostBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionHostBridge.swift; sourceTree = "<group>"; };
 		D857E1CAE78C3147532EC9E6 /* CompactBarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactBarTests.swift; sourceTree = "<group>"; };
+		D8C9E9C948D700B1648EDEF4 /* ExtensionSearchStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionSearchStateTests.swift; sourceTree = "<group>"; };
 		D8DF6A3B11FC9746707877B5 /* OverflowFade.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverflowFade.swift; sourceTree = "<group>"; };
 		D90EE187EC245409C094FE80 /* PlayerCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerCard.swift; sourceTree = "<group>"; };
 		D9109CE0DCE6D957090CEE63 /* SettingsFileFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsFileFormat.swift; sourceTree = "<group>"; };
@@ -3701,8 +3705,10 @@
 			isa = PBXGroup;
 			children = (
 				7B8FD37E6838119709DDD219 /* ExtensionAITests.swift */,
+				4254B39ED239D8E831CE6262 /* ExtensionIconCacheTests.swift */,
 				28CA66B4F655B4E237D473D8 /* ExtensionNodeShimsTests.swift */,
 				A7C20081BA936D364A8AC9EB /* ExtensionRefreshTests.swift */,
+				D8C9E9C948D700B1648EDEF4 /* ExtensionSearchStateTests.swift */,
 				EB743136758B841FBA8DC132 /* ExtensionSocketBridgeTests.swift */,
 			);
 			path = Extensions;
@@ -5842,8 +5848,10 @@
 				AF4B6BB821F360E97B0A8865 /* EmojiTests.swift in Sources */,
 				CB1A895C74D8A2A4E61B55A7 /* EntryIconTests.swift in Sources */,
 				7C7414A738EC76684CD9DA89 /* ExtensionAITests.swift in Sources */,
+				47FF5164CBF12E51261F7300 /* ExtensionIconCacheTests.swift in Sources */,
 				50117ECA1F8413D9B62A1654 /* ExtensionNodeShimsTests.swift in Sources */,
 				A96CF8A1A1A3673EEA745C45 /* ExtensionRefreshTests.swift in Sources */,
+				791F4539EBD07067524FCE06 /* ExtensionSearchStateTests.swift in Sources */,
 				1D08442E12319E567A913A3A /* ExtensionSocketBridgeTests.swift in Sources */,
 				0D4538100C7E08EEB6068DED /* FallbackTests.swift in Sources */,
 				3F51DF20FE1B8E9CDE0D6687 /* FavoritesTests.swift in Sources */,

@@ -7,12 +7,20 @@ import Testing
 /// The synchronous fs host keeps non-blocking and lock flags Node passes through, without
 /// blocking the JS queue.
 struct ExtensionNodeShimsTests {
-    private func perform(_ shims: ExtensionNodeShims, _ method: String, _ arguments: [Any]) throws
+    private func perform(
+        _ shims: ExtensionNodeShims, _ method: String, _ arguments: [Any]
+    ) throws
         -> [String: Any]
     {
+        try perform(shims, api: "fs", method: method, arguments: arguments)
+    }
+
+    private func perform(
+        _ shims: ExtensionNodeShims, api: String, method: String, arguments: [Any]
+    ) throws -> [String: Any] {
         let data = try JSONSerialization.data(withJSONObject: arguments)
         let response = shims.perform(
-            api: "fs", method: method, argsJSON: String(decoding: data, as: UTF8.self))
+            api: api, method: method, argsJSON: String(decoding: data, as: UTF8.self))
         return try #require(
             try JSONSerialization.jsonObject(with: Data(response.utf8)) as? [String: Any])
     }
@@ -74,5 +82,51 @@ struct ExtensionNodeShimsTests {
             _ = try perform(shims, "close", [fd])
         }
         shims.closeFiles()
+    }
+
+    @Test func aChildsOwnPathResolvesItsBareExecutableFirst() throws {
+        let scratch = try ScratchDirectory("node-shims-path")
+        let helper = scratch.url.appending(path: "sh")
+        try Data("#!/bin/sh\necho custom-path\n".utf8).write(to: helper)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: helper.path)
+
+        #expect(
+            ExtensionAsyncProcess.resolveExecutable("sh", searchPath: scratch.url.path)?.path
+                == helper.path)
+        #expect(
+            ExtensionAsyncProcess.resolveExecutable("sh", searchPath: nil)?.path != helper.path)
+
+        let result = try perform(
+            ExtensionNodeShims(), api: "proc", method: "run",
+            arguments: [
+                [
+                    "shell": false, "command": "sh", "args": [],
+                    "env": ["PATH": scratch.url.path]
+                ]
+            ])
+        #expect(result["ok"] as? Bool == true, "\(result)")
+        let value = try #require(result["value"] as? [String: Any])
+        #expect(value["status"] as? Int == 0, "\(value)")
+        let stdout = try #require(value["stdout"] as? String)
+        #expect(
+            String(data: try #require(Data(base64Encoded: stdout)), encoding: .utf8)
+                == "custom-path\n")
+    }
+
+    @Test func aMissingExecutableReportsNodeSpawnFieldsForRunAndStart() throws {
+        let shims = ExtensionNodeShims()
+        let missing = "/no-such-larchcast-fixture-\(UUID().uuidString)"
+        for (method, operation) in [("run", "spawnSync"), ("start", "spawn")] {
+            let result = try perform(
+                shims, api: "proc", method: method,
+                arguments: [["shell": false, "command": missing, "args": ["hello"]]])
+            #expect(result["ok"] as? Bool == false, "\(result)")
+            #expect(result["code"] as? String == "ENOENT", "\(result)")
+            #expect((result["errno"] as? NSNumber)?.intValue == -2, "\(result)")
+            #expect(result["syscall"] as? String == "\(operation) \(missing)", "\(result)")
+            #expect(result["path"] as? String == missing, "\(result)")
+            #expect(result["spawnargs"] as? [String] == ["hello"], "\(result)")
+            #expect(result["error"] as? String == "\(operation) \(missing) ENOENT", "\(result)")
+        }
     }
 }

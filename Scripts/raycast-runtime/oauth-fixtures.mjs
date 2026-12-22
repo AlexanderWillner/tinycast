@@ -5,9 +5,9 @@ const providerName = "Café & Bar #2 + 東京";
 const opaqueState = /^[\w-]{22}$/;
 
 // Stands in for the hosted page: take the scheme from the envelope and echo `state` back as sent.
-function relay(state) {
+function relay(state, code = "relayed") {
   const { scheme } = JSON.parse(Buffer.from(state, "base64url").toString());
-  return encodeURI(`${scheme}://oauth?code=relayed&package_name=Extension&state=${state}`);
+  return encodeURI(`${scheme}://oauth?code=${code}&package_name=Extension&state=${state}`);
 }
 
 export async function runOAuthFixtures(check) {
@@ -26,6 +26,11 @@ export async function runOAuthFixtures(check) {
       };
       globalThis.signIn = (target) => client.authorize(target ?? request)
         .then(({ authorizationCode }) => authorizationCode, (error) => error.message);
+      globalThis.prepareClient = async (method) => {
+        const client = new OAuth.PKCEClient({ redirectMethod: OAuth.RedirectMethod[method], providerName: ${JSON.stringify(providerName)} });
+        const request = await client.authorizationRequest({ endpoint: "https://auth.example.test/authorize", clientId: "fixture", scope: "repo" });
+        return { client, request, state: request.state };
+      };
     };`, "/oauth.js", "/", "no-view", {});
   await new Promise((resolve) => setTimeout(resolve, 20));
   const signIn = () => harness.call("signIn()");
@@ -83,6 +88,33 @@ export async function runOAuthFixtures(check) {
     respond = () => "raycast://oauth?code=stateless";
     const stateless = await harness.call('signIn({ url: "https://auth.example.test/authorize" })');
     check("a custom URL without state is not checked", stateless === "stateless", stateless);
+
+    for (const failFirst of [false, true]) {
+      const pending = [];
+      respond = (state) => new Promise((resolve, reject) => pending.push({ state, resolve, reject }));
+      await harness.call('prepareClient("Web").then((c) => { globalThis.firstClient = c; })');
+      await harness.call('prepareClient("Web").then((c) => { globalThis.secondClient = c; })');
+      const first = Promise.resolve(harness.call("firstClient.client.authorize(firstClient.request)"))
+        .then((value) => ({ value }), (error) => ({ error }));
+      const second = Promise.resolve(harness.call("secondClient.client.authorize(secondClient.request)"))
+        .then((value) => ({ value }), (error) => ({ error }));
+      await new Promise((resolve) => setImmediate(resolve));
+      check("concurrent clients wait before opening a second browser sign-in",
+        pending.length === 1, String(pending.length));
+      if (failFirst) pending[0].reject(new Error("Sign-in was cancelled."));
+      else pending[0].resolve(relay(pending[0].state, "first-code"));
+      const result = await first;
+      if (failFirst) check("a failed sign-in reports cancellation", /cancelled/.test(result.error?.message ?? ""), result.error?.message);
+      else check("the first sign-in returns its own code", result.value?.authorizationCode === "first-code", JSON.stringify(result.value));
+      await new Promise((resolve) => setImmediate(resolve));
+      check("the next request starts after success or failure",
+        pending.length === 2, String(pending.length));
+      check("each queued request keeps its own state", pending[0].state !== pending[1].state);
+      pending[1].resolve(relay(pending[1].state, "second-code"));
+      const secondResult = await second;
+      check("the queued sign-in returns its own code",
+        secondResult.value?.authorizationCode === "second-code", JSON.stringify(secondResult.value));
+    }
   } finally {
     harness.stop("oauth");
   }
