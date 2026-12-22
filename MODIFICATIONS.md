@@ -19,6 +19,22 @@ The complete path list relative to `v0.22.0` is at the end of this file.
   without the `Read notice again` button. Automatic first-launch migration and manual Raycast
   export/extension import remain unchanged.
 
+## Launcher and palette keyboard ports
+
+- Ported the ⌘↑/⌘↓ actions-menu edge jump from upstream Tinycast PR #1941 by @notkainoa:
+  `RootPaletteView.moveMenu` can pick the first or last selectable row from both the AppKit menu
+  panel route and the SwiftUI key route, skipping headers and disabled rows; updated
+  `docs/features/palette.md` and `docs/testing.md`.
+- Ported the opt-in launcher row number shortcuts from upstream Tinycast PR #1863 by @reycn:
+  `Settings → General → Open items with ⌘1–9`, `AppSettings.numberShortcutsOpenItems`,
+  `FavoriteSlots.itemCount`, `LauncherList.itemSlots`, `LauncherScreen.itemRow`/`launchItem`,
+  settings.json binding, backup/migration coverage, `SyncSettingScope`, settings search catalog,
+  localization for all eight languages and feature docs. Removed the request from
+  `docs/not-planned.md`; added `LauncherScreen.itemRow` tests in `PaletteSelectionTests`.
+- Recorded both ports in `docs/PROVENANCE.md` and `docs/PORTING.md`.
+- Added a search alias so `Internet Sharing` finds the Sharing System Settings pane
+  (`SettingsPaneScanner.searchAliases`), addressing upstream discussion #1964.
+
 ## Automatic first-launch migration
 
 - Added automatic migration from Tinycast, Raycast, Alfred, Pipcast and legacy backups.
