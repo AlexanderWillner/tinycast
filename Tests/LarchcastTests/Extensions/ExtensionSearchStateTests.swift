@@ -173,11 +173,19 @@ struct ExtensionSearchStateTests {
             if search.forwardsSearchText(text) { inFlight.append(text) }
         }
 
-        mutating func render(_ text: String) {
+        mutating func render(_ text: String, replyTo: String? = nil) {
             command = text
-            if let shown = search.searchTextRendered(text, hasSearchHandler: true, query: field) {
+            if let shown = search.searchTextRendered(
+                text, hasSearchHandler: true, query: field, replyTo: replyTo)
+            {
                 edit(shown)
             }
+        }
+
+        mutating func deliverNext() {
+            guard !inFlight.isEmpty else { return }
+            let input = inFlight.removeFirst()
+            render(reply(input), replyTo: input)
         }
 
         mutating func settles(_ steps: [Step]) -> Bool {
@@ -185,13 +193,23 @@ struct ExtensionSearchStateTests {
                 switch step {
                 case .type(let text): edit(text)
                 case .set(let text): render(text)
-                case .deliver where !inFlight.isEmpty: render(reply(inFlight.removeFirst()))
+                case .deliver where !inFlight.isEmpty: deliverNext()
                 case .deliver: break
                 }
             }
-            for _ in 0..<40 where !inFlight.isEmpty { render(reply(inFlight.removeFirst())) }
+            for _ in 0..<40 where !inFlight.isEmpty { deliverNext() }
             return inFlight.isEmpty && field == command
         }
+    }
+
+    @Test func anOlderUppercasedReplyDoesNotOverwriteNewerTyping() {
+        var upper = SearchRoundTrip { $0.uppercased() }
+        upper.edit("a")
+        upper.edit("ab")
+        upper.deliverNext()
+        #expect(upper.field == "ab")
+        upper.deliverNext()
+        #expect(upper.field == "AB")
     }
 
     @Test func controlledSearchRoundTripsSettle() {

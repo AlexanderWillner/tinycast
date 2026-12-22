@@ -553,6 +553,9 @@ final class ExtensionNodeShims: @unchecked Sendable {
         guard !command.isEmpty else { throw ShimError.failed("No command given.", "EINVAL") }
         let useShell = spec["shell"] as? Bool ?? false
         let environment = spec["env"] as? [String: String]
+        let cwd = (spec["cwd"] as? String).flatMap { value -> URL? in
+            value.isEmpty ? nil : URL(fileURLWithPath: (value as NSString).expandingTildeInPath)
+        }
 
         let task = Process()
         if useShell {
@@ -561,7 +564,7 @@ final class ExtensionNodeShims: @unchecked Sendable {
         } else {
             guard
                 let resolved = ExtensionAsyncProcess.resolveExecutable(
-                    command, searchPath: environment?["PATH"])
+                    command, searchPath: environment?["PATH"], workingDirectory: cwd)
             else {
                 throw ShimError.missingExecutable(
                     command, arguments: spec["args"] as? [String] ?? [], operation: operation)
@@ -569,9 +572,7 @@ final class ExtensionNodeShims: @unchecked Sendable {
             task.executableURL = resolved
             task.arguments = (spec["args"] as? [String] ?? [])
         }
-        if let cwd = spec["cwd"] as? String, !cwd.isEmpty {
-            task.currentDirectoryURL = URL(fileURLWithPath: (cwd as NSString).expandingTildeInPath)
-        }
+        if let cwd { task.currentDirectoryURL = cwd }
         task.environment = environment ?? ProcessInfo.processInfo.environment
 
         let redirects = stdioRedirects(spec["stdio"])

@@ -113,6 +113,32 @@ struct ExtensionNodeShimsTests {
                 == "custom-path\n")
     }
 
+    @Test func relativeChildPathEntriesResolveAgainstChildWorkingDirectory() throws {
+        let scratch = try ScratchDirectory("node-shims-relative-path")
+        let child = scratch.url.appending(path: "child")
+        let bin = child.appending(path: "bin")
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        let helper = bin.appending(path: "larchcast-relative-helper")
+        try Data("#!/bin/sh\necho relative-ok\n".utf8).write(to: helper)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: helper.path)
+
+        let result = try perform(
+            ExtensionNodeShims(), api: "proc", method: "run",
+            arguments: [
+                [
+                    "shell": false, "command": "larchcast-relative-helper", "args": [],
+                    "cwd": child.path, "env": ["PATH": "bin"]
+                ]
+            ])
+        #expect(result["ok"] as? Bool == true, "\(result)")
+        let value = try #require(result["value"] as? [String: Any])
+        #expect(value["status"] as? Int == 0, "\(value)")
+        let stdout = try #require(value["stdout"] as? String)
+        #expect(
+            String(data: try #require(Data(base64Encoded: stdout)), encoding: .utf8)
+                == "relative-ok\n")
+    }
+
     @Test func aDirectoryInPathIsNotResolvedAsAnExecutable() throws {
         let scratch = try ScratchDirectory("node-shims-path-directory")
         let directory = scratch.url.appending(path: "sh")

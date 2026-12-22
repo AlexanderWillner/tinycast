@@ -139,6 +139,8 @@ const reconciler = Reconciler(hostConfig);
 export class Surface {
   constructor(onTree, onError) {
     this.handlers = new Map();
+    this.searchHandlers = new Set();
+    this.pendingSearchReply = null;
     this.onTree = onTree;
     this.onError = onError;
     this.container = { id: 0, type: "#root", props: {}, children: [], onCommit: () => this.flush() };
@@ -171,13 +173,20 @@ export class Surface {
 
   flush() {
     this.handlers.clear();
+    this.searchHandlers.clear();
     const children = this.container.children.map((child) => this.serialize(child)).filter(Boolean);
-    this.onTree({ children });
+    const tree = { children };
+    if (this.pendingSearchReply !== null) {
+      tree.searchReply = this.pendingSearchReply;
+      this.pendingSearchReply = null;
+    }
+    this.onTree(tree);
   }
 
   dispatch(handlerId, args, onComplete) {
     const handler = this.handlers.get(handlerId);
     if (!handler) return false;
+    if (this.searchHandlers.has(handlerId)) this.pendingSearchReply = String(args[0] ?? "");
     Promise.resolve(handler(...args)).then(() => onComplete?.(), (error) => this.onError(error));
     return true;
   }
@@ -217,6 +226,7 @@ export class Surface {
       case "function": {
         const handlerId = `${nodeId}:${key}`;
         this.handlers.set(handlerId, value);
+        if (key === "onSearchTextChange") this.searchHandlers.add(handlerId);
         return { $fn: handlerId };
       }
       case "string":

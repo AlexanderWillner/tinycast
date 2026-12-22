@@ -851,6 +851,23 @@ export default async function Command() {
 }
 `;
 
+const controlledSearchSource = `
+import { List } from "@raycast/api";
+import { useState } from "react";
+
+export default function Command() {
+  const [searchText, setSearchText] = useState("");
+  return (
+    <List
+      searchText={searchText}
+      onSearchTextChange={(text) => setSearchText(text.toUpperCase())}
+    >
+      <List.Item title="Row" />
+    </List>
+  );
+}
+`;
+
 const missingExecutableSource = `
 import { execFile, execFileSync, spawn } from "node:child_process";
 import { promisify } from "node:util";
@@ -2288,6 +2305,28 @@ export async function runFixtures() {
     check("https shares the same table", result?.shared === true, JSON.stringify(result));
     check("METHODS holds every method", result?.methods === 35, JSON.stringify(result));
     check("METHODS lists GET and PATCH", result?.getAndPatch === true, JSON.stringify(result));
+  });
+
+  await run("controlled searchText replies carry the typed input", controlledSearchSource, "view", async (harness) => {
+    const list = findNode(harness.state.trees.at(-1), "List");
+    const handler = list?.props?.onSearchTextChange?.$fn;
+    check("controlled List exposes its search handler", Boolean(handler), JSON.stringify(list?.props));
+    harness.dispatch("s1", handler, ["a"]);
+    await wait(120);
+    const first = harness.state.trees.at(-1);
+    check(
+      "a search reply carries the typed input identity",
+      first?.searchReply === "a" && findNode(first, "List")?.props?.searchText === "A",
+      JSON.stringify({ reply: first?.searchReply, text: findNode(first, "List")?.props?.searchText }),
+    );
+    harness.dispatch("s1", handler, ["ab"]);
+    await wait(120);
+    const next = harness.state.trees.at(-1);
+    check(
+      "the next search reply updates identity and text",
+      next?.searchReply === "ab" && findNode(next, "List")?.props?.searchText === "AB",
+      JSON.stringify({ reply: next?.searchReply, text: findNode(next, "List")?.props?.searchText }),
+    );
   });
 
   await run("spawn's stdout survives a late reader", spawnSource, "no-view", async (harness) => {

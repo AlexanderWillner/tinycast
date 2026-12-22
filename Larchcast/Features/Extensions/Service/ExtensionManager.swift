@@ -964,7 +964,7 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
             let text = searchState.searchTextRendered(
                 tree.activeRoot?.string("searchText"),
                 hasSearchHandler: tree.activeRoot?.handler("onSearchTextChange") != nil,
-                query: query)
+                query: query, replyTo: tree.searchReply)
         {
             coordinator?.showExtensionSearchText(text)
         }

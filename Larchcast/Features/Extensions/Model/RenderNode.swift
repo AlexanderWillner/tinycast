@@ -178,6 +178,8 @@ struct RenderNode: Sendable, Hashable, Identifiable {
 /// The root the runtime pushes after every commit: one `__screen` per stack entry.
 struct RenderTree: Sendable, Equatable {
     let screens: [RenderNode]
+    /// The typed search text whose `onSearchTextChange` render this commit answers.
+    let searchReply: String?
 
     init?(json: String) {
         guard let data = json.data(using: .utf8),
@@ -187,6 +189,7 @@ struct RenderTree: Sendable, Equatable {
         let nodes = children.compactMap { ($0 as? [String: Any]).flatMap(RenderNode.init(json:)) }
         // A no-view command renders nothing; a view command wraps every screen in `__screen`.
         screens = nodes.filter { $0.type == "__screen" }
+        searchReply = root["searchReply"] as? String
     }
 
     /// The screen the palette shows — the top of the navigation stack.

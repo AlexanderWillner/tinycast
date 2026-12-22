@@ -88,7 +88,7 @@ struct ExtensionSearchState: Sendable {
 
     /// The text the field must now show, or nil to leave what the user is typing alone.
     mutating func searchTextRendered(
-        _ text: String?, hasSearchHandler: Bool, query: String
+        _ text: String?, hasSearchHandler: Bool, query: String, replyTo: String? = nil
     ) -> String? {
         // A keystroke landed before the last apply was recorded; it is sent first, then compared.
         guard unrecorded == nil || unrecorded == query else { return nil }
@@ -96,7 +96,7 @@ struct ExtensionSearchState: Sendable {
         self.hasSearchHandler = hasSearchHandler
         // The field folds line breaks, so a clipboard's trailing newline must compare as settled.
         let singleLine = text.map { $0.split(whereSeparator: \.isNewline).joined(separator: " ") }
-        let shown = textToShow(singleLine, query: query)
+        let shown = textToShow(singleLine, query: query, replyTo: replyTo)
         if let shown {
             unrecorded = shown
             unsent = shown
@@ -108,7 +108,9 @@ struct ExtensionSearchState: Sendable {
         return shown
     }
 
-    private mutating func textToShow(_ text: String?, query: String) -> String? {
+    private mutating func textToShow(
+        _ text: String?, query: String, replyTo: String?
+    ) -> String? {
         guard let text else {
             controlledText = nil
             return nil
@@ -116,6 +118,13 @@ struct ExtensionSearchState: Sendable {
         let previous = controlledText
         controlledText = text
         guard text != previous else { return nil }
+        if let replyTo {
+            guard let echo = pendingEchoes.firstIndex(of: replyTo) else { return nil }
+            let repeats = pendingEchoes[(echo + 1)...].prefix { $0 == replyTo }.count
+            pendingEchoes.removeFirst(echo + 1 + repeats)
+            let isNewest = pendingEchoes.isEmpty
+            return isNewest && text != query ? text : nil
+        }
         if let echo = pendingEchoes.firstIndex(of: text) {
             // Replies repeating this one commit nothing, so they would never come to be dropped.
             let repeats = pendingEchoes[(echo + 1)...].prefix { $0 == text }.count
