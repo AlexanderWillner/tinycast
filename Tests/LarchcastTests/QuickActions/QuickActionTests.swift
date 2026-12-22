@@ -494,6 +494,16 @@ struct QuickActionTests {
         #expect(declared.first?.options == ["formal", "casual"])
     }
 
+    @Test func aResultContinuesAsItsOwnRequest() {
+        let custom = CustomQuickAction(name: "Formal", instructions: "Make it formal.")
+        #expect(
+            QuickActionPrompt.chatPrompt(for: .custom(custom), selection: "hey")
+                == "Make it formal.\n\nhey")
+        let shipped = QuickActionPrompt.chatPrompt(for: .rewrite, selection: "hey")
+        #expect(shipped.hasPrefix(QuickAction.rewrite.title) && shipped.hasSuffix("\n\nhey"))
+        #expect(!shipped.contains(QuickActionPrompt.boundary))
+    }
+
     // MARK: - Helpers
 
     private static let concise = CustomQuickAction(
