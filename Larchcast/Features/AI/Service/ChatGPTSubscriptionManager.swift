@@ -116,8 +116,15 @@ final class ChatGPTSubscriptionManager {
             try await client.startForCheck()
             executable = client.executable
             guard try await verifyAccess() else { return }
+            // A cancelled check must not stop the replacement check's shared client.
+            guard !Task.isCancelled else { return }
             // A check keeps what it read, so the helper only stays up for a turn.
-            if turns.isActive { scheduleIdleShutdown() } else { client.stop() }
+            if turns.isActive {
+                scheduleIdleShutdown()
+            } else {
+                turns.reset()
+                client.stop()
+            }
         } catch {
             apply(error)
         }

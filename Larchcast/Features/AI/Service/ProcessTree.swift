@@ -49,6 +49,11 @@ nonisolated enum ProcessTree {
                 targets.formUnion(ProcessTree.members(under: root.processIdentifier))
                 kill(root.processIdentifier, SIGKILL)
             }
+            var descendants = Set<Member>()
+            for member in targets where isAlive(member) {
+                descendants.formUnion(ProcessTree.members(under: member.pid))
+            }
+            targets.formUnion(descendants)
             for member in targets where isAlive(member) { kill(member.pid, SIGKILL) }
         }
     }
