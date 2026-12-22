@@ -960,7 +960,6 @@ struct RootPaletteView: View {
                     action: toggleExtensionSearchAccessory)
             }
             if isCollapsed {
-                RaycastBackupNotice.Pill(readNotice: core.showRaycastBackupNotice)
                 UpdatePill()
             }
             // The slack above and below, so the pill stays concentric with the capsule.
@@ -1112,7 +1111,6 @@ struct RootPaletteView: View {
         HStack(spacing: 0) {
             HStack(spacing: 0) {
                 appMenuButton
-                RaycastBackupNotice.Pill(readNotice: core.showRaycastBackupNotice)
                 UpdatePill()
             }
             .modifier(ExtensionToastSlot(extensions: extensions, showing: vm.mode == .extensionCommand))

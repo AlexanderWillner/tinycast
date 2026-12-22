@@ -230,14 +230,10 @@ enum BackupMigrationReader {
                 payload.customCommands = slice.customCommands
                 if let value = slice.hotkeys { mergeHotkeys(value, into: &hotkeys) }
             case .windowManagement:
-                let count =
-                    (slice.windowLayouts?.count ?? 0) + (slice.windowRooms?.count ?? 0)
-                    + (slice.customWindowSizes?.count ?? 0)
-                if count > 0 {
-                    payload.skipped.append(
-                        String(
-                            localized: "Skipped \(count) window layouts, rooms or sizes in \(source.label)."))
-                }
+                payload.windowLayouts = slice.windowLayouts
+                payload.windowRooms = slice.windowRooms
+                payload.customWindowSizes = slice.customWindowSizes
+                if let value = slice.hotkeys { mergeHotkeys(value, into: &hotkeys) }
             default:
                 break
             }

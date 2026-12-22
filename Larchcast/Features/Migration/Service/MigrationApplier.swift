@@ -44,6 +44,27 @@ enum MigrationApplier {
             }
         }
 
+        // 2b. Preferences with no typed settings file key (AI, dictation, quick actions, MCP metadata).
+        if let extras = extrasForApplication(payload, allowDangerous: allowDangerous),
+            !extras.isEmpty
+        {
+            core.settings.importStoredValues(extras)
+            core.settings.reload()
+            core.aiSettings.reload()
+            core.quickActionSettings.reload()
+            core.mcpSettings.reload()
+            result.counts.settings += extras.count
+        } else if !allowDangerous, payload.extraDefaults?[.mcpServers] != nil {
+            result.skipped.append(String(localized: "Skipped MCP servers until you allow them."))
+        }
+
+        // 2c. Window layouts, rooms and sizes; existing local records stay.
+        result.counts.windowLayouts = applyWindowLayouts(
+            payload.windowLayouts, to: core)
+        result.counts.windowRooms = applyWindowRooms(payload.windowRooms, to: core)
+        result.counts.customWindowSizes = applyCustomWindowSizes(
+            payload.customWindowSizes, to: core)
+
         // 3. Favorites, visibility, aliases and pinned emoji merge into what is already here.
         if let incoming = payload.favoriteApps {
             let merged = appendUnique(core.favorites.keys, incoming)
@@ -238,6 +259,71 @@ enum MigrationApplier {
         allowDangerous ? payload.extensions ?? [] : []
     }
 
+    static func extrasForApplication(
+        _ payload: MigrationPayload, allowDangerous: Bool
+    ) -> [AppSettingsKey: SettingsStoredValue]? {
+        guard var extras = payload.extraDefaults else { return nil }
+        if !allowDangerous { extras[.mcpServers] = nil }
+        return extras.isEmpty ? nil : extras
+    }
+
+    // MARK: - Window libraries
+
+    private static func applyWindowLayouts(
+        _ incoming: [WindowLayout]?, to core: AppCore
+    ) -> Int {
+        guard let incoming, !incoming.isEmpty else { return 0 }
+        let existing = core.windowLayouts.layouts
+        var ids = Set(existing.map(\.id))
+        var names = Set(existing.map { normalized($0.name) })
+        var merged = existing
+        for layout in incoming where ids.insert(layout.id).inserted
+            && names.insert(normalized(layout.name)).inserted
+        {
+            merged.append(layout)
+        }
+        guard merged.count > existing.count else { return 0 }
+        let before = existing.count
+        _ = core.windowLayoutCoordinator.replaceWindowLayouts(merged)
+        return max(0, core.windowLayouts.layouts.count - before)
+    }
+
+    private static func applyWindowRooms(_ incoming: [Room]?, to core: AppCore) -> Int {
+        guard let incoming, !incoming.isEmpty else { return 0 }
+        let existing = core.rooms.rooms
+        var ids = Set(existing.map(\.id))
+        var names = Set(existing.map { normalized($0.name) })
+        var merged = existing
+        for room in incoming where ids.insert(room.id).inserted
+            && names.insert(normalized(room.name)).inserted
+        {
+            merged.append(room)
+        }
+        guard merged.count > existing.count else { return 0 }
+        let before = existing.count
+        _ = core.roomCoordinator.replaceRooms(merged)
+        return max(0, core.rooms.rooms.count - before)
+    }
+
+    private static func applyCustomWindowSizes(
+        _ incoming: [CustomWindowSize]?, to core: AppCore
+    ) -> Int {
+        guard let incoming, !incoming.isEmpty else { return 0 }
+        let existing = core.customWindowSizes.sizes
+        var ids = Set(existing.map(\.id))
+        var names = Set(existing.map { normalized($0.name) })
+        var merged = existing
+        for size in incoming where ids.insert(size.id).inserted
+            && names.insert(normalized(size.name)).inserted
+        {
+            merged.append(size)
+        }
+        guard merged.count > existing.count else { return 0 }
+        let before = existing.count
+        _ = core.customWindowSizeCoordinator.replaceCustomWindowSizes(merged)
+        return max(0, core.customWindowSizes.sizes.count - before)
+    }
+
     // MARK: - Quicklinks and aliases
 
     private static func applyQuicklinks(
@@ -402,6 +488,9 @@ enum MigrationApplier {
         if capabilities.contains(.customCommands) { settings.customCommandsEnabled = true }
         if capabilities.contains(.dictation) { settings.dictationEnabled = true }
         if capabilities.contains(.autoJoinMeetings) { settings.autoJoinMeetings = true }
+        if capabilities.contains(.ai) { settings.aiEnabled = true }
+        if capabilities.contains(.mcp) { settings.mcpEnabled = true }
+        if capabilities.contains(.clipboardTextSearch) { settings.clipboardTextSearchEnabled = true }
         // `.extensions` is applied before installing, so the manager can stage candidates.
         if capabilities.contains(.extensions) { settings.extensionsEnabled = true }
     }
