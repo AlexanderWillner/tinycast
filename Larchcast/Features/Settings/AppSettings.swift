@@ -747,6 +747,13 @@ final class AppSettings {
         for key in Key.allCases { adopt(key, from: stored) }
     }
 
+    /// Writes migrated preferences as stored; their owners adopt them on the next reload.
+    func importStoredValues(_ values: [AppSettingsKey: SettingsStoredValue]) {
+        for (key, value) in values {
+            defaults.set(value.propertyList, forKey: key.rawValue)
+        }
+    }
+
     /// Not in defaults: the login item is the system's, so it is read back rather than told.
     func reloadLaunchAtLogin() {
         let enabled = LaunchAtLogin.isEnabled

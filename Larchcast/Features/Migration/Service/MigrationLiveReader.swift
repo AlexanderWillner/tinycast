@@ -15,6 +15,13 @@ enum MigrationLiveReader {
         }
         var settingsData: SettingsBackup.SettingsData?
         var settingsFileData: Data?
+        var extraDefaults: [AppSettingsKey: SettingsStoredValue]?
+        var windowLayouts: [WindowLayout]?
+        var windowRooms: [Room]?
+        var customWindowSizes: [CustomWindowSize]?
+        var snippetsFolder: String?
+        var notesFolder: String?
+        var preferenceKeychainItems: [String] = []
         if let settingsURL = source.files.first(where: { $0.lastPathComponent == "settings.json" }),
             let data = try? Data(contentsOf: settingsURL)
         {
@@ -25,11 +32,16 @@ enum MigrationLiveReader {
                 payload.hotkeys = live.hotkeys
                 payload.launcherAliases = live.launcherAliases
                 payload.hiddenLauncherItems = live.hiddenItems
+                payload.hiddenLauncherKinds = mergeUnique(
+                    payload.hiddenLauncherKinds, live.hiddenKinds)
                 payload.skipped.append(contentsOf: live.skipped)
-                let legacyRoots = legacyRoots(for: source, support: support)
-                payload.customFolders = resolveCustomFolders(
-                    snippets: live.snippetsFolder, notes: live.notesFolder,
-                    legacyRoots: legacyRoots, source: source, payload: &payload)
+                extraDefaults = live.extraDefaults
+                windowLayouts = live.windowLayouts
+                windowRooms = live.windowRooms
+                customWindowSizes = live.customWindowSizes
+                snippetsFolder = live.snippetsFolder
+                notesFolder = live.notesFolder
+                payload.capabilitySwitches.formUnion(live.capabilitySwitches)
                 payload.capabilitySwitches.formUnion(
                     Self.capabilities(inSettingsData: data))
             } catch {
@@ -38,6 +50,43 @@ enum MigrationLiveReader {
                         localized: "Couldn't read settings.json from \(source.label)."))
             }
         }
+
+        for prefsURL in source.files where prefsURL.pathExtension.lowercased() == "plist" {
+            guard let data = try? Data(contentsOf: prefsURL) else { continue }
+            do {
+                let prefs = try MigrationPreferencesPlist.read(data)
+                settingsData = MigrationLiveSettings.mergingSettings(settingsData, prefs.settings)
+                extraDefaults = MigrationLiveSettings.mergingExtras(
+                    extraDefaults, prefs.extraDefaults)
+                windowLayouts = windowLayouts ?? prefs.windowLayouts
+                windowRooms = windowRooms ?? prefs.windowRooms
+                customWindowSizes = customWindowSizes ?? prefs.customWindowSizes
+                snippetsFolder = snippetsFolder ?? prefs.snippetsFolder
+                notesFolder = notesFolder ?? prefs.notesFolder
+                payload.favoriteApps = mergeUnique(payload.favoriteApps, prefs.favoriteApps)
+                payload.launcherAliases = mergeMaps(
+                    payload.launcherAliases, prefs.launcherAliases)
+                payload.hiddenLauncherItems = mergeUnique(
+                    payload.hiddenLauncherItems, prefs.hiddenItems)
+                payload.hiddenLauncherKinds = mergeUnique(
+                    payload.hiddenLauncherKinds, prefs.hiddenKinds)
+                payload.hotkeys = MigrationPreferencesPlist.merging(payload.hotkeys, prefs.hotkeys)
+                if let commands = prefs.customCommands {
+                    payload.customCommands = mergeCommands(payload.customCommands, commands)
+                }
+                payload.capabilitySwitches.formUnion(prefs.capabilities)
+                preferenceKeychainItems = mergeUnique(
+                    preferenceKeychainItems, prefs.keychainItems) ?? []
+                payload.skipped.append(contentsOf: prefs.skipped)
+            } catch {
+                payload.skipped.append(
+                    String(localized: "Couldn't read preferences from \(source.label)."))
+            }
+        }
+        let legacyRoots = legacyRoots(for: source, support: support)
+        payload.customFolders = resolveCustomFolders(
+            snippets: snippetsFolder, notes: notesFolder,
+            legacyRoots: legacyRoots, source: source, payload: &payload)
         // Default data folders migrate even without a readable settings file.
         if payload.customFolders?.snippetsFolder == nil {
             payload.snippets = readSnippets(
@@ -49,27 +98,14 @@ enum MigrationLiveReader {
                 from: support?.appendingPathComponent("Notes"),
                 payload: &payload)
         }
-
-        for prefsURL in source.files where prefsURL.pathExtension.lowercased() == "plist" {
-            guard let data = try? Data(contentsOf: prefsURL) else { continue }
-            do {
-                let prefs = try MigrationPreferencesPlist.read(data)
-                payload.favoriteApps = mergeUnique(payload.favoriteApps, prefs.favoriteApps)
-                payload.launcherAliases = mergeMaps(
-                    payload.launcherAliases, prefs.launcherAliases)
-                payload.hiddenLauncherItems = mergeUnique(
-                    payload.hiddenLauncherItems, prefs.hiddenItems)
-                payload.hiddenLauncherKinds = mergeUnique(
-                    payload.hiddenLauncherKinds, prefs.hiddenKinds)
-                payload.hotkeys = MigrationPreferencesPlist.merging(payload.hotkeys, prefs.hotkeys)
-                payload.capabilitySwitches.formUnion(prefs.capabilities)
-            } catch {
-                payload.skipped.append(
-                    String(localized: "Couldn't read preferences from \(source.label)."))
-            }
-        }
         payload.settings = settingsData
-        payload.keychainItems = MigrationKeychainHints.hints(settingsJSON: settingsFileData)
+        payload.extraDefaults = extraDefaults
+        payload.windowLayouts = windowLayouts
+        payload.windowRooms = windowRooms
+        payload.customWindowSizes = customWindowSizes
+        payload.keychainItems = mergeUnique(
+            MigrationKeychainHints.hints(settingsJSON: settingsFileData),
+            preferenceKeychainItems) ?? []
 
         if let support {
             let sourceDirectory = try workspaceDirectory(for: source, workspace: workspace)
@@ -111,7 +147,11 @@ enum MigrationLiveReader {
             let url = expand(raw)
             if isInsideLegacyRoot(url, roots: legacyRoots) {
                 payload.skipped.append(
-                    String(localized: "\(source.label)'s Snippets folder is inside its data folder; its files were copied instead."))
+                    String(
+                        localized: """
+                            \(source.label)'s Snippets folder is inside its data folder; its files \
+                            were copied instead.
+                            """))
             } else if AppPaths.isFolderPath(raw), FileManager.default.fileExists(atPath: url.path) {
                 folders.snippetsFolder = raw
             }
@@ -120,7 +160,11 @@ enum MigrationLiveReader {
             let url = expand(raw)
             if isInsideLegacyRoot(url, roots: legacyRoots) {
                 payload.skipped.append(
-                    String(localized: "\(source.label)'s Notes folder is inside its data folder; its files were copied instead."))
+                    String(
+                        localized: """
+                            \(source.label)'s Notes folder is inside its data folder; its files were \
+                            copied instead.
+                            """))
             } else if AppPaths.isFolderPath(raw), FileManager.default.fileExists(atPath: url.path) {
                 folders.notesFolder = raw
             }
@@ -361,6 +405,19 @@ enum MigrationLiveReader {
     private static func expand(_ path: String) -> URL {
         URL(filePath: (path as NSString).expandingTildeInPath, directoryHint: .isDirectory)
             .standardizedFileURL
+    }
+
+    private static func mergeCommands(
+        _ base: [CustomCommand]?, _ extra: [CustomCommand]
+    ) -> [CustomCommand] {
+        var commands = base ?? []
+        var names = Set(commands.map { $0.name.trimmingCharacters(in: .whitespacesAndNewlines) })
+        for command in extra where !commands.contains(where: { $0.id == command.id })
+            && names.insert(command.name.trimmingCharacters(in: .whitespacesAndNewlines)).inserted
+        {
+            commands.append(command)
+        }
+        return commands
     }
 
     private static func mergeUnique(_ base: [String]?, _ extra: [String]?) -> [String]? {

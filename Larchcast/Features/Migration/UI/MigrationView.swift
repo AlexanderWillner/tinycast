@@ -212,6 +212,9 @@ struct MigrationView: View {
             (String(localized: "Learned Items"), counts.learning),
             (String(localized: "Hidden Items"), counts.hiddenItems),
             (String(localized: "Pinned Emoji"), counts.pinnedEmoji),
+            (String(localized: "Window Layouts"), counts.windowLayouts),
+            (String(localized: "Rooms"), counts.windowRooms),
+            (String(localized: "Custom Sizes"), counts.customWindowSizes),
         ]
         let shown = rows.filter { $0.1 > 0 }
         if shown.isEmpty {

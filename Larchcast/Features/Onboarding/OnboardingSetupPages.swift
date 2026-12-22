@@ -67,28 +67,56 @@ enum OnboardingSetupPages {
             reduceMotion || !Motion.isEnabled ? nil : Theme.Onboarding.pageMotion
         }
 
+        private var showsRaycastPicker: Bool {
+            !model.hasDetectedSources
+                || model.detectedSources.contains { $0.kind == .raycast }
+        }
+
         var body: some View {
             VStack(spacing: Theme.Spacing.xxl) {
-                Header(title: "Import from Raycast") {
-                    Text("Bring your shortcuts, favorites, and clipboard history along.")
-                        .foregroundStyle(.secondary)
+                Header(
+                    title: model.hasDetectedSources
+                        ? "Migration" : "Import from Raycast"
+                ) {
+                    Text(
+                        model.hasDetectedSources
+                            ? "Bring your Tinycast, Raycast, Alfred and Pipcast data into Larchcast."
+                            : "Bring your shortcuts, favorites, and clipboard history along."
+                    )
+                    .foregroundStyle(.secondary)
                 }
-                VStack(spacing: 0) {
-                    fileCard
-                    if model.isRaycastExport && !model.didImport { itemsDisclosure }
-                }
-                switch model.status {
-                case .success(let report):
-                    VStack(alignment: .leading, spacing: Theme.Spacing.md) {
-                        ImportReportView(report: report, showSettings: showSettings)
+                if model.hasDetectedSources {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                        Text("Sources").font(.headline)
+                        Text(model.detectedSources.map(\.label).joined(separator: ", "))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                case .failure(let message):
-                    Label(message, systemImage: "exclamationmark.triangle.fill").foregroundStyle(
-                        Theme.Colors.warning)
-                case nil:
-                    if model.file == nil {
-                        Text("Optional — you can import later in Settings › Backup.")
-                            .font(.callout).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(Theme.Spacing.xl)
+                    .background(
+                        Theme.Colors.cardFill,
+                        in: RoundedRectangle(cornerRadius: Theme.Radius.card))
+                }
+                if showsRaycastPicker {
+                    VStack(spacing: 0) {
+                        fileCard
+                        if model.isRaycastExport && !model.didImport { itemsDisclosure }
+                    }
+                    switch model.status {
+                    case .success(let report):
+                        VStack(alignment: .leading, spacing: Theme.Spacing.md) {
+                            ImportReportView(report: report, showSettings: showSettings)
+                        }
+                    case .failure(let message):
+                        Label(message, systemImage: "exclamationmark.triangle.fill").foregroundStyle(
+                            Theme.Colors.warning)
+                    case nil:
+                        if model.file == nil {
+                            Text("Optional — you can import later in Settings › Backup.")
+                                .font(.callout).foregroundStyle(.secondary)
+                        }
                     }
                 }
             }

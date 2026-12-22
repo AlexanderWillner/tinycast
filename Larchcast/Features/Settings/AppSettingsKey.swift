@@ -1,7 +1,7 @@
 import Foundation
 
 /// The UserDefaults keys `AppSettings` owns; `CaseIterable` so a suite enumerates them.
-enum AppSettingsKey: String, CaseIterable {
+enum AppSettingsKey: String, CaseIterable, Sendable {
     // Every raw value is spelled out so renaming a case can never rename a persisted key.
     case clipboardEnabled = "clipboardEnabled"
     case clipboardTextSearchEnabled = "clipboardTextSearchEnabled"

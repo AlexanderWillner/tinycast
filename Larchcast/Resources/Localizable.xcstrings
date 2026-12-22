@@ -133557,64 +133557,6 @@
         }
       }
     },
-    "Skipped %lld window layouts, rooms or sizes in %@." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Fensterlayouts, -räume oder -größen in %@ wurden übersprungen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skipped %1$lld window layouts, rooms or sizes in %2$@."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se omitieron %lld diseños, salas o tamaños de ventana en %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld dispositions, pièces ou tailles de fenêtre dans %@ ont été ignorées."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$@ のウィンドウレイアウト、ルーム、サイズを %1$lld 個スキップしました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$@의 창 레이아웃, 방 또는 크기 %1$lld개를 건너뛰었습니다."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld layouts, salas ou tamanhos de janela em %@ foram ignorados."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пропущено макетов окон, комнат или размеров в %2$@: %1$lld."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已跳过 %2$@ 中的 %1$lld 个窗口布局、房间或尺寸。"
-          }
-        }
-      }
-    },
     "Skipped Alfred search “%@”; its URL isn't known." : {
       "localizations" : {
         "de" : {
@@ -133667,6 +133609,58 @@
         }
       }
     },
+    "Skipped deep links that run commands." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep Links, die Befehle ausführen, wurden übersprungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitieron enlaces profundos que ejecutan comandos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les liens profonds qui exécutent des commandes ont été ignorés."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コマンドを実行するディープリンクをスキップしました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명령을 실행하는 딥 링크를 건너뛰었습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links diretos que executam comandos foram ignorados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Глубокие ссылки, запускающие команды, пропущены."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过可运行命令的深度链接。"
+          }
+        }
+      }
+    },
     "Skipped feature switches until you allow them." : {
       "localizations" : {
         "de" : {
@@ -133715,6 +133709,110 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在您允许前已跳过功能开关。"
+          }
+        }
+      }
+    },
+    "Skipped MCP servers until you allow them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP-Server wurden übersprungen, bis Sie sie zulassen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitieron los servidores MCP hasta que los permita."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les serveurs MCP ont été ignorés jusqu’à ce que vous les autorisiez."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可するまで MCP サーバーをスキップしました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용할 때까지 MCP 서버를 건너뛰었습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidores MCP foram ignorados até que você os permita."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP-серверы пропущены, пока вы их не разрешите."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在您允许之前，已跳过 MCP 服务器。"
+          }
+        }
+      }
+    },
+    "Skipped window layouts, rooms or sizes that couldn't be read." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fensterlayouts, Rooms oder Größen, die nicht gelesen werden konnten, wurden übersprungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitieron diseños de ventanas, salas o tamaños que no se pudieron leer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les dispositions de fenêtres, pièces ou tailles illisibles ont été ignorées."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み取れなかったウィンドウレイアウト、ルーム、サイズをスキップしました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽을 수 없는 창 레이아웃, 룸, 크기를 건너뛰었습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layouts de janelas, salas ou tamanhos que não puderam ser lidos foram ignorados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макеты окон, комнаты или размеры, которые не удалось прочитать, пропущены."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过无法读取的窗口布局、房间或尺寸。"
           }
         }
       }
