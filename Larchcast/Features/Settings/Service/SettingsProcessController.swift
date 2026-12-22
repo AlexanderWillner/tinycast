@@ -107,7 +107,8 @@ final class SettingsProcessController {
         guard let pid = link?.childProcessIdentifier,
             let settings = NSRunningApplication(processIdentifier: pid)
         else { return }
-        settings.activate(from: .current)
+        // Only an active app may pass activation on, and the palette never made this one active.
+        AppActivation.ensureActive { settings.activate(from: .current) }
     }
 
     private func didClose(error: Error?) {

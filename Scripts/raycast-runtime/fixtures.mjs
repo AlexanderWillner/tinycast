@@ -5,12 +5,28 @@
 
 import { createHarness, bootConfig, describeTree } from "./test.mjs";
 import { createServer } from "node:net";
-import { statSync } from "node:fs";
+import { statSync, realpathSync } from "node:fs";
+import { isAbsolute } from "node:path";
+import { pathToFileURL } from "node:url";
 import { transformSync } from "esbuild";
 import { runModuleFixtures } from "./modules-fixtures.mjs";
 import { runOAuthFixtures } from "./oauth-fixtures.mjs";
+import { runForkFixtures } from "./fork-fixtures.mjs";
 
 let failures = 0;
+
+function isDirectInvocation() {
+  const entry = process.argv[1];
+  if (!entry || !isAbsolute(entry)) return false;
+  const evalFlags = ["-e", "--eval", "--print", "-p", "--input-type"];
+  if (process.execArgv.some((arg) => evalFlags.some((flag) => arg === flag || arg.startsWith(`${flag}=`)))) return false;
+  try {
+    return import.meta.url === pathToFileURL(entry).href
+      || import.meta.url === pathToFileURL(realpathSync(entry)).href;
+  } catch {
+    return false;
+  }
+}
 
 function check(label, condition, extra = "") {
   if (condition) {
@@ -2694,12 +2710,12 @@ export async function runFixtures() {
 
   await runModuleFixtures(check);
   await runOAuthFixtures(check);
+  await runForkFixtures(check);
 
   const { runAIFixtures } = await import("./ai-fixtures.mjs");
   failures += await runAIFixtures();
 
   console.log(failures === 0 ? "\nAll runtime fixtures passed." : `\n${failures} check(s) failed.`);
-  if (import.meta.url === `file://${process.argv[1]}`) process.exit(failures === 0 ? 0 : 1);
   return failures;
 }
 
@@ -2718,4 +2734,7 @@ function findNode(tree, type) {
   return undefined;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) await runFixtures();
+if (isDirectInvocation()) {
+  const count = await runFixtures();
+  process.exit(count === 0 ? 0 : 1);
+}

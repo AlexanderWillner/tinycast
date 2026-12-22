@@ -4,6 +4,73 @@ This file records the Part 8 feature-queue decisions and what was verified again
 base (`v0.22.0`). Upstream PRs and branches were read from patches or cached branches; none was
 merged. Credits are also in [PROVENANCE.md](PROVENANCE.md).
 
+## Extension AI gate and consent
+
+**Decision:** ported the gate, per-extension consent, requested-model routing and
+`experimental_decide` from Redcast commits `11c23ca5`, `dcce7c09`, `9a221c99`, `975ecda4` and
+`01831ac4`, adapted to Larchcast's single-call streaming host bridge instead of Redcast's pull
+`ai.start`/`read`/`cancel` protocol. The local `AI.ask` and `AI.Model` foundation already existed.
+
+- `ExtensionAIPolicy`, `ExtensionAIRefusal`, `ExtensionAIRateLimit`, `ExtensionAIModelRoute` and
+  `ExtensionAISettingsStore` implement the gates, prompt bounds, rate limit, vendor matching and
+  persistence. New keys (`extensionsAIEnabled`, `extensionsAIHonorsModels`, `extensionsAIModel`,
+  `extensionsAIGrants`) are local-only and excluded from backups.
+- `ExtensionAIGate` and `ExtensionAIHost` replace the old `ExtensionAIBridge`; `ExtensionHostBridge`
+  passes the current context origin (`isActingForUser`) and progress chunks. `ExtensionManager` and
+  `ExtensionMenuBarManager` carry user origin and menu-bar action state so background refreshes and
+  menu renders cannot spend AI.
+- `ExtensionsSettingsView` includes `ExtensionAISettingsSection`; `ExtensionAICoordinator` owns the
+  consent dialog and Settings actions. Settings-process edits reach the main app through
+  `AppCore.reloadDefaultsStores`.
+- `ai.js` implements `AI.experimental_decide` on top of `AI.ask`; `ai-fixtures.mjs` covers the
+  decision shapes and malformed input. `RaycastAITests` and `ExtensionAITests` cover streaming,
+  retries, consent, origin gates, policy, rate limit, model routing and persistence.
+- Credits are in [PROVENANCE.md](PROVENANCE.md).
+
+## Redcast priority 2
+
+**Decision:** ported the priority 2 Redcast commits on 2026-12-22 in steps, each with its own
+commit and tests; see PROVENANCE for commit links and credits.
+
+- `312862d0`: custom Quick Action instructions expand through `SnippetTemplateEngine` in
+  `QuickActionTemplate`; required `{argument}` values ask in root search through
+  `QuickActionArgumentsAccessory`, and `{selection}` names the text rather than duplicating it.
+  `QuickActionTests` covers placeholders, arguments and the selection boundary.
+- `19a7c0f2`: the result panel gains Continue in AI Chat (⌘J), seeding a fresh window chat through
+  `AIChatState.seed` and `AIChatSurfacesState.openSeededInWindow` with the action's route and a
+  request above the selection. `QuickActionResultView` hides the button while AI is off.
+- `3944de40`: `SendToAIPayload` and `SendToAIActions` add Send to AI and Send to AI Chat to
+  Clipboard History and Search Files on ⌘J and ⌘K; files stage through the composer's attachment
+  path and long text as a cut note. Dictation History is not in Larchcast's tree, so that screen's
+  hookup and `DictationHistoryEntry` initializer are omitted; `SendToAITests` pins the payloads.
+- `1295b85a` and `d9f1d56d`: `InlineEntryEditor` adds Change Alias and Change Shortcut rows to
+  persistent launcher entries' ⌘K menu, with `InlineAliasDraft` for trimming/cancel/printable
+  input and a menu shortcut box reading `ShortcutCaptureSession` states. `AliasActionsTests`
+  covers the draft; `RootPaletteView` ends the edit when the menu closes.
+- Updated `docs/features/quick-actions.md`, `docs/features/snippets.md`,
+  `docs/features/send-to-ai.md`, `docs/features/alias-actions.md`, `docs/features/clipboard.md`,
+  `docs/features/file-search.md`, `docs/README.md`, `docs/PROVENANCE.md`, `docs/PORTING.md`,
+  `MODIFICATIONS.md` and `Localizable.xcstrings`.
+
+## Redcast ports
+
+**Decision:** ported selected commits from
+[alesha-pro/redcast](https://github.com/alesha-pro/redcast) by Alexey Fateev on 2026-12-22,
+adapted to the v0.22.0 base. No Redcast branch is merged wholesale.
+
+- Runtime: `querystring.stringify` Node coercion, `buffer.Blob`/`File` exports for `undici`, the
+  global undici fetch dispatcher, and `stream.isDisturbed`/`isErrored`/`isReadable` state probes
+  (originally from `sermelipharo/tinycast-space` patches 0004, 0008 and 0009).
+  `node Scripts/raycast-runtime/fixtures.mjs` from the repository root runs the new
+  `Scripts/raycast-runtime/fork-fixtures.mjs` checks.
+- HotKeys: `ShortcutRecorder` builds its clear button only while hovered; `ModifierTapMonitor`
+  keeps its Accessibility warning visible when macOS creates or leaves the tap disabled after a
+  stale grant. The HotKey suites pass with the monitor change.
+- Codex helper: `ProcessTree` reaps the app-server's descendants on stop, and a status check with no
+  active turn stops the server after reading it. `ProcessTreeTests` covers descendant discovery and
+  reaping, and the existing Codex app-server tests cover stop and request behavior.
+- Credits and source commit links are in [PROVENANCE.md](PROVENANCE.md).
+
 ## Raycast form compatibility
 
 **Decision:** implemented from closed upstream discussions
@@ -272,6 +339,49 @@ by [@reycn](https://github.com/reycn), adapted to the fork's widget row and sett
 - The upstream snippet-pin commits in the PR branch were already present in the base; only the
   numbering feature, its strings, settings wiring, tests and docs were ported. `docs/not-planned.md`
   no longer lists the request.
+
+## Upstream forks and PRs (2026-12-22)
+
+Scanned the forks and closed PRs of `abue-ammar/tinycast` (696 direct forks, 349 ahead of upstream;
+402 external PRs, all closed). Adopted the changes that fit the current fork without broadening
+permissions, adding dependencies or needing new localization:
+
+- **Wide Detail images** from [@vacekj](https://github.com/vacekj)'s
+  [vacekj/tinycast@011a8e86](https://github.com/vacekj/tinycast/commit/011a8e86): an asked-for
+  `?raycast-width=` wider than the pane is kept and scrolls horizontally instead of shrinking.
+  `ExtensionMarkdownImage` uses `ViewThatFits` with a horizontal `ScrollView`; the no-width path is
+  unchanged.
+- **Keyword snippet paste** from [@quguai](https://github.com/quguai)'s
+  [quguai/tinycast@66d540bc](https://github.com/quguai/tinycast/commit/66d540bc): a nonempty keyword
+  expansion takes the clipboard loan before deleting the keyword and pastes as one operation. Empty
+  expansions still only delete the keyword; no-keyword short single-line expansions stay Unicode
+  keystrokes. `TextReplacementPolicy` holds both rules for the suite.
+- **Exclusive system chords** from [@gillkyle](https://github.com/gillkyle)'s
+  [abue-ammar/tinycast#1873](https://github.com/abue-ammar/tinycast/pull/1873): `KeyShortcut` reads
+  enabled `CopySymbolicHotKeys` entries; `HotKeyCenter` claims a matching chord exclusively and falls
+  back to shared registration if another app owns it. Arrows and F-keys claim both spellings because
+  the system list carries fn implicitly. The cache refreshes when recording ends.
+- **Apple Shortcuts input** from [@xpepper](https://github.com/xpepper)'s
+  [abue-ammar/tinycast#1876](https://github.com/abue-ammar/tinycast/pull/1876): an optional inline
+  **Input** field beside search adds `--input-path -` and passes the text through `ToolRunner`'s
+  standard input; a blank field keeps the old `shortcuts run <uuid>` invocation. Deeplinks fill the
+  same field, and the tool writes input off-main with `F_SETNOSIGPIPE` so an early-exiting shortcut
+  cannot kill Larchcast.
+- **Window activation** from [@luangjokaj](https://github.com/luangjokaj)'s
+  [luangjokaj/tinycast@5be24075](https://github.com/luangjokaj/tinycast/commit/5be24075) (after
+  `3f0d974c`): `AppActivation.ensureActive` asks LaunchServices when `NSApp.activate()` is refused,
+  swallows its own reopen, and runs the window raise or Settings activation once the app is active.
+  `AppDelegate`, `AppWindowController` and `SettingsProcessController` use it.
+- **Shift chords on non-typing keys** from [@MJYKIM99](https://github.com/MJYKIM99)'s
+  [MJYKIM99/tinycast@28857432](https://github.com/MJYKIM99/tinycast/commit/28857432): ⇧ with Space,
+  Return, Tab, arrows or function keys is bindable, while ⇧A and other typing keys still refuse.
+  `KeyShortcut` and `HotKeySpelling` share the rule and tests.
+
+Checked and left for later because they need broader product, settings or localization work:
+@FredrikZeiner's fallback usage ordering (#1798), @rockia's Show in Dock setting (#1942),
+@2001Y's Show in Finder / Connect to Server commands (#1857) and @yliu's regex custom-command alias
+(#1867). @alesha-pro's Redcast fixes are already covered by the open `fix/redcast-ports` PR. Other
+forks are personal builds, stale history, localizations (not planned) or superseded by these ports.
 
 ## Already present or checked branches
 

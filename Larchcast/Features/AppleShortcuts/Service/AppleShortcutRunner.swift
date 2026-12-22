@@ -15,8 +15,10 @@ enum AppleShortcutRunner {
     }
 
     /// Never timed out: a shortcut can legitimately sit waiting on a dialog of its own.
-    static func run(id: UUID) async throws(Failure) {
-        let result = try await invoke(["run", id.uuidString], timeout: nil)
+    static func run(id: UUID, input: String?) async throws(Failure) {
+        let invocation = AppleShortcut.invocation(id: id, input: input)
+        let result = try await invoke(
+            invocation.arguments, standardInput: invocation.standardInput, timeout: nil)
         guard result.succeeded || wasCancelled(result) else {
             throw Failure(errorDescription: result.tail)
         }
@@ -29,10 +31,11 @@ enum AppleShortcutRunner {
     }
 
     private static func invoke(
-        _ arguments: [String], timeout: TimeInterval?
+        _ arguments: [String], standardInput: Data? = nil, timeout: TimeInterval?
     ) async throws(Failure) -> ToolRunner.Result {
         do {
-            return try await ToolRunner.run(executable, arguments, timeout: timeout)
+            return try await ToolRunner.run(
+                executable, arguments, standardInput: standardInput, timeout: timeout)
         } catch {
             throw Failure(errorDescription: error.localizedDescription)
         }

@@ -10,8 +10,6 @@ final class ExtensionMenuBarManager: ExtensionRuntimeDelegate {
     private let showsStatusItems: Bool
     private let makeExecution: (InstalledExtension, ExtensionCommand, ExtensionLaunchType) -> Execution?
     private let onError: (String, InstalledExtension, Bool) -> Void
-    /// Read at each launch, so a menu-bar command sees AI switched on or off since the last one.
-    var canAccessAI: @MainActor () -> Bool = { false }
     private var installed: [InstalledExtension] = []
     private var controllers: [String: ExtensionMenuBarController] = [:]
     private var requests: [Request] = []
@@ -25,6 +23,8 @@ final class ExtensionMenuBarManager: ExtensionRuntimeDelegate {
         let runtime: ExtensionRuntime
         var stop: () -> Void
         var enableInteraction: () -> Void = {}
+        var setActing: (Bool) -> Void = { _ in }
+        var aiAccess = false
     }
 
     private struct Request {
@@ -43,7 +43,9 @@ final class ExtensionMenuBarManager: ExtensionRuntimeDelegate {
         let execution: Execution
         var runtime: ExtensionRuntime { execution.runtime }
         var isLoading = true
-        var pendingActions = 0
+        var pendingActions = 0 {
+            didSet { execution.setActing(pendingActions > 0) }
+        }
         var isInteractive: Bool
 
         init(request: Request, owner: InstalledExtension, mode: ExtensionCommandMode, execution: Execution) {
@@ -206,7 +208,7 @@ final class ExtensionMenuBarManager: ExtensionRuntimeDelegate {
             arguments: command.completeArguments(request.arguments),
             fallbackText: nil, launchType: request.type,
             isDarkAppearance: NSApp.effectiveAppearance.isDark, launchContext: request.context,
-            canAccessAI: canAccessAI())
+            canAccessAI: execution.aiAccess)
         launchTask = Task { [weak self] in
             do {
                 let code = try await Task.detached(priority: .utility) {

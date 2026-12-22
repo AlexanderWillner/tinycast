@@ -91,7 +91,9 @@ struct HotKeySpelling: Sendable {
             }
         }
         let commanding = modifiers & (cmdKey | optionKey | controlKey | kEventKeyModifierFnMask)
-        guard commanding != 0 || KeyShortcut.isFunctionKey(keyCode) else { return nil }
+        let isBareFunctionKey = modifiers == 0 && KeyShortcut.isFunctionKey(keyCode)
+        let isShiftedNonTypingKey = modifiers == shiftKey && KeyShortcut.isNonTypingKey(keyCode)
+        guard commanding != 0 || isBareFunctionKey || isShiftedNonTypingKey else { return nil }
         return KeyShortcut(carbonKeyCode: keyCode, carbonModifiers: modifiers)
     }
 

@@ -131,6 +131,36 @@ export default async function Command() {
 }
 `;
 
+const decideSource = `
+import { AI } from "@raycast/api";
+export default async function Command() {
+  globalThis.__decide = await AI.experimental_decide({
+    state: { crash: "billing" },
+    questions: {
+      urgent: { type: "noul", instructions: "Does this need urgent attention?" },
+      severity: { type: "score", instructions: "How severe is it?", criteria: ["Cosmetic", "Workaround", "Blocking"] },
+      category: { type: "choice", instructions: "Classify it.", criteria: { bug: "A defect", other: null } },
+    },
+  });
+}
+`;
+
+const decideInvalidSource = `
+import { AI } from "@raycast/api";
+export default async function Command() {
+  const reasons = [];
+  for (const input of [{}, { questions: { a: { type: "vote" } } }, { questions: { a: { type: "score", criteria: [] } } }]) {
+    try { await AI.experimental_decide(input); } catch (error) { reasons.push(error.name); }
+  }
+  try {
+    await AI.experimental_decide(
+      { state: "s", questions: { a: { type: "noul", instructions: "?" } } },
+      { signal: AbortSignal.abort() });
+  } catch (error) { reasons.push(error.name); }
+  globalThis.__decideInvalid = reasons;
+}
+`;
+
 const useAISource = `
 import { Detail } from "@raycast/api";
 import { useAI } from "@raycast/utils";
@@ -204,6 +234,34 @@ export async function runAIFixtures() {
       },
     },
   });
+
+  const decideRequests = [];
+
+  await run("AI.experimental_decide rebuilds noul, score and choice answers", compile(decideSource), "no-view", (harness) => {
+    const result = harness.call("globalThis.__decide");
+    const round = (value) => Math.round(value * 1000) / 1000;
+    check("noul, score and choice answers match the reply",
+      result?.urgent?.noul === 0.8
+        && round(result?.severity?.score) === 1.3 && result?.severity?.confidence === 0.5
+        && JSON.stringify(result?.severity?.legend) === '{"0":"Cosmetic","1":"Workaround","2":"Blocking"}'
+        && JSON.stringify(result?.severity?.probabilities) === '{"0":0.2,"1":0.3,"2":0.5}'
+        && result?.category?.choice === "bug" && result?.category?.confidence === 0.75
+        && JSON.stringify(result?.category?.probabilities) === '{"bug":0.75,"other":0.25}',
+      JSON.stringify(result));
+    const asked = decideRequests[0] ?? {};
+    check("it asks once at creativity 0 with questions and state",
+      decideRequests.length === 1 && asked.creativity === 0
+        && asked.prompt.includes('"criteria":["Cosmetic","Workaround","Blocking"]')
+        && asked.prompt.includes('State: {"crash":"billing"}'),
+      JSON.stringify(asked));
+  }, { stubs: { "ai.ask": streamingAsk([
+    '```json\\n' + JSON.stringify({ urgent: { p: 0.8 }, severity: { p: [0.2, 0.3, 0.5] }, category: { p: { bug: 3, other: 1 } } }) + '\\n```',
+  ], { requests: decideRequests }) }, settle: 400 });
+
+  await run("AI.experimental_decide rejects malformed questions before any host call", compile(decideInvalidSource), "no-view", (harness) => {
+    check("every malformed input rejects with the documented error", JSON.stringify(harness.call("globalThis.__decideInvalid")) === '["TypeError","TypeError","TypeError","AbortError"]', JSON.stringify(harness.call("globalThis.__decideInvalid")));
+    check("no host call is made", harness.state.hostCalls.length === 0, harness.state.hostCalls.join(","));
+  }, { settle: 200 });
 
   await run("useAI from @raycast/utils streams into the view", await bundle(useAISource), "view", (harness) => {
     const detail = findNode(harness.state.trees.at(-1), "Detail");

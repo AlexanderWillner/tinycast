@@ -71,6 +71,16 @@ final class QuickAICoordinator {
         chatCoordinator.attachPastedFile(files: files, to: chat)
     }
 
+    /// Quick AI opens on the chat its open policy picks, with the capture staged in it.
+    func showStaging(_ items: [ChatAttachmentReader.Staged]) {
+        guard settings.aiEnabled else { return }
+        if !paletteCoordinator.isShowing(.ai) {
+            applyOpenPolicy()
+            paletteCoordinator.showPalette(mode: .ai)
+        }
+        chatCoordinator.stage(items, into: chat)
+    }
+
     /// The one place deciding whether summoning resumes; Pop to Root only forgets the screen.
     private func applyOpenPolicy() {
         // A reply still arriving was asked for; resetting would discard the answer.

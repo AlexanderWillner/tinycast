@@ -51,6 +51,7 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     @ObservationIgnored var onDidUninstall: (([String]) -> Void)?
 
     @ObservationIgnored private var sessionID: String?
+    @ObservationIgnored private var runningOpenedByUser = false
     @ObservationIgnored private var backgroundSessionID: String?
     @ObservationIgnored private var backgroundRef: ExtensionCommandRef?
     @ObservationIgnored private var backgroundContinuation: CheckedContinuation<Bool, Never>?
@@ -67,12 +68,12 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     }
 
     /// `AI.ask` answers through the reader's own AI routes; `AppCore` owns which ones.
-    func setAIAccess(_ access: ExtensionAIAccess) {
-        bridge.ai = access
-        menuBars?.canAccessAI = access.isAvailable
+    func setAIHost(_ host: (any ExtensionAIHost)?) {
+        aiHost = host
+        bridge.ai = host
     }
 
-    private var canAccessAI: Bool { bridge.ai?.isAvailable() == true }
+    @ObservationIgnored private weak var aiHost: (any ExtensionAIHost)?
 
     /// Wires collaborators only; the coordinator decides whether anything scans.
     func start(appIndex: AppIndex, coordinator: ExtensionCoordinator) {
@@ -111,19 +112,23 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
                         owner: owner, command: command, launchType: type, storage: self.storage,
                         manager: self, coordinator: coordinator)
                     let bridge = self.bridge.scoped(to: host)
+                    bridge.ai = self.aiHost
+                    let aiAccess =
+                        type == .userInitiated
+                        && self.aiHost?.canAccess(extensionName: owner.manifest.name) == true
                     return .init(
                         runtime: ExtensionRuntime(
                             hostAPI: bridge,
                             priority: type == .background ? .utility : .userInitiated),
                         stop: {
                             bridge.context = nil
-                        }, enableInteraction: { host.enableInteraction() })
+                        }, enableInteraction: { host.enableInteraction() },
+                        setActing: { host.isRunningAction = $0 }, aiAccess: aiAccess)
                 },
                 onError: { [weak coordinator] message, owner, needsPreferences in
                     coordinator?.showHUD(message)
                     if needsPreferences { coordinator?.showExtensionSettings(for: owner) }
                 })
-            if let ai = bridge.ai { menuBars?.canAccessAI = ai.isAvailable }
         }
         await refresh()
         ensureBackgroundLoop()
@@ -493,12 +498,14 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     func run(
         _ owner: InstalledExtension, command: ExtensionCommand, arguments: [String: String] = [:],
         fallbackText: String? = nil, launchType: ExtensionLaunchType = .userInitiated,
-        launchContext: [String: RenderValue] = [:]
+        launchContext: [String: RenderValue] = [:], openedByUser: Bool = true
     ) async {
         guard isEnabled else { return }
         if command.mode == .menuBar || (command.mode == .noView && launchType == .background) {
+            // That lane's only record of the user is its launch type, so a timer cannot claim it.
             menuBars?.run(
-                owner, command: command, arguments: arguments, type: launchType, context: launchContext)
+                owner, command: command, arguments: arguments,
+                type: openedByUser ? launchType : .background, context: launchContext)
             return
         }
         await stop()
@@ -521,6 +528,7 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
         }
 
         running = ExtensionCommandRef(extensionName: owner.manifest.name, commandName: command.name)
+        runningOpenedByUser = openedByUser
         navigationDepth = 1
         state = .launching
 
@@ -560,7 +568,7 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
             owner: owner, command: command, arguments: arguments, supportPath: supportPath,
             fallbackText: fallbackText,
             launchType: command.mode == .view ? .userInitiated : launchType,
-            launchContext: launchContext)
+            launchContext: launchContext, openedByUser: openedByUser)
 
         await runtime.start(
             session: session, code: code, file: bundle, mode: command.mode, context: context)
@@ -569,7 +577,7 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     private func makeLaunchContext(
         owner: InstalledExtension, command: ExtensionCommand, arguments: [String: String],
         supportPath: URL, fallbackText: String? = nil, launchType: ExtensionLaunchType,
-        launchContext: [String: RenderValue] = [:]
+        launchContext: [String: RenderValue] = [:], openedByUser: Bool = false
     ) -> ExtensionLaunchContext {
         let schemas = owner.manifest.preferences + command.preferences
         return ExtensionLaunchContext(
@@ -588,7 +596,8 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
             launchType: launchType,
             isDarkAppearance: NSApp.effectiveAppearance.isDark,
             launchContext: launchContext,
-            canAccessAI: canAccessAI)
+            canAccessAI: openedByUser
+                && bridge.ai?.canAccess(extensionName: owner.manifest.name) == true)
     }
 
     func stop() async {
@@ -607,6 +616,7 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     private func resetSessionState() {
         state = .idle
         running = nil
+        runningOpenedByUser = false
         toasts = []
         navigationDepth = 1
         accessoryValues = [:]
@@ -984,6 +994,7 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     var activeLaunchType: ExtensionLaunchType {
         backgroundSessionID != nil ? .background : .userInitiated
     }
+    var isOpenedByUser: Bool { backgroundSessionID == nil && runningOpenedByUser }
     var targetApp: NSRunningApplication? { coordinator?.targetApp }
     var applicationURLs: [URL] { coordinator?.applicationURLs ?? [] }
 
@@ -1103,7 +1114,8 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     /// `launchCommand` from a running command: same extension unless it names another.
     func launch(
         command name: String, extensionName: String?, arguments: [String: String],
-        fallbackText: String?, launchType: ExtensionLaunchType, launchContext: [String: RenderValue]
+        fallbackText: String?, launchType: ExtensionLaunchType, launchContext: [String: RenderValue],
+        openedByUser: Bool
     ) throws {
         let owningName = extensionName ?? activeExtensionName
         guard let owningName, let owner = extensionNamed(owningName),
@@ -1115,16 +1127,16 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
         }
         coordinator?.runExtensionCommand(
             entry(for: command, in: owner), arguments: arguments, fallbackText: fallbackText,
-            launchType: launchType, launchContext: launchContext)
+            launchType: launchType, launchContext: launchContext, openedByUser: openedByUser)
     }
 
-    func launch(_ link: ExtensionDeepLink) throws {
+    func launch(_ link: ExtensionDeepLink, openedByUser: Bool) throws {
         guard let (owner, command) = resolve(link) else {
             throw ExtensionLaunchError.unknownCommand(link.commandName)
         }
         coordinator?.runExtensionCommand(
             entry(for: command, in: owner), arguments: link.arguments,
             fallbackText: link.fallbackText, launchType: link.launchType,
-            launchContext: link.launchContext)
+            launchContext: link.launchContext, openedByUser: openedByUser)
     }
 }
