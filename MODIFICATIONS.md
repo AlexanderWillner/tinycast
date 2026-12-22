@@ -6,10 +6,18 @@ Larchcast is a modified version of **Tinycast** by Abue Ammar. The upstream sour
 preserved in [LICENSE](LICENSE); third-party notices are in [NOTICE.md](NOTICE.md).
 
 **Fork modifications Copyright (C) 2026 Larchcast contributors.**
-**Modification date: 2026-12-20.**
+**Modification date: 2026-12-22.**
 
 Changes are listed newest first. Upstream names and links appear only for attribution and migration.
 The complete path list relative to `v0.22.0` is at the end of this file.
+
+## Raycast extension notice
+
+- Removed the fork's first-launch Raycast backup notice, its launcher `Notice` pill and the
+  `DialogAccessory.raycastBackup` dialog; `RaycastBackupNotice.swift` became
+  `RaycastMigrationGuide.swift`, keeping the `Migrate to Larchcast` guide in Settings → Extensions
+  without the `Read notice again` button. Automatic first-launch migration and manual Raycast
+  export/extension import remain unchanged.
 
 ## Automatic first-launch migration
 
@@ -859,7 +867,7 @@ R100	Tinycast/Features/Extensions/UI/ExtensionRefreshIndicator.swift	Larchcast/F
 R100	Tinycast/Features/Extensions/UI/ExtensionScreen.swift	Larchcast/Features/Extensions/UI/ExtensionScreen.swift
 R100	Tinycast/Features/Extensions/UI/ExtensionSearchAccessoryButton.swift	Larchcast/Features/Extensions/UI/ExtensionSearchAccessoryButton.swift
 R093	Tinycast/Features/Extensions/UI/ExtensionSelectionForwarder.swift	Larchcast/Features/Extensions/UI/ExtensionSelectionForwarder.swift
-R080	Tinycast/Features/Extensions/UI/RaycastBackupNotice.swift	Larchcast/Features/Extensions/UI/RaycastBackupNotice.swift
+R030	Tinycast/Features/Extensions/UI/RaycastBackupNotice.swift	Larchcast/Features/Extensions/UI/RaycastMigrationGuide.swift
 R100	Tinycast/Features/FileSearch/Helper/FileIndexHelper.swift	Larchcast/Features/FileSearch/Helper/FileIndexHelper.swift
 A	Larchcast/Features/FileSearch/Model/FileSearchContentQuery.swift
 R100	Tinycast/Features/FileSearch/Model/FileSearchFilter.swift	Larchcast/Features/FileSearch/Model/FileSearchFilter.swift
@@ -1566,7 +1574,6 @@ R099	Tests/TinycastTests/Emoji/EmojiTests.swift	Tests/LarchcastTests/Emoji/Emoji
 A	Tests/LarchcastTests/Extensions/ExtensionNodeShimsTests.swift
 A	Tests/LarchcastTests/Extensions/ExtensionRefreshTests.swift
 A	Tests/LarchcastTests/Extensions/ExtensionSocketBridgeTests.swift
-R099	Tests/TinycastTests/Extensions/RaycastBackupNoticeTests.swift	Tests/LarchcastTests/Extensions/RaycastBackupNoticeTests.swift
 R099	Tests/TinycastTests/FileSearch/FileIndexTests.swift	Tests/LarchcastTests/FileSearch/FileIndexTests.swift
 R079	Tests/TinycastTests/FileSearch/FileSearchSessionTests.swift	Tests/LarchcastTests/FileSearch/FileSearchSessionTests.swift
 R093	Tests/TinycastTests/FileSearch/FileSearchTests.swift	Tests/LarchcastTests/FileSearch/FileSearchTests.swift
