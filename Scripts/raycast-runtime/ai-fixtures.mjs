@@ -3,7 +3,7 @@
 
 import { build, transformSync } from "esbuild";
 import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { bootConfig, createHarness, describeTree } from "./test.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -288,4 +288,4 @@ export async function runAIFixtures() {
   return failures;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) process.exit((await runAIFixtures()) === 0 ? 0 : 1);
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) process.exit((await runAIFixtures()) === 0 ? 0 : 1);

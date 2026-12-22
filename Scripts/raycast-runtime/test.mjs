@@ -9,7 +9,7 @@
 import { createContext, runInContext } from "node:vm";
 import { readFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { execFileSync, spawn } from "node:child_process";
 import {
   createCipheriv,
@@ -558,12 +558,21 @@ function summarize(value) {
 
 // ─── CLI ────────────────────────────────────────────────────────────
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const [dir, command] = process.argv.slice(2);
   if (dir) {
     await runExtension(dir, command);
   } else {
-    await runFixtures();
+    // Fixtures imports this module, so top-level await here deadlocks the cycle.
+    runFixtures().then(
+      (count) => {
+        process.exitCode = count === 0 ? 0 : 1;
+      },
+      (error) => {
+        console.error(error);
+        process.exitCode = 1;
+      },
+    );
   }
 }
 
@@ -624,5 +633,5 @@ async function runExtension(dir, commandName) {
 
 async function runFixtures() {
   const { runFixtures: run } = await import("./fixtures.mjs");
-  await run();
+  return run();
 }
