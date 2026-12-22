@@ -28,11 +28,29 @@ function lacks(path, pattern, label) {
   const value = text(path);
   check(!pattern.test(value), `${path}: ${label}`);
 }
+function stripYamlComment(line) {
+  let quote = "";
+  for (let index = 0; index < line.length; index += 1) {
+    const char = line[index];
+    if (quote) {
+      if (quote === '"' && char === "\\") {
+        index += 1;
+        continue;
+      }
+      if (char === quote) quote = "";
+    } else if (char === '"' || char === "'") {
+      quote = char;
+    } else if (char === "#" && (index === 0 || /\s/.test(line[index - 1]))) {
+      return line.slice(0, index);
+    }
+  }
+  return line;
+}
 function yamlMap(source) {
   const root = {};
   const stack = [{ indent: -1, node: root }];
   for (const rawLine of source.split("\n")) {
-    const line = rawLine.replace(/(^|\s)#.*$/, "$1");
+    const line = stripYamlComment(rawLine);
     if (!line.trim()) continue;
     const indent = line.match(/^\s*/)[0].length;
     const match = line.trim().match(/^([A-Za-z0-9_.-]+):(?:\s*(.*))?$/);
