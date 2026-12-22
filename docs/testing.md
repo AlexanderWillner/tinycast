@@ -281,7 +281,8 @@ If a change touches anything in the right column, the suite on the left is manda
 | `UninstallCoordinatorTests` | Confirmation, the exact installation quit gate, success and refusal feedback, and busy-state release through recorded effects                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `QuicklinkTests`            | all of `Quicklinks/Model/`, plus editor drafts and placeholder selection                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `QuicklinkCoordinatorTests` | Opening and cancellation, selection fallback, argument prompts and hotkeys, editor navigation and feature gates, the Settings deletion action, literal copy and Finder requests                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `AppleShortcutTests`        | all of `AppleShortcuts/Model/`: the `shortcuts list` parser and entry ids                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `AppleShortcutTests`        | all of `AppleShortcuts/Model/`: the `shortcuts list` parser, entry ids and the run arguments with optional input |
+| `ToolRunnerTests`           | `Updates/Service/ToolRunner.swift`: standard input reaches the tool, and a tool that never reads it cannot SIGPIPE the app |
 | `SnippetsTests`             | Markdown, template expansion, editor and argument drafts, repository races, file watching, keyword listener lifecycle, and private pasteboard delivery                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `NotesTests`                | all of `Notes/Model/` and `Notes/Service/`, including the Markdown parser, edit plans and reveal policy, plus the real fuzzy matcher and signposts                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `NotesEditorTests`          | the Notes editor, rendered and literal, with real TextKit 2 and AppKit editing objects: styling, reveal, layout fragments, keys, chords, clicks beside hidden syntax, checkboxes and links                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -635,6 +636,8 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
   quit Larchcast and Karabiner's own remaps keep working. Remap Caps Lock in Karabiner instead:
   Diagnostics… reports a Karabiner conflict
 - Every binding survives quit and relaunch
+- Bind ⌃↑ while Mission Control also uses ⌃↑, then return from System Settings: only the Larchcast
+  action runs, not Mission Control as well
 - `Enable Commands` off leaves every pane-owned command listed, searchable and firing: Notes,
   Clipboard, Emoji, File Search, Snippets, Quicklinks, Calendar, AI and the two layout commands
 
@@ -686,6 +689,8 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 - Unchecking a row hides it from search, and its hotkey still fires
 - Deleting a shortcut in Shortcuts frees its alias and hotkey on the next launcher open
 - A shortcut that fails shows Larchcast's dialog with the tool's error
+- A selected row shows an optional Input field; text typed there reaches the shortcut, and left blank
+  the shortcut runs with no input
 
 ### File Search
 
@@ -1055,6 +1060,9 @@ Debug answers `larchcast-dev://`; use that scheme for every link below.
   `value={null}` gives the field's empty fallback rather than `null`.
 - Every command under Settings ▸ Extensions has Add Alias, and Record Hotkey when the mode is
   supported; an alias set there finds the command from its start and shows the chip
+- An extension Detail markdown image with `?raycast-width=` wider than the pane scrolls sideways
+  instead of shrinking, while an image with neither width nor height hints still shrinks to fit and
+  is never enlarged
 - Hiding the extension from the launcher, or turning off Show in launcher, dims its alias fields
 
 ### Settings and backup
@@ -1069,7 +1077,8 @@ Debug answers `larchcast-dev://`; use that scheme for every link below.
 - Activity Monitor shows a Larchcast Dev (Settings) row while Settings is open, and it is gone a moment
   after the window closes; the main app's own footprint stays flat after visiting every pane
 - Settings comes to the front from the menu bar, ⌘, in the palette, the launcher's Settings command,
-  About, `larchcast-dev://settings/<pane>` sent from another app, and the Dock icon's reopen
+  About, `larchcast-dev://settings/<pane>` sent from another app, and the Dock icon's reopen,
+  including while another app is frontmost
 - ⌘Q in Settings closes only Settings; quitting or killing the main app closes Settings too
 - Close Settings and immediately open it on another pane. The new process lands on the requested
   pane. Repeat after saving a shortcut and verify the shortcut is still bound.

@@ -64,6 +64,15 @@ lines in Larchcast's own dialog. A run the user stops at one of the shortcut's o
 Choose from List, say) is silent too: the tool ends it with `Running was cancelled`, a fixed English
 line it never localizes, and the runner treats that as a stop rather than a failure.
 
+### Input
+
+Selecting a row shows one optional **Input** field beside the search field. Neither `shortcuts list`
+nor any public API says which shortcuts read input, so every row has it. A blank field is no input:
+the invocation stays `shortcuts run <uuid>`, so a shortcut that ignores input runs as it always did,
+and a global shortcut has no field and never passes any. Typed text adds `--input-path -` and goes in
+on standard input through `ToolRunner`. `AppleShortcut.invocation` holds that rule, pure, for the
+harness. A deeplink's `arguments` or `fallbackText` fills the same field.
+
 ## Launcher and Settings
 
 `AppEntry.Kind.appleShortcut` is its own section, published right after Quicklinks. It is file-backed
@@ -83,5 +92,6 @@ flags, since running a shortcut the user built grants no permission class. Bindi
 
 ```sh
 xcodebuild test -project Larchcast.xcodeproj -scheme Larchcast -destination "platform=macOS,arch=$(uname -m)" \
-    -derivedDataPath build/DerivedData -quiet -only-testing:LarchcastTests/AppleShortcutTests
+    -derivedDataPath build/DerivedData -quiet -only-testing:LarchcastTests/AppleShortcutTests \
+    -only-testing:LarchcastTests/ToolRunnerTests
 ```
