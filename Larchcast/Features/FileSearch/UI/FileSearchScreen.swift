@@ -141,7 +141,7 @@ enum FileSearchActionsMenu {
                     title: String(localized: "Quick Look"), systemImage: "eye", shortcut: "⌘Y"
                 ) { coordinator.toggleQuickLook(result) }
             ] : []
-        let items =
+        var items =
             [
                 PopoverMenuItem(
                     title: result.isDirectory
@@ -177,6 +177,8 @@ enum FileSearchActionsMenu {
                     shortcut: "⌃X", isDestructive: true
                 ) { coordinator.trash(result) }
             ]
+        let sendToAI = SendToAIActions.menuItems(file: result, core: core)
+        items.insert(contentsOf: sendToAI, at: items.count - 1)
         return PopoverMenuContent(header: result.name, items: items)
     }
 
@@ -193,6 +195,8 @@ enum FileSearchActionsMenu {
         case .pasteFile: coordinator.pasteFile(result)
         // Trashing is undoable, so it asks nothing first, as the clipboard's delete does.
         case .delete: coordinator.trash(result)
+        case .continueInChat:  // Fork: Send to AI
+            return SendToAIActions.send(file: result, core: core)
         default: return false
         }
         return true

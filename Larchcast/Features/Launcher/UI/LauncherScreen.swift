@@ -216,6 +216,12 @@ struct LauncherScreen: PaletteScreen {
                 placement: .afterQuery, onOpenOptions: openArgumentOptions,
                 onSubmit: { activate(at: selection) })
         }
+        if entry.kind == .quickAction {
+            return QuickActionArgumentsAccessory.make(
+                action: customQuickAction(for: entry), vm: vm,
+                metrics: core.settings.interfaceSize.metrics, focus: focus,
+                onOpenOptions: openArgumentOptions, onSubmit: { activate(at: selection) })
+        }
         if entry.kind == .customCommand {
             return CustomCommandArgumentsAccessory.make(
                 command: core.customCommands.command(entryID: entry.id), vm: vm,
@@ -241,6 +247,10 @@ struct LauncherScreen: PaletteScreen {
 
     private func quicklink(for entry: AppEntry) -> Quicklink? {
         Quicklink.id(fromEntryID: entry.id).flatMap(core.quicklinks.quicklink)
+    }
+
+    private func customQuickAction(for entry: AppEntry) -> CustomQuickAction? {
+        CustomQuickAction.id(fromEntryID: entry.id).flatMap(core.customQuickActions.action)
     }
 
     private func entry(at selection: Int) -> AppEntry? {

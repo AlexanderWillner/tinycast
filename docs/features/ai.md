@@ -848,9 +848,10 @@ Grok's `models` output is the catalog, but a signed-out CLI still exits 0 and pr
 `ChatGPTSubscriptionManager` retains its historical type name but now owns only the installed Codex
 app-server lifecycle and discovered account metadata. Production never sets `CODEX_HOME`, so the
 server uses the same login and credential store as the user's normal Codex command. Larchcast supplies
-only a private working directory. The server stops after ten idle minutes, when AI is switched off or
-when the app terminates, and restarts on demand. Account state, model availability and rate-limit
-windows come from the supported app-server protocol. A custom Codex provider can report no account
+only a private working directory. The server stops after ten idle minutes, after a check with no
+active turn, when AI is switched off or when the app terminates, and restarts on demand. Account
+state, model availability and rate-limit windows come from the supported app-server protocol. A
+custom Codex provider can report no account
 and `requiresOpenaiAuth: false`; Larchcast then loads its models and runs turns without inventing an
 account or asking for `codex login`. A missing or true flag still requires sign-in. A running server
 rereads `config.toml` at every `account/read`, but Larchcast keeps what a check found, account or
@@ -860,8 +861,9 @@ nothing to run on leaves Codex signed out and stops the server, as a check does.
 MCP is the one thing about that server that is fixed at `exec`: its overrides and its environment
 both are, so `CodexAppServerClient` remembers the list it was launched with and relaunches when the
 next turn wants a different one: a server added or removed, or an OAuth token refreshed. A check
-is not a turn and keeps whatever is already running. The account survives the relaunch because it
-was never the process's to begin with. See [MCP](mcp.md) for what goes on the launch line.
+is not a turn: it keeps an active turn's server and otherwise stops the server once the check has
+read its account, models and limits. The account survives the relaunch because it was never the
+process's to begin with. See [MCP](mcp.md) for what goes on the launch line.
 
 Stdin writes run on a serial queue so a blocked server leaves the UI and request timeouts responsive.
 Cancelling, timing out or stopping a request releases its queued payload before the write begins.

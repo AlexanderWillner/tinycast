@@ -851,14 +851,25 @@ on a paused stream still schedules the final `end` when draining to EOF; `_pull`
 non-positive `highWaterMark` as one byte instead of deadlocking; and `stream.pipeline`/`pipe` work
 across those shapes. The `got` fixture in `Scripts/raycast-runtime/fixtures.mjs` pins each one.
 
+Runtime fixes ported through Redcast cover extensions that bundle Google auth and `undici`.
+`querystring.stringify` now coerces `undefined`, `null`, non-finite numbers and booleans like
+Node, so a missing OAuth client secret is sent as an empty value rather than `undefined`.
+`buffer` re-exports `Blob` and `File` for `undici` to subclass at load time, and a global undici
+dispatcher replays requests through the fetch bridge and reports the response through undici's
+handler, including aborts. `stream` answers `isDisturbed`, `isErrored` and `isReadable` for the
+same bundle. `Scripts/raycast-runtime/fork-fixtures.mjs` pins the coercion, buffer exports,
+dispatcher callbacks, aborts and stream probes.
+
 **AI**: `AI.ask` streams on the user's own Settings → AI routes; `AI.Model` is generated from
 `@raycast/api`'s types with a name-to-route fallback, `canAccess(AI)` follows `aiEnabled` and a
 resolvable selection, and `AI.Creativity` is a 0–2 temperature (Anthropic halves it to its 0–1
 scale; a route that rejects temperature is retried once without it). `AI.ask` throws the localized
 off sentence when AI is off or has no route, and an abort rejects with `AbortError`. No provider
 key leaves through the extension host to an upstream server: requests use the configured AI
-connections and the bridge's streaming host call. `ai-fixtures.mjs` pins `canAccess`, streaming,
-abort, host failures and the `useAI` hook.
+connections and the bridge's streaming host call. Settings → Extensions → AI adds the switch,
+per-extension consent, requested-model routing and rate limit described in
+[Extension AI](extension-ai.md). `ai-fixtures.mjs` pins `canAccess`, streaming, abort, host
+failures, `experimental_decide` and the `useAI` hook.
 
 **WebSockets**: `WebSocket` is a global backed by `URLSessionWebSocketTask`. Swift owns the wire and
 the framing, and JS reads a socket by keeping one `receive` call outstanding, so an inbound message
