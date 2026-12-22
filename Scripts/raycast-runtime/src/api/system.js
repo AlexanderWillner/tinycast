@@ -229,6 +229,14 @@ export function openWith(path) {
   return hostCall("system", "openWith", [String(path)]);
 }
 
+export function createQuicklink(quicklink) {
+  return hostCall("action", "createQuicklink", [quicklink ?? {}]);
+}
+
+export function toggleQuickLook(path, title) {
+  return hostCall("action", "toggleQuickLook", [String(path), title ?? null]);
+}
+
 export function trash(paths) {
   return hostCall("system", "trash", [(Array.isArray(paths) ? paths : [paths]).map(String)]);
 }

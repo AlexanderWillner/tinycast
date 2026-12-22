@@ -1086,6 +1086,20 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
             configuration: NSWorkspace.OpenConfiguration(), completionHandler: nil)
     }
 
+    func createQuicklink(
+        name: String, link: String, application: RenderValue?, icon: RenderValue?
+    ) throws {
+        guard let coordinator else {
+            throw ExtensionHostError.unsupported("Quicklink creation is unavailable")
+        }
+        try coordinator.createExtensionQuicklink(
+            name: name, link: link, application: application, icon: icon)
+    }
+
+    func toggleQuickLook(path: String, title: String?) {
+        coordinator?.toggleExtensionQuickLook(path: path, title: title)
+    }
+
     /// `launchCommand` from a running command: same extension unless it names another.
     func launch(
         command name: String, extensionName: String?, arguments: [String: String],

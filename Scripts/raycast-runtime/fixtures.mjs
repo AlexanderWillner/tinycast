@@ -2405,6 +2405,70 @@ export async function runFixtures() {
       JSON.stringify(results));
   });
 
+  let quickLookCall = null;
+  await run("ToggleQuickLook reads the item's quickLook prop", `
+    import { Action, ActionPanel, List } from "@raycast/api";
+
+    export default function Command() {
+      return (
+        <List>
+          <List.Item
+            title="Photo"
+            quickLook={{ path: "/tmp/photo.png", name: "Photo" }}
+            actions={<ActionPanel><Action.ToggleQuickLook /></ActionPanel>}
+          />
+        </List>
+      );
+    }
+  `, "view", async (harness) => {
+    const action = findNode(harness.state.trees.at(-1), "Action");
+    check("ToggleQuickLook renders a dispatchable action", action?.props.title === "Quick Look" && Boolean(action?.props.onAction?.$fn), JSON.stringify(action));
+    harness.dispatch("s1", action.props.onAction.$fn);
+    await wait();
+    check("ToggleQuickLook sends the item's path and title",
+      quickLookCall?.[0] === "/tmp/photo.png" && quickLookCall?.[1] === "Photo", JSON.stringify(quickLookCall));
+  }, {
+    stubs: { "action.toggleQuickLook": (args) => { quickLookCall = args; return null; } },
+  });
+
+  let quicklinkCall = null;
+  await run("CreateQuicklink sends its prefilled fields", `
+    import { Action, ActionPanel, Icon, List } from "@raycast/api";
+
+    export default function Command() {
+      return (
+        <List>
+          <List.Item
+            title="Search"
+            actions={
+              <ActionPanel>
+                <Action.CreateQuicklink
+                  quicklink={{
+                    name: "Search",
+                    link: "https://example.com/?q={Query}",
+                    application: "Finder",
+                    icon: Icon.Link,
+                  }}
+                />
+              </ActionPanel>
+            }
+          />
+        </List>
+      );
+    }
+  `, "view", async (harness) => {
+    const action = findNode(harness.state.trees.at(-1), "Action");
+    check("CreateQuicklink renders a dispatchable action", action?.props.title === "Create Quicklink" && Boolean(action?.props.onAction?.$fn), JSON.stringify(action));
+    harness.dispatch("s1", action.props.onAction.$fn);
+    await wait();
+    const payload = quicklinkCall?.[0];
+    check("CreateQuicklink sends the prefilled quicklink",
+      payload?.name === "Search" && payload?.link === "https://example.com/?q={Query}" &&
+      payload?.application === "Finder" && payload?.icon === "link-16", JSON.stringify(payload));
+  }, {
+    stubs: { "action.createQuicklink": (args) => { quicklinkCall = args; return null; } },
+  });
+
   console.log("\n▶ Errors surface instead of crashing");
   const harness = createHarness();
   harness.boot(bootConfig());

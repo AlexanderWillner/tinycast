@@ -710,9 +710,9 @@ interval floor instead of sixty.
 `Separator`), `Form` (`TextField`, `PasswordField`, `TextArea`, `Checkbox`, `Dropdown`, `TagPicker`,
 `DatePicker`, `FilePicker`, `Separator`, `Description`), `ActionPanel` (+ `Section`, `Submenu`) and
 `Action` with every convenience variant (`CopyToClipboard`, `Paste`, `OpenInBrowser`, `Open`, `OpenWith`,
-`ShowInFinder`, `Trash`, `Push`, `SubmitForm`, `PickDate`). Deprecated aliases (`ActionPanel.Item`,
-`Form.DropdownItem`, `CopyToClipboardAction`, `ListItem`, `ListSection`, `OpenWithAction`, …) are
-present too: shipped bundles still use them.
+`ShowInFinder`, `Trash`, `Push`, `SubmitForm`, `PickDate`, `CreateQuicklink`, `ToggleQuickLook`).
+Deprecated aliases (`ActionPanel.Item`, `Form.DropdownItem`, `CopyToClipboardAction`, `ListItem`, `ListSection`,
+`OpenWithAction`, …) are present too: shipped bundles still use them.
 
 **APIs**: `Clipboard`, `LocalStorage`, `Cache`, `environment`, `getPreferenceValues`, `showToast`,
 `showHUD`, `confirmAlert`, `closeMainWindow`, `popToRoot`, `clearSearchBar`, `open`, `trash`,
@@ -726,6 +726,15 @@ deprecated `preferences` object in its `{ value }` shape.
 display title, so `raycast://extensions/<handle>/<name>/<command>` links an extension builds itself
 reach Larchcast's handler. `entryPointName`, `entryPointMode`, `entryPointType`, `theme`,
 `launchContext` and `appearance` describe the running command.
+
+**`Action.CreateQuicklink`**: opens `QuicklinkEditorSession` with `name`, `link`, `application` and
+`icon` prefilled from the action's `quicklink` prop. An application may be a bundle identifier, app
+name, path or an `Application` object. The extension screen is released before the editor opens, so
+saving or closing it returns to root search; disabled Quicklinks refuse the action.
+
+**`Action.ToggleQuickLook`**: toggles the system Quick Look panel over the palette for the selected
+`List.Item` or `Grid.Item`'s `quickLook` prop (`path`, optional `name`). An item without `quickLook`
+makes the action a no-op.
 
 **`raycast://` URLs**: extensions address Raycast by scheme; the most common is a bare
 `open("raycast://")` to bring the window back after something stole focus (1Password's auth flow does
