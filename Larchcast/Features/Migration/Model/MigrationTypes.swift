@@ -43,6 +43,9 @@ enum MigrationCapability: String, Codable, CaseIterable, Sendable, Hashable {
     case customCommands
     case dictation
     case autoJoinMeetings
+    case ai
+    case mcp
+    case clipboardTextSearch
 
     var title: String {
         switch self {
@@ -54,6 +57,9 @@ enum MigrationCapability: String, Codable, CaseIterable, Sendable, Hashable {
         case .customCommands: return String(localized: "Custom Commands")
         case .dictation: return String(localized: "Dictation")
         case .autoJoinMeetings: return String(localized: "Auto-join Meetings")
+        case .ai: return String(localized: "AI")
+        case .mcp: return String(localized: "MCP Servers")
+        case .clipboardTextSearch: return String(localized: "Search text in images and PDFs")
         }
     }
 }
@@ -103,6 +109,10 @@ struct MigrationPayload: Sendable {
     var extensions: [MigrationExtension]?
     var capabilitySwitches: Set<MigrationCapability> = []
     var customFolders: MigrationCustomFolders?
+    var extraDefaults: [AppSettingsKey: SettingsStoredValue]?
+    var windowLayouts: [WindowLayout]?
+    var windowRooms: [Room]?
+    var customWindowSizes: [CustomWindowSize]?
     var skipped: [String] = []
     var conflicts: [String] = []
     var keychainItems: [String] = []
@@ -124,8 +134,37 @@ struct MigrationCounts: Codable, Sendable, Equatable {
     var learning = 0
     var hiddenItems = 0
     var pinnedEmoji = 0
+    var windowLayouts = 0
+    var windowRooms = 0
+    var customWindowSizes = 0
 
     var isEmpty: Bool { self == MigrationCounts() }
+}
+
+extension MigrationCounts {
+    /// Older markers predate the window counts; missing keys read as zero instead of forcing a re-run.
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        func count(_ key: CodingKeys) -> Int { (try? values.decodeIfPresent(Int.self, forKey: key)) ?? 0 }
+        settings = count(.settings)
+        hotkeys = count(.hotkeys)
+        favorites = count(.favorites)
+        aliases = count(.aliases)
+        searchScopes = count(.searchScopes)
+        snippets = count(.snippets)
+        notes = count(.notes)
+        clipboard = count(.clipboard)
+        quicklinks = count(.quicklinks)
+        customCommands = count(.customCommands)
+        extensions = count(.extensions)
+        extensionData = count(.extensionData)
+        learning = count(.learning)
+        hiddenItems = count(.hiddenItems)
+        pinnedEmoji = count(.pinnedEmoji)
+        windowLayouts = count(.windowLayouts)
+        windowRooms = count(.windowRooms)
+        customWindowSizes = count(.customWindowSizes)
+    }
 }
 
 /// The merged, still-unapplied result of reading every discovered source.
@@ -249,6 +288,10 @@ extension MigrationPayload {
             counts.settings += [customFolders.snippetsFolder, customFolders.notesFolder]
                 .compactMap { $0 }.count
         }
+        counts.settings += extraDefaults?.count ?? 0
+        counts.windowLayouts = windowLayouts?.count ?? 0
+        counts.windowRooms = windowRooms?.count ?? 0
+        counts.customWindowSizes = customWindowSizes?.count ?? 0
         if let hotkeys {
             counts.hotkeys = hotkeyCount(hotkeys)
         }

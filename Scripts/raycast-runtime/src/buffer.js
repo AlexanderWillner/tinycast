@@ -162,6 +162,23 @@ function writeUIntBEGeneric(buffer, value, offset, byteLength) {
 }
 
 export class Buffer extends Uint8Array {
+  constructor(value, encodingOrOffset, length) {
+    if (value instanceof ArrayBuffer) {
+      const offset = encodingOrOffset ?? 0;
+      super(value, offset, length ?? value.byteLength - offset);
+      return;
+    }
+    if (typeof value === "number") {
+      super(Math.max(0, Math.trunc(value) || 0));
+      return;
+    }
+    if (value === undefined) {
+      super(0);
+      return;
+    }
+    super(Buffer.from(value, encodingOrOffset, length));
+  }
+
   static from(value, encodingOrOffset, length) {
     if (typeof value === "string") return wrap(encode(value, encodingOrOffset));
     if (value instanceof ArrayBuffer) {
@@ -612,4 +629,7 @@ export const bufferModule = {
   kMaxLength: 0x7fffffff,
   isEncoding: (encoding) => Buffer.isEncoding(encoding),
   isBuffer: (value) => Buffer.isBuffer(value),
+  // undici subclasses them as it loads: `class File extends require("buffer").Blob`.
+  Blob: globalThis.Blob,
+  File: globalThis.File,
 };

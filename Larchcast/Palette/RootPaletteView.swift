@@ -592,7 +592,7 @@ struct RootPaletteView: View {
                 if let reorder = movePinnedOrFavorite(1, modifiers: press.modifiers) { return reorder }
                 if vm.isControlListOpen { return .ignored }
                 if menuOpen {
-                    moveMenu(1)
+                    moveMenu(1, toEdge: Self.isCommandOnly(press.modifiers))
                     return .handled
                 }
                 // Marked text owns these keys: an IME drives its candidate window with them.
@@ -614,7 +614,7 @@ struct RootPaletteView: View {
                 if let reorder = movePinnedOrFavorite(-1, modifiers: press.modifiers) { return reorder }
                 if vm.isControlListOpen { return .ignored }
                 if menuOpen {
-                    moveMenu(-1)
+                    moveMenu(-1, toEdge: Self.isCommandOnly(press.modifiers))
                     return .handled
                 }
                 if vm.isComposing { return .ignored }
@@ -960,7 +960,6 @@ struct RootPaletteView: View {
                     action: toggleExtensionSearchAccessory)
             }
             if isCollapsed {
-                RaycastBackupNotice.Pill(readNotice: core.showRaycastBackupNotice)
                 UpdatePill()
             }
             // The slack above and below, so the pill stays concentric with the capsule.
@@ -1112,7 +1111,6 @@ struct RootPaletteView: View {
         HStack(spacing: 0) {
             HStack(spacing: 0) {
                 appMenuButton
-                RaycastBackupNotice.Pill(readNotice: core.showRaycastBackupNotice)
                 UpdatePill()
             }
             .modifier(ExtensionToastSlot(extensions: extensions, showing: vm.mode == .extensionCommand))
@@ -1338,6 +1336,7 @@ struct RootPaletteView: View {
         vm.menuQuery = ""
         // Stated here rather than mirrored later: the window delegate reads it during this turn.
         vm.menuOpen = false
+        core.inlineEntryEditor.end(core: core)
     }
 
     private func openInputOptions(
@@ -1372,6 +1371,7 @@ struct RootPaletteView: View {
     }
 
     private func handleMenuPanelKey(_ event: NSEvent) -> Bool {
+        if core.inlineEntryEditor.handleMenuKey(event, core: core) { return true }
         let modifiers = event.modifierFlags
         let navigationModifiers = modifiers.intersection([.command, .control, .option, .shift])
         if event.charactersIgnoringModifiers == "\u{1B}" {
@@ -1384,11 +1384,11 @@ struct RootPaletteView: View {
             return true
         }
         switch event.specialKey {
-        case .some(.downArrow) where navigationModifiers.isEmpty:
-            moveMenu(1)
+        case .some(.downArrow) where navigationModifiers.isEmpty || navigationModifiers == .command:
+            moveMenu(1, toEdge: navigationModifiers == .command)
             return true
-        case .some(.upArrow) where navigationModifiers.isEmpty:
-            moveMenu(-1)
+        case .some(.upArrow) where navigationModifiers.isEmpty || navigationModifiers == .command:
+            moveMenu(-1, toEdge: navigationModifiers == .command)
             return true
         case .some(.carriageReturn), .some(.enter):
             let screen = screen
@@ -1560,10 +1560,18 @@ struct RootPaletteView: View {
         return .handled
     }
 
-    private func moveMenu(_ delta: Int) {
+    private func moveMenu(_ delta: Int, toEdge: Bool = false) {
         guard let content = menuContent else { return }
+        let rows = 0..<content.rowCount
+        if toEdge {
+            let edge =
+                delta > 0
+                ? rows.last(where: content.isSelectable) : rows.first(where: content.isSelectable)
+            if let edge { menuSelection = edge }
+            return
+        }
         var row = menuSelection + delta
-        while (0..<content.rowCount).contains(row) {
+        while rows.contains(row) {
             if content.isSelectable(row) {
                 menuSelection = row
                 return
@@ -1572,9 +1580,15 @@ struct RootPaletteView: View {
         }
     }
 
+    /// Arrow presses also carry `.numericPad`, so compare only the chord keys.
+    private static func isCommandOnly(_ modifiers: SwiftUI.EventModifiers) -> Bool {
+        modifiers.intersection([.command, .control, .option, .shift]) == .command
+    }
+
     private func activateMenuItem(_ index: Int) {
         guard let content = menuContent, (0..<content.rowCount).contains(index) else { return }
         guard content.isSelectable(index) else { return }
+        if content.keepsOpen(index) { return content.activate(index) }
         if openMenu == .snippetTags {
             content.activate(index)
             return

@@ -35,18 +35,14 @@ struct DialogView: View {
                     DialogSymbol(name: symbol, tone: request.tone)
                 }
 
-                if case .raycastBackup(let height) = request.accessory {
-                    RaycastBackupNotice(title: request.title, screenHeight: height)
-                } else {
-                    VStack(alignment: .leading, spacing: metrics.spacing.sm) {
-                        Text(request.title)
-                            .font(metrics.typography.panelTitle)
-                        if let message = request.message {
-                            Text(message)
-                                .font(metrics.typography.rowTitle)
-                                .foregroundStyle(Theme.Colors.textSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                VStack(alignment: .leading, spacing: metrics.spacing.sm) {
+                    Text(request.title)
+                        .font(metrics.typography.panelTitle)
+                    if let message = request.message {
+                        Text(message)
+                            .font(metrics.typography.rowTitle)
+                            .foregroundStyle(Theme.Colors.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
 
@@ -56,7 +52,7 @@ struct DialogView: View {
                     SnippetArgumentFields(
                         state: arguments, onSubmit: { onChoose(request.defaultIndex) })
                 case .clipboardText(let state): ClipboardEditField(state: state)
-                case nil, .raycastBackup: EmptyView()
+                case nil: EmptyView()
                 }
             }
             .padding(.horizontal, metrics.spacing.xs)
@@ -89,10 +85,7 @@ struct DialogView: View {
 
     /// AppKit gives first focus to the leading key view, but the ring must sit on ↵'s button.
     private func redirectFirstFocus(_ action: Int?) {
-        guard action != nil, !tookFirstFocus else { return }
-        if let accessory = request.accessory {
-            guard case .raycastBackup = accessory else { return }
-        }
+        guard action != nil, !tookFirstFocus, request.accessory == nil else { return }
         tookFirstFocus = true
         focusedAction = request.defaultIndex
     }
@@ -103,23 +96,14 @@ struct DialogView: View {
 
     private func actionButtons(singleLine: Bool) -> some View {
         ForEach(visualOrder, id: \.self) { index in
-            if case .raycastBackup = request.accessory,
-                index == RaycastBackupNotice.Choice.gotIt.rawValue
-            {
-                RaycastBackupNotice.GotItButton(
-                    title: request.actions[index].title, singleLine: singleLine
-                ) { onChoose(index) }
-                .focused($focusedAction, equals: index)
-            } else {
-                DialogButton(
-                    action: request.actions[index],
-                    isDefault: index == request.defaultIndex,
-                    shortcut: shortcut(for: index),
-                    singleLine: singleLine,
-                    onActivate: { onChoose(index) }
-                )
-                .focused($focusedAction, equals: index)
-            }
+            DialogButton(
+                action: request.actions[index],
+                isDefault: index == request.defaultIndex,
+                shortcut: shortcut(for: index),
+                singleLine: singleLine,
+                onActivate: { onChoose(index) }
+            )
+            .focused($focusedAction, equals: index)
         }
     }
 

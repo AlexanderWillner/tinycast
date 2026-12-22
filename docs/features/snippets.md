@@ -120,7 +120,8 @@ lines, CR/LF choices, Unicode, and later lines containing `---` are preserved ex
 ## Template tokens
 
 The template engine is **shared with [Quicklinks](quicklinks.md#placeholders)**, which expands a bare
-string rather than a snippet record and asks for automatic percent-encoding. It is Foundation-only and
+string rather than a snippet record and asks for automatic percent-encoding, and with custom
+[Quick Actions](quick-actions.md#placeholders), whose prompts expand the same way. It is Foundation-only and
 receives one captured expansion context: clipboard
 history, selected text, clock, calendar, locale, time zone, and a UUID source. Everything the engine
 needs is injected, so the whole placeholder surface is covered by `SnippetsTests`. If arguments
@@ -359,7 +360,7 @@ The listener never prompts for control of a target.
 2. The keyword is not at the caret yet → wait, up to 40 ms. Never arrives → events. Wrong → refuse.
 3. Write over Accessibility, read the value back. Matches → done. Unchanged → events. Moved some
    other way → refuse.
-4. Events: delete the keyword, then paste (long or multiline) or type in four-unit keystrokes.
+4. Events: delete the keyword, then paste its expansion in one operation.
 5. Nothing landed → say so.
 
 **Rule 1: a renderer's Accessibility surface is not authoritative.** Chromium and Monaco publish
@@ -384,7 +385,9 @@ we did not write is `.rejected`, because events would then edit a document we ca
 
 **Rule 4** keeps the same permission, consent, Secure Event Input, target-app and cancellation gates.
 The fallback deletes the keyword first, waits for deletion to settle, then inserts the expansion.
-Short single-line expansions of at most 100 characters use Unicode keyboard events.
+For a nonempty keyword expansion the clipboard loan must succeed before deletion starts.
+An empty expansion only deletes the keyword. Without a keyword to replace, short single-line
+expansions of at most 100 characters use Unicode keyboard events.
 
 **A Unicode keystroke carries at most four UTF-16 units.** Blink stores one key event's text in a
 fixed `WebKeyboardEvent::kTextLengthCap` array, so a Chromium target (Brave, Chrome, Electron, VS
@@ -393,7 +396,7 @@ splits the text into four-unit keystrokes on scalar boundaries, because a lone s
 text and a scalar never exceeds four units on its own. The chunks post through the same spaced,
 re-gated loop the deletions use, so a target that goes away mid-word stops the rest.
 
-Longer or multiline fallback text uses a temporary paste. Larchcast snapshots every item, type and data
+Temporary pastes use a clipboard loan. Larchcast snapshots every item, type and data
 payload, then **lends a board holding nothing but the expansion** (one item carrying the plain text
 and Larchcast's own marker type) and restores by rewriting the snapshot whole.
 

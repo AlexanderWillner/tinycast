@@ -31,15 +31,21 @@ final class FavoritesStore {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        keys = defaults.stringArray(forKey: Self.defaultsKey) ?? []
+        keys = Self.uniqueKeys(defaults.stringArray(forKey: Self.defaultsKey) ?? [])
     }
 
     /// Adopts what another process stored, without writing it back.
     func reload() {
-        let stored = defaults.stringArray(forKey: Self.defaultsKey) ?? []
+        let stored = Self.uniqueKeys(defaults.stringArray(forKey: Self.defaultsKey) ?? [])
         guard stored != keys else { return }
         keys = stored
         revision &+= 1
+    }
+
+    /// Restored arrays can repeat a key; one favorite is one row and one chord.
+    private static func uniqueKeys(_ keys: [String]) -> [String] {
+        var seen = Set<String>()
+        return keys.filter { seen.insert($0).inserted }
     }
 
     func isFavorite(_ file: FileSearchResult) -> Bool { keys.contains(file.favoriteKey) }
@@ -56,7 +62,7 @@ final class FavoritesStore {
     }
 
     func replace(keys newKeys: [String]) {
-        keys = newKeys
+        keys = Self.uniqueKeys(newKeys)
         commit()
     }
 

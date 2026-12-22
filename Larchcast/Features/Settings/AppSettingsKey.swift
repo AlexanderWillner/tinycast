@@ -1,7 +1,7 @@
 import Foundation
 
 /// The UserDefaults keys `AppSettings` owns; `CaseIterable` so a suite enumerates them.
-enum AppSettingsKey: String, CaseIterable {
+enum AppSettingsKey: String, CaseIterable, Sendable {
     // Every raw value is spelled out so renaming a case can never rename a persisted key.
     case clipboardEnabled = "clipboardEnabled"
     case clipboardTextSearchEnabled = "clipboardTextSearchEnabled"
@@ -19,6 +19,7 @@ enum AppSettingsKey: String, CaseIterable {
     case automaticallyCheckForUpdates = "automaticallyCheckForUpdates"
     case popToRootTimeout = "popToRootTimeout"
     case escapeKeyBehavior = "escapeKeyBehavior"
+    case numberShortcutsOpenItems = "numberShortcutsOpenItems"
     case appearance = "appearance"
     case language = "AppleLanguages"
     case calcNumberStyle = "calculatorNumberStyle"
@@ -76,6 +77,10 @@ enum AppSettingsKey: String, CaseIterable {
     case extensionsShowInLauncher = "extensionsShowInLauncher"
     case extensionPackageManager = "extensionPackageManager"
     case extensionCustomSearchPaths = "extensionCustomSearchPaths"
+    case extensionsAIEnabled = "extensionsAIEnabled"
+    case extensionsAIHonorsModels = "extensionsAIHonorsModels"
+    case extensionsAIModel = "extensionsAIModel"
+    case extensionsAIGrants = "extensionsAIGrants"
     case calendarEnabled = "calendarEnabled"
     case calendarShowInLauncher = "calendarShowInLauncher"
     case calendarLauncherLimit = "calendarLauncherLimit"

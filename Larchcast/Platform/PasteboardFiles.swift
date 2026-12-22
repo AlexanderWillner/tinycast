@@ -11,6 +11,20 @@ enum PasteboardFiles {
         pasteboard.setString(url.path, forType: .string)
     }
 
+    /// The first file URL on the board, as extensions receive it in `Clipboard.read()`.
+    static func firstURL(on pasteboard: NSPasteboard) -> URL? {
+        for item in pasteboard.pasteboardItems ?? [] {
+            if let url = url(from: item) { return url }
+        }
+        return nil
+    }
+
+    /// Resolves a clipboard file value, which may be a path or a percent-encoded file URL.
+    static func fileURL(for value: String) -> URL {
+        if let url = URL(string: value), url.isFileURL { return url }
+        return URL(fileURLWithPath: (value as NSString).expandingTildeInPath)
+    }
+
     /// Empty when the board names no file, so a caller falls through to text or bytes.
     static func urls(on pasteboard: NSPasteboard) -> [URL] {
         urls(on: pasteboard, limit: .max) { _ in true }

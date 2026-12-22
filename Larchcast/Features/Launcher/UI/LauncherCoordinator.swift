@@ -90,7 +90,7 @@ final class LauncherCoordinator {
                 return
             }
             guard let id = CustomQuickAction.id(fromEntryID: app.id) else { return }
-            core.quickActionCoordinator.run(id: id)
+            core.quickActionCoordinator.run(id: id, values: arguments)
             return
         }
         if app.kind == .customCommand {
@@ -142,7 +142,8 @@ final class LauncherCoordinator {
         }
         if app.kind == .appleShortcut {
             guard let id = AppleShortcut.id(fromEntryID: app.id) else { return }
-            core.appleShortcutCoordinator.run(id: id)
+            core.appleShortcutCoordinator.run(
+                id: id, input: arguments[AppleShortcut.inputFieldID])
             return
         }
         let previous = windowController.previousTarget
@@ -305,9 +306,16 @@ final class LauncherCoordinator {
             guard let quicklink = Quicklink.id(fromEntryID: entry.id).flatMap(core.quicklinks.quicklink)
             else { return [:] }
             return QuicklinkArgumentsAccessory.values(for: quicklink, vm: palette)
+        case .quickAction:
+            guard let action = CustomQuickAction.id(fromEntryID: entry.id)
+                .flatMap(core.customQuickActions.action)
+            else { return [:] }
+            return QuickActionArgumentsAccessory.values(for: action, vm: palette)
         case .customCommand:
             guard let command = core.customCommands.command(entryID: entry.id) else { return [:] }
             return CustomCommandArgumentsAccessory.values(for: command, vm: palette)
+        case .appleShortcut:
+            return AppleShortcutArgumentsAccessory.values(forEntryID: entry.id, vm: palette)
         default:
             var values: [String: String] = [:]
             for argument in extensionCoordinator.commandArguments(for: entry) ?? [] {

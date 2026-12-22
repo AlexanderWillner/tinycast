@@ -82,8 +82,10 @@ work is not in the interpreter, it's in the `@raycast/api` shim and the Node sur
 same either way. A bare `JSContext` has the full modern language (checked: `Object.groupBy`,
 `Array.fromAsync`, `Intl`, lookbehind regex) and nothing else, so the runtime supplies `console`,
 timers, `fetch`, `URL`, `URLSearchParams`, `Blob`/`File`/`FormData`, `DOMException`,
-`TextEncoder`/`TextDecoder`, `AbortController`, `Event`/`EventTarget`, `MessageChannel`/`MessagePort`,
+`TextEncoder`/`TextDecoder`/`TextDecoderStream`, `AbortController`, `Event`/`EventTarget`, `MessageChannel`/`MessagePort`,
 `atob`/`btoa`, `ReadableStream`/`WritableStream`/`TransformStream` and `structuredClone` itself.
+`TextDecoder` and `TextDecoderStream` carry incomplete UTF-8 sequences across chunks; `structuredClone`
+clones dates, regular expressions, maps, sets, typed arrays and cycles instead of a JSON round trip.
 
 ## The JS runtime
 
@@ -104,6 +106,10 @@ same arrangement as `EmojiData.generated.swift`: building Larchcast never needs 
 | `src/dgram.js`                                   | a UDP socket that answers one thing: an mDNS lookup of a `.local` name                                                 |
 | `src/net.js`                                     | a TCP client socket (`Socket`, `createConnection`) plus the pure address helpers                                       |
 | `src/url.js`, `src/punycode.js`, `src/buffer.js` | web/Node primitives JavaScriptCore lacks                                                                               |
+
+Launching the app disables JavaScriptCore's concurrent JIT (`JSC_useConcurrentJIT=false`): each retired
+JIT worker thread leaves a 512 KB arena behind, which accumulates when extension commands discard
+and recreate their context.
 
 Two host-call flavours:
 
@@ -286,7 +292,8 @@ screens hold (see [palette.md](palette.md)).
   and inline images) with `AttributedString` handling inline styling, plus `Detail.Metadata`, a
   sidebar on a Detail screen, appended below the markdown in a `List`'s detail pane. An image
   draws at its own size, shrunk to fit the pane and never enlarged, unless `?raycast-width=` /
-  `?raycast-height=` on its URL, read by `ExtensionImageSize`, size it. A rowless Detail's screen
+  `?raycast-height=` on its URL, read by `ExtensionImageSize`, size it. An asked-for width wider
+  than the pane is kept and scrolls sideways, so a long chart stays legible. A rowless Detail's screen
   actions remain available through the primary ⏎ action and the ⌘K Actions panel.
 - **Appearance**: `environment.appearance` reports the real one, so an extension that branches on it
   is told the truth. It is an injected field on `ExtensionLaunchContext` (a `Model/` type owns no
@@ -324,7 +331,10 @@ screens hold (see [palette.md](palette.md)).
   never repeats an activation or submission. Space or ↵ toggles a checkbox and opens a file picker,
   ←/→ step a dropdown's value and a tag picker's chips, and a text area keeps ↑/↓ for its own lines so
   only ⇥ leaves it. A field marked `autoFocus`
-  is where the form opens, otherwise the first one. While a control holds focus
+  is where the form opens, otherwise the first one; the form re-states that focus after the first layout,
+  because SwiftUI drops a focus value set before the field's binding mounts. A supplied `value` of
+  `null` behaves like an absent value, so the field takes its fallback (`""`, `false`, or `[]`);
+  a date picker keeps `null` as No Date. While a control holds focus
   `PaletteState.isEditingField` is set, which is what keeps a bare backspace deleting text rather
   than backing out of the command. The footer's Actions half is drawn only when the panel holds more
   than the one action the ⌘↵ pill already runs, so a plain Submit-only form shows just the pill.
@@ -713,7 +723,9 @@ interval floor instead of sixty.
 `ShowInFinder`, `Trash`, `Push`, `SubmitForm`, `PickDate`). Deprecated aliases (`ActionPanel.Item`,
 `Form.DropdownItem`, `CopyToClipboardAction`, …) are present too: shipped bundles still use them.
 
-**APIs**: `Clipboard`, `LocalStorage`, `Cache`, `environment`, `getPreferenceValues`, `showToast`,
+**APIs**: `Clipboard` (`read()` reports the first file as a percent-encoded `file://` URL in `file`,
+and `copy`/`paste` accept a path or that URL),
+`LocalStorage`, `Cache`, `environment`, `getPreferenceValues`, `showToast`,
 `showHUD`, `confirmAlert`, `closeMainWindow`, `popToRoot`, `clearSearchBar`, `open`, `trash`,
 `showInFinder`, `getApplications`, `getDefaultApplication`, `getFrontmostApplication`,
 `getSelectedText`, `getSelectedFinderItems`, `launchCommand`, `updateCommandMetadata`,
@@ -764,6 +776,8 @@ out a real `AsyncLocalStorage` and `AsyncResource` rather than a stub for the sa
 extends the latter at module scope, and running the callback in place is the whole of it here.
 
 `Buffer.allocUnsafeSlow` uses the same zero-filled, independent allocation as `allocUnsafe`.
+The legacy `new Buffer(string, encoding)` and `new Buffer(size)` forms decode and allocate like
+`Buffer.from` and `Buffer.alloc`; an empty HMAC key still runs HMAC rather than falling back to a hash.
 Its presence lets bundled `safe-buffer` select the modern Buffer API rather than calling the class
 as a legacy function. `EventEmitter.once` passes the emitter as the listener's receiver, like `on`,
 and removes the listener before invoking it; bundled duplex streams rely on that receiver at `end`.
@@ -837,14 +851,25 @@ on a paused stream still schedules the final `end` when draining to EOF; `_pull`
 non-positive `highWaterMark` as one byte instead of deadlocking; and `stream.pipeline`/`pipe` work
 across those shapes. The `got` fixture in `Scripts/raycast-runtime/fixtures.mjs` pins each one.
 
+Runtime fixes ported through Redcast cover extensions that bundle Google auth and `undici`.
+`querystring.stringify` now coerces `undefined`, `null`, non-finite numbers and booleans like
+Node, so a missing OAuth client secret is sent as an empty value rather than `undefined`.
+`buffer` re-exports `Blob` and `File` for `undici` to subclass at load time, and a global undici
+dispatcher replays requests through the fetch bridge and reports the response through undici's
+handler, including aborts. `stream` answers `isDisturbed`, `isErrored` and `isReadable` for the
+same bundle. `Scripts/raycast-runtime/fork-fixtures.mjs` pins the coercion, buffer exports,
+dispatcher callbacks, aborts and stream probes.
+
 **AI**: `AI.ask` streams on the user's own Settings → AI routes; `AI.Model` is generated from
 `@raycast/api`'s types with a name-to-route fallback, `canAccess(AI)` follows `aiEnabled` and a
 resolvable selection, and `AI.Creativity` is a 0–2 temperature (Anthropic halves it to its 0–1
 scale; a route that rejects temperature is retried once without it). `AI.ask` throws the localized
 off sentence when AI is off or has no route, and an abort rejects with `AbortError`. No provider
 key leaves through the extension host to an upstream server: requests use the configured AI
-connections and the bridge's streaming host call. `ai-fixtures.mjs` pins `canAccess`, streaming,
-abort, host failures and the `useAI` hook.
+connections and the bridge's streaming host call. Settings → Extensions → AI adds the switch,
+per-extension consent, requested-model routing and rate limit described in
+[Extension AI](extension-ai.md). `ai-fixtures.mjs` pins `canAccess`, streaming, abort, host
+failures, `experimental_decide` and the `useAI` hook.
 
 **WebSockets**: `WebSocket` is a global backed by `URLSessionWebSocketTask`. Swift owns the wire and
 the framing, and JS reads a socket by keeping one `receive` call outstanding, so an inbound message

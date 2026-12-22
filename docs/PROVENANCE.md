@@ -34,7 +34,8 @@ app and are not removed from source distributions.
 ## Ported PRs and work queue credit
 
 The work queue comes from the pre-migration Larchcast branches and the upstream Tinycast PRs listed
-below. All upstream Tinycast PRs below were checked on 2026-12-19 and are **closed and unmerged**
+below. All upstream Tinycast PRs below were checked on 2026-12-19 (with PRs #1863 and #1941 checked
+on 2026-12-21, and PRs #1873 and #1876 checked on 2026-12-22) and are **closed and unmerged**
 upstream. Port from patches or branches with credit; never merge upstream `main`.
 
 | Source | Author | Title | Planned work | Credit and provenance |
@@ -54,6 +55,37 @@ upstream. Port from patches or branches with credit; never merge upstream `main`
 | [abue-ammar/tinycast#1486](https://github.com/abue-ammar/tinycast/pull/1486) | [@gricials112](https://github.com/gricials112) | Show HUDs from scheduled background extension commands | Part 8 (design call) | Closed unmerged. Credit gricials112; decide and document the HUD behavior. |
 | [abue-ammar/tinycast#1396](https://github.com/abue-ammar/tinycast/pull/1396) | [@domainus](https://github.com/domainus) | Add a native Raycast-style extension store | Part 8 (verify) | Closed unmerged; present in v0.22.0. Credit domainus. Store search stays unofficial. |
 | [abue-ammar/tinycast#1255](https://github.com/abue-ammar/tinycast/pull/1255) | [@abue-ammar](https://github.com/abue-ammar) | Add iCloud Sync | Part 8 (verify; CloudSync disabled in fork) | Closed unmerged; present in v0.22.0 with CloudSync off until an own container exists. Credit Abue Ammar. |
+| [abue-ammar/tinycast#1863](https://github.com/abue-ammar/tinycast/pull/1863) | [@reycn](https://github.com/reycn) | Open launcher rows with ⌘1–9 behind a general toggle | Part 8 | Closed unmerged upstream. Ported as opt-in `numberShortcutsOpenItems`; credit reycn. |
+| [abue-ammar/tinycast#1941](https://github.com/abue-ammar/tinycast/pull/1941) | [@notkainoa](https://github.com/notkainoa) | Actions menu: jump to the first or last action with ⌘↑ and ⌘↓ | Part 8 | Closed unmerged upstream. Ported with credit to notkainoa. |
+| [abue-ammar/tinycast#1873](https://github.com/abue-ammar/tinycast/pull/1873) | [@gillkyle](https://github.com/gillkyle) | Claim every enabled macOS shortcut chord, not only the emoji one | Fork/PR waves | Closed unmerged upstream. Ported with credit to gillkyle. |
+| [abue-ammar/tinycast#1876](https://github.com/abue-ammar/tinycast/pull/1876) | [@xpepper](https://github.com/xpepper) | Pass typed input to Apple Shortcuts from the launcher | Fork/PR waves | Closed unmerged upstream. Ported with credit to xpepper. |
+
+### Fork commits ported
+
+All commits below were read from each fork on 2026-12-22 and adapted to the Larchcast tree; none
+was merged from upstream.
+
+| Source | Author | Change | Credit and provenance |
+| ------ | ------ | ------ | --------------------- |
+| [vacekj/tinycast@011a8e86](https://github.com/vacekj/tinycast/commit/011a8e86) | [@vacekj](https://github.com/vacekj) | Scroll wide extension detail images sideways instead of shrinking them | Credit vacekj; adapted to `ExtensionMarkdownImage` and documented in `docs/features/extensions.md`. |
+| [quguai/tinycast@66d540bc](https://github.com/quguai/tinycast/commit/66d540bc) | [@quguai](https://github.com/quguai) | Paste keyword snippet expansions as a single operation | Credit quguai; pure delivery rules and suite coverage in `TextReplacementPolicy`, docs in `docs/features/snippets.md`. |
+| [luangjokaj/tinycast@5be24075](https://github.com/luangjokaj/tinycast/commit/5be24075) | [@luangjokaj](https://github.com/luangjokaj) | Activate through LaunchServices instead of the deprecated call | Credit luangjokaj; `Platform/AppActivation.swift`, documented in `docs/architecture.md`. |
+| [MJYKIM99/tinycast@28857432](https://github.com/MJYKIM99/tinycast/commit/28857432) | [@MJYKIM99](https://github.com/MJYKIM99) | Allow a Shift chord on a key that types nothing | Credit MJYKIM99; `KeyShortcut` and `HotKeySpelling` rule with tests, documented in `docs/features/hotkeys.md`. |
+
+### Integrated upstream issue and discussion ports
+
+These reports were closed upstream without a fix. Larchcast implemented the fixes from the public
+requests and discussions; the merges credit the original reporters here and in the PR description.
+
+| Source | Author | Fix | Credit and provenance |
+| ------ | ------ | --- | --------------------- |
+| [abue-ammar/tinycast#1898](https://github.com/abue-ammar/tinycast/discussions/1898) | [@JackGallowitz](https://github.com/JackGallowitz) | Form `value={null}` falls back like an unset field | Closed discussion. Credit JackGallowitz. |
+| [abue-ammar/tinycast#1909](https://github.com/abue-ammar/tinycast/discussions/1909) | [@n0nick](https://github.com/n0nick) | Extension form initial focus and hidden-header Tab trap | Closed discussion. Credit n0nick. |
+| [abue-ammar/tinycast#2088](https://github.com/abue-ammar/tinycast/discussions/2088) | [@Muzosh](https://github.com/Muzosh) | Extension forms open with no field focused | Closed discussion. Credit Muzosh. |
+| [abue-ammar/tinycast#1935](https://github.com/abue-ammar/tinycast/discussions/1935) | [@kongkk233](https://github.com/kongkk233) | Add `TextDecoderStream` to the extension runtime | Closed discussion. Credit kongkk233. |
+| [abue-ammar/tinycast#1895](https://github.com/abue-ammar/tinycast/discussions/1895) | [@akaready](https://github.com/akaready) | Legacy `Buffer` constructor and empty HMAC key | Closed discussion. Credit akaready. |
+| [abue-ammar/tinycast#1920](https://github.com/abue-ammar/tinycast/discussions/1920) | [@akaready](https://github.com/akaready) | `Clipboard.read()` file URL and `structuredClone` values | Closed discussion. Credit akaready. |
+| [abue-ammar/tinycast#2137](https://github.com/abue-ammar/tinycast/discussions/2137) | [@afonsojramos](https://github.com/afonsojramos) | Disable concurrent JIT before the extension runtime boots | Closed discussion. Credit afonsojramos. |
 
 ### Pre-migration Larchcast branches
 
@@ -80,6 +112,40 @@ The ready-to-create issue files for these items are in
 repository exists. Decisions, rejected pieces and verification for Part 8 are recorded in
 [`PORTING.md`](PORTING.md).
 
+## Redcast Extension AI ports
+
+| Source | Author | Title | What Larchcast took |
+| ------ | ------ | ----- | ------------------- |
+| [`11c23ca5`](https://github.com/alesha-pro/redcast/commit/11c23ca547918b7f011c27fb208e35c519cc53a5) | Alexey Fateev | Spend extension AI only in a command the user opened | Origin gates and context origin propagation |
+| [`dcce7c09`](https://github.com/alesha-pro/redcast/commit/dcce7c09fbb11fb2b55e86d49bb0b74ff42e113b) | Alexey Fateev | Keep only a chosen answer to an extension's AI question | Per-extension consent and grant store |
+| [`9a221c99`](https://github.com/alesha-pro/redcast/commit/9a221c9938f8761037587b91ee26143a33edbd02) | Alexey Fateev | Honour an extension's requested AI model and creativity | Model routing, creativity levels and dangling-route repair |
+| [`975ecda4`](https://github.com/alesha-pro/redcast/commit/975ecda4c32fa0404dfdbe1b77bfee5e0b44b190) | Alexey Fateev | Let a menu-bar item's action use extension AI | Menu-bar action origin gate |
+| [`01831ac4`](https://github.com/alesha-pro/redcast/commit/01831ac4d0b1b8cb979742434279a128681b0507) | Alexey Fateev | Answer AI.experimental_decide with the extension model | `experimental_decide` and fixtures |
+
+## Redcast priority 2 ports
+
+| Source | Author | Title | What Larchcast took |
+| ------ | ------ | ----- | ------------------- |
+| [`312862d0`](https://github.com/alesha-pro/redcast/commit/312862d0b7a299316ffcd05b506943432abe15f1) | Alexey Fateev | Expand snippet placeholders in custom Quick Action prompts | `QuickActionTemplate`, inline argument fields and placeholder docs/tests |
+| [`19a7c0f2`](https://github.com/alesha-pro/redcast/commit/19a7c0f228c65f65bd480b19566499c01f9b094a) | Alexey Fateev | Continue a Quick Action result in AI Chat | Continue in AI Chat (⌘J), seeded chat and prompt credit |
+| [`3944de40`](https://github.com/alesha-pro/redcast/commit/3944de4074bb45844cb64d14c47b0695c75884b9) | Alexey Fateev | Send a clipboard entry, a file or a dictation to Quick AI with ⌘J | `Features/SendToAI`, Clipboard and File Search hooks; Dictation History hooks omitted because that feature is not in this tree |
+| [`1295b85a`](https://github.com/alesha-pro/redcast/commit/1295b85a38e57b3f1bf5ee9b5be5f6bb182eaa01), [`d9f1d56d`](https://github.com/alesha-pro/redcast/commit/d9f1d56d54953ca9f430969fed231c9d12543885) | Alexey Fateev; upstream credits [subhashjha](https://github.com/subhashjha) and [sermelipharo](https://github.com/sermelipharo) | Change an entry's alias and shortcut from its ⌘K menu; show the recording state | `Features/AliasActions`, inline alias/shortcut editor and recording box |
+
+## Redcast ports
+
+Selected commits from [alesha-pro/redcast](https://github.com/alesha-pro/redcast) by Alexey Fateev
+were ported on 2026-12-22 and adapted to Larchcast's v0.22.0 base. Redcast is an independent
+AGPL-3.0-or-later fork of Tinycast; no Redcast branch or release is merged wholesale.
+
+| Source | Author | Title | What Larchcast took |
+| ------ | ------ | ----- | ------------------- |
+| [`a2e01a8f`](https://github.com/alesha-pro/redcast/commit/a2e01a8fab583fb6e0465ca4ddb085ea1b001324) | Alexey Fateev, from [`sermelipharo/tinycast-space`](https://github.com/sermelipharo/tinycast-space) patch 0004 | Coerce querystring values like Node | `querystring.stringify` coercion and fixture |
+| [`9ea74acf`](https://github.com/alesha-pro/redcast/commit/9ea74acf30ed480a6a00d655e8430d1c847e79a4) | Alexey Fateev, from `sermelipharo/tinycast-space` patch 0008 | Re-export Blob and File from buffer | `buffer` exports for `undici` and fixture |
+| [`490e9f91`](https://github.com/alesha-pro/redcast/commit/490e9f9189c295a01d87d4ac0178b769e372dd73) | Alexey Fateev, from `sermelipharo/tinycast-space` patch 0009 | Send bundled undici requests through the fetch bridge | Dispatcher, stream state probes and fixtures |
+| [`273f1403`](https://github.com/alesha-pro/redcast/commit/273f1403f720348c521ba73a096d59fa91f1939d) | Alexey Fateev | Build a recorder's clear button only under the pointer | `ShortcutRecorder` hover-only button |
+| [`aa967d37`](https://github.com/alesha-pro/redcast/commit/aa967d376742f626f6c832dc253698d46573b91b) | Alexey Fateev | Warn when macOS keeps the modifier tap disabled | `ModifierTapMonitor` warning state |
+| [`7e4e1490`](https://github.com/alesha-pro/redcast/commit/7e4e1490006d7a841bf900dd73d5e6d898e277ce), [`e4147bc0`](https://github.com/alesha-pro/redcast/commit/e4147bc0a600750c8ea9b4ec7ece7d55d1e80208) | Alexey Fateev | Keep the Codex helper up only while it is used; move `ProcessTree` | Stop after a check without an active turn and reap the helper's process tree |
+
 ## Porting rules
 
 - Credit the author by GitHub handle in the PR description, the commit when appropriate, and the
@@ -97,5 +163,6 @@ repository exists. Decisions, rejected pieces and verification for Part 8 are re
 ## Reports and verification
 
 Checked on 2026-12-19: upstream `v0.22.0` at `9b36e135`; the listed upstream PRs (all closed,
-unmerged); the branch tips listed above. Every PR and issue number in this document belongs to the
-repository linked beside it.
+unmerged); the branch tips listed above. Extension issue and discussion ports were checked on
+2026-12-22. Every PR, issue and discussion number in this document belongs to the repository linked
+beside it.

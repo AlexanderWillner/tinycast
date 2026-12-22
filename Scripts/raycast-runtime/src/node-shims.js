@@ -794,6 +794,7 @@ function cryptoError(message, code, ErrorType = Error) {
 class Hash {
   constructor(algorithm, hmacKeyBase64) {
     this._algorithm = String(algorithm).toLowerCase().replace(/-/g, "");
+    this._hmac = hmacKeyBase64 !== undefined;
     this._key = hmacKeyBase64;
     this._chunks = [];
   }
@@ -802,7 +803,7 @@ class Hash {
     return this;
   }
   digest(encoding) {
-    const base64 = hostCallSync("crypto", this._key ? "hmac" : "hash", [
+    const base64 = hostCallSync("crypto", this._hmac ? "hmac" : "hash", [
       this._algorithm,
       bytesToBase64(Buffer.concat(this._chunks)),
       this._key ?? null,
@@ -1657,11 +1658,25 @@ const querystring = {
     return out;
   },
   stringify(object) {
+    // Like Node, so google-auth-library sends `client_secret=` and not `client_secret=undefined`.
+    const coerce = (value) => {
+      switch (typeof value) {
+        case "string":
+          return value;
+        case "number":
+          return Number.isFinite(value) ? String(value) : "";
+        case "bigint":
+        case "boolean":
+          return String(value);
+        default:
+          return "";
+      }
+    };
     const params = new URLSearchParams();
     for (const key of Object.keys(object || {})) {
       const value = object[key];
-      if (Array.isArray(value)) for (const item of value) params.append(key, item);
-      else params.append(key, value);
+      if (Array.isArray(value)) for (const item of value) params.append(key, coerce(item));
+      else params.append(key, coerce(value));
     }
     return params.toString();
   },
@@ -1799,6 +1814,13 @@ const streamModule = unsupportedModule(
   Object.assign(streamClasses.Stream, {
     ...streamClasses,
     getDefaultHighWaterMark: (objectMode) => (objectMode ? 16 : 16 * 1024),
+    // Node's state probes, which undici asks of a body before it reads one.
+    isDisturbed: (s) =>
+      !!(s && (s.disturbed || s.readableDidRead || s.readableAborted
+        || s._readableState?.dataEmitted || s._readableState?.endEmitted)),
+    isErrored: (s) => !!(s && (s.errored || s._readableState?.errored || s._writableState?.errored)),
+    isReadable: (s) =>
+      !!(s && s.readable !== false && !s.destroyed && !s._readableState?.endEmitted),
     pipeline,
     finished,
     promises: { pipeline: (...stages) => pipelinePromise(stages), finished: finishedPromise },

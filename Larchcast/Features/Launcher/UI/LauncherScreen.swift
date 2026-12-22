@@ -216,11 +216,22 @@ struct LauncherScreen: PaletteScreen {
                 placement: .afterQuery, onOpenOptions: openArgumentOptions,
                 onSubmit: { activate(at: selection) })
         }
+        if entry.kind == .quickAction {
+            return QuickActionArgumentsAccessory.make(
+                action: customQuickAction(for: entry), vm: vm,
+                metrics: core.settings.interfaceSize.metrics, focus: focus,
+                onOpenOptions: openArgumentOptions, onSubmit: { activate(at: selection) })
+        }
         if entry.kind == .customCommand {
             return CustomCommandArgumentsAccessory.make(
                 command: core.customCommands.command(entryID: entry.id), vm: vm,
                 metrics: core.settings.interfaceSize.metrics, focus: focus,
                 onSubmit: { activate(at: selection) })
+        }
+        if entry.kind == .appleShortcut {
+            return AppleShortcutArgumentsAccessory.make(
+                entryID: entry.id, vm: vm, metrics: core.settings.interfaceSize.metrics,
+                focus: focus, onSubmit: { activate(at: selection) })
         }
         return ExtensionArgumentsAccessory.make(
             entry: entry, coordinator: core.extensionCoordinator,
@@ -236,6 +247,10 @@ struct LauncherScreen: PaletteScreen {
 
     private func quicklink(for entry: AppEntry) -> Quicklink? {
         Quicklink.id(fromEntryID: entry.id).flatMap(core.quicklinks.quicklink)
+    }
+
+    private func customQuickAction(for entry: AppEntry) -> CustomQuickAction? {
+        CustomQuickAction.id(fromEntryID: entry.id).flatMap(core.customQuickActions.action)
     }
 
     private func entry(at selection: Int) -> AppEntry? {
@@ -346,7 +361,10 @@ struct LauncherScreen: PaletteScreen {
     }
 
     func perform(_ shortcut: PaletteShortcut, at selection: Int) -> Bool {
-        if case .favoriteSlot(let index) = shortcut { return launchFavorite(at: index) }
+        if case .favoriteSlot(let index) = shortcut {
+            return core.settings.numberShortcutsOpenItems
+                ? launchItem(at: index) : launchFavorite(at: index)
+        }
         if case .widgets = row(at: selection) {
             return shortcut == .delete || shortcut == .deleteAll || shortcut == .commandDelete
         }
@@ -445,6 +463,21 @@ struct LauncherScreen: PaletteScreen {
     private func launchFavorite(at index: Int) -> Bool {
         guard pinnedFavorites.indices.contains(index) else { return false }
         activate(at: index + entryStart)
+        return true
+    }
+
+    /// Maps a numbered item slot to its row, skipping the widget row and any lead card.
+    static func itemRow(forSlot index: Int, entryStart: Int, rowCount: Int) -> Int? {
+        let row = index + entryStart
+        guard index >= 0, index < FavoriteSlots.itemCount, row < rowCount else { return nil }
+        return row
+    }
+
+    /// ⌘1–⌘9 with numbered items on — the Nth row below any lead card, which carries no number.
+    private func launchItem(at index: Int) -> Bool {
+        guard let row = Self.itemRow(forSlot: index, entryStart: entryStart, rowCount: rows.count)
+        else { return false }
+        activate(at: row)
         return true
     }
 
@@ -583,7 +616,8 @@ struct LauncherScreen: PaletteScreen {
             },
             onDropped: { core.paletteCoordinator.dragLanded() },
             files: fileSection,
-            fallbacks: fallbackSection
+            fallbacks: fallbackSection,
+            numbersItems: core.settings.numberShortcutsOpenItems
         )
     }
 

@@ -31,6 +31,32 @@ struct AppleShortcutTests {
         #expect(first.name == "Leftover Recipes")
     }
 
+    @Test func anOptionalInputSerializesOnlyWhenNonBlank() throws {
+        let bare = AppleShortcut.invocation(id: volume, input: nil)
+        #expect(bare.arguments == ["run", volume.uuidString])
+        #expect(bare.standardInput == nil)
+        #expect(AppleShortcut.invocation(id: volume, input: " \n") == bare)
+        #expect(AppleShortcut.invocation(id: volume, input: "") == bare)
+
+        let typed = AppleShortcut.invocation(id: volume, input: " 25 ")
+        #expect(typed.arguments == ["run", volume.uuidString, "--input-path", "-"])
+        #expect(typed.standardInput == Data(" 25 ".utf8))
+    }
+
+    @MainActor @Test func theInlineInputFieldReadsAndDropsItsTypedValue() {
+        let entryID = AppleShortcut.entryID(for: volume)
+        let state = PaletteState()
+        #expect(AppleShortcutArgumentsAccessory.values(forEntryID: entryID, vm: state).isEmpty)
+
+        state.commandArguments[PaletteState.argumentKey(entryID, AppleShortcut.inputFieldID)] = "25"
+        #expect(
+            AppleShortcutArgumentsAccessory.values(forEntryID: entryID, vm: state)
+                == [AppleShortcut.inputFieldID: "25"])
+
+        state.commandArguments[PaletteState.argumentKey(entryID, AppleShortcut.inputFieldID)] = " \n"
+        #expect(AppleShortcutArgumentsAccessory.values(forEntryID: entryID, vm: state).isEmpty)
+    }
+
     @Test func parenthesesInsideTheNameSurviveParsing() throws {
         let items = AppleShortcut.parseList("Log (Work) Hours (\(volume.uuidString))")
         let shortcut = try #require(items.first)

@@ -213,12 +213,22 @@ export class WritableStream {
 
   async _push(chunk) {
     if (this._failure) throw this._failure;
-    await this._sink.write?.(chunk, this._controller);
+    try {
+      await this._sink.write?.(chunk, this._controller);
+    } catch (error) {
+      this._fail(error);
+      throw this._failure;
+    }
   }
 
   async close() {
     if (this._failure) throw this._failure;
-    await this._sink.close?.();
+    try {
+      await this._sink.close?.();
+    } catch (error) {
+      this._fail(error);
+      throw this._failure;
+    }
     this._settleClosed();
   }
 
@@ -237,17 +247,34 @@ export class WritableStream {
 export class TransformStream {
   constructor(transformer = {}, _writableStrategy = {}, readableStrategy = {}) {
     let controller;
-    const readable = new ReadableStream({ start: (given) => (controller = given) }, readableStrategy);
+    let writable;
+    const readable = new ReadableStream({
+      start: (given) => (controller = given),
+      cancel: (reason) => writable?.abort(reason).catch(ignore),
+    }, readableStrategy);
     this.readable = readable;
-    this.writable = new WritableStream({
-      write: (chunk) =>
-        transformer.transform ? transformer.transform(chunk, controller) : controller.enqueue(chunk),
+    writable = new WritableStream({
+      write: async (chunk) => {
+        try {
+          if (transformer.transform) await transformer.transform(chunk, controller);
+          else controller.enqueue(chunk);
+        } catch (error) {
+          readable._fail(error);
+          throw error;
+        }
+      },
       close: async () => {
-        await transformer.flush?.(controller);
-        controller.close();
+        try {
+          await transformer.flush?.(controller);
+          controller.close();
+        } catch (error) {
+          readable._fail(error);
+          throw error;
+        }
       },
       abort: (reason) => readable._fail(reason),
     });
+    this.writable = writable;
     Promise.resolve(transformer.start?.(controller)).catch((reason) => readable._fail(reason));
   }
 }

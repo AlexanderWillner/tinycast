@@ -6,10 +6,135 @@ Larchcast is a modified version of **Tinycast** by Abue Ammar. The upstream sour
 preserved in [LICENSE](LICENSE); third-party notices are in [NOTICE.md](NOTICE.md).
 
 **Fork modifications Copyright (C) 2026 Larchcast contributors.**
-**Modification date: 2026-12-20.**
+**Modification date: 2026-12-22.**
 
 Changes are listed newest first. Upstream names and links appear only for attribution and migration.
 The complete path list relative to `v0.22.0` is at the end of this file.
+
+## Extension AI gate and consent
+
+- Ported the extension AI hardening design from Redcast commits `11c23ca5`, `dcce7c09`,
+  `9a221c99`, `975ecda4` and `01831ac4`, adapted to Larchcast's single-call streaming `ai.ask`
+  bridge. Added `Features/ExtensionAI/` (policy, refusal, rate limit, model route, settings store,
+  Settings section, host seam, gate and coordinator), replaced `ExtensionAIBridge`, carried user
+  origin through `ExtensionHostBridge`, `ExtensionManager`, `ExtensionCoordinator` and the
+  menu-bar host, and wired `AppCore`, `AppCore+SettingsProcess`, `ExtensionsSettingsView`,
+  `AppSettings`, `SettingsSearchCatalog` and `SettingsBackupCoverage`.
+- Added the extension AI switches, requested-model choice and grants in `AppSettingsKey`, all
+  excluded from backups and `settings.json`; added `AI.experimental_decide` to the runtime and
+  fixtures; merged the new strings and translations into `Localizable.xcstrings`; rebuilt
+  `Larchcast/Resources/RaycastRuntime.generated.js`.
+- Added `ExtensionAITests` and updated `RaycastAITests`; added `docs/features/extension-ai.md` and
+  updated `docs/README.md`, `docs/features/extensions.md`, `docs/PORTING.md`,
+  `docs/PROVENANCE.md` and `MODIFICATIONS.md`. See `docs/PORTING.md` and
+  `docs/PROVENANCE.md` for commit credits.
+
+## Redcast priority 2
+
+- Ported `312862d0`: custom Quick Action prompts resolve snippet placeholders through
+  `QuickActionTemplate`; required arguments ask in root search through
+  `QuickActionArgumentsAccessory`; selection stays in the user message. Added `QuickActionTests`
+  coverage and updated `docs/features/quick-actions.md` and `docs/features/snippets.md`.
+- Ported `19a7c0f2`: Quick Action results gain Continue in AI Chat (⌘J) through
+  `AIChatState.seed`, `AIChatSurfacesState.openSeededInWindow` and `QuickActionPrompt.chatPrompt`.
+  Updated quick action panel, controller, result view, coordinator and tests.
+- Ported `3944de40` adapted to the present tree: `Features/SendToAI` adds Send to AI and Send to
+  AI Chat to Clipboard History and Search Files; `SendToAITests` and `docs/features/send-to-ai.md`
+  cover the payloads. Dictation History is absent here, so its screen hookup is omitted.
+- Ported `1295b85a` and `d9f1d56d`: `Features/AliasActions` adds in-place Change Alias and Change
+  Shortcut rows to persistent launcher actions, with a recording-state box reading
+  `ShortcutCaptureSession`. Updated `PopoverMenu`, `PaletteScreen`, `RootPaletteView`,
+  `AppActionsMenu`, `AppCore`, tests and `docs/features/alias-actions.md`.
+- Merged new strings and translations into `Localizable.xcstrings`; updated `docs/README.md`,
+  `docs/PORTING.md`, `docs/PROVENANCE.md` and `MODIFICATIONS.md`.
+
+## Redcast ports
+
+- Ported selected Redcast commits into the extension runtime: Node-compatible `querystring.stringify`
+  coercion, `buffer.Blob`/`File` re-exports so `undici` loads, a global undici dispatcher through
+  the fetch bridge, and `stream.isDisturbed`/`isErrored`/`isReadable` probes. Added
+  `Scripts/raycast-runtime/fork-fixtures.mjs` and rebuilt `Larchcast/Resources/RaycastRuntime.generated.js`.
+- Ported the hover-only clear button in `ShortcutRecorder` and the `ModifierTapMonitor` warning
+  while macOS keeps the installed modifier tap disabled.
+- Ported `ProcessTree` for descendant process discovery and reaping; the Codex app-server now stops
+  after a status check with no active turn and reaps its whole process tree on stop. Added
+  `Tests/LarchcastTests/AI/ProcessTreeTests.swift`.
+- Updated `docs/features/extensions.md`, `docs/features/hotkeys.md`, `docs/features/ai.md`,
+  `docs/PROVENANCE.md` and `docs/PORTING.md`. See `docs/PROVENANCE.md` for Redcast and
+  `sermelipharo/tinycast-space` credits.
+## Fork and PR ports
+
+- Ported @vacekj's wide extension Detail image fix
+  ([vacekj/tinycast@011a8e86](https://github.com/vacekj/tinycast/commit/011a8e86)): an image with an
+  explicit `?raycast-width=` wider than the pane scrolls horizontally instead of shrinking.
+- Ported @quguai's keyword snippet paste fix
+  ([quguai/tinycast@66d540bc](https://github.com/quguai/tinycast/commit/66d540bc)): a nonempty keyword
+  expansion requires the clipboard loan before deletion and pastes as one operation; empty and
+  keyword-free expansions keep their old paths. Added pure `TextReplacementPolicy` rules and tests.
+- Ported @gillkyle's exclusive system-chord registration
+  ([abue-ammar/tinycast#1873](https://github.com/abue-ammar/tinycast/pull/1873)): `KeyShortcut` reads
+  enabled system shortcuts, `HotKeyCenter` claims them exclusively with a shared fallback, and cache
+  refresh happens after recording. Added `KeyShortcut.systemShortcuts(in:)` tests.
+- Ported @xpepper's optional Apple Shortcuts input
+  ([abue-ammar/tinycast#1876](https://github.com/abue-ammar/tinycast/pull/1876)): inline **Input**
+  field, `AppleShortcut.invocation`, `AppleShortcutArgumentsAccessory`, deeplink field filling,
+  standard-input support in `ToolRunner`, and tests for invocations and standard input.
+- Ported @luangjokaj's LaunchServices activation fix
+  ([luangjokaj/tinycast@5be24075](https://github.com/luangjokaj/tinycast/commit/5be24075)): new
+  `Platform/AppActivation.swift`; AI Chat, Settings and other titled windows raise to the front even
+  when another app is frontmost. Updated `docs/architecture.md` and the Settings manual check.
+- Ported @MJYKIM99's Shift-on-non-typing-key binding fix
+  ([MJYKIM99/tinycast@28857432](https://github.com/MJYKIM99/tinycast/commit/28857432)): `KeyShortcut`
+  and `HotKeySpelling` accept ⇧ on Space, Return, Tab, arrows and function keys but still refuse
+  ⇧A; added capture and spelling tests and documented what can be bound.
+- Updated `docs/PORTING.md`, `docs/PROVENANCE.md`, `docs/features/extensions.md`,
+  `docs/features/snippets.md`, `docs/features/hotkeys.md`, `docs/features/apple-shortcuts.md`,
+  `docs/testing.md` and `docs/architecture.md`. `Larchcast.xcodeproj` was regenerated with xcodegen
+  for the new `AppleShortcutArgumentsAccessory.swift` and `AppActivation.swift`.
+
+## Extension compatibility fixes
+
+- Fixed Raycast form fields supplied with `value={null}`: the runtime treats `null` as an unset
+  value so each field takes its empty fallback instead of submitting `null`. Fixed form initial
+  focus in `ExtensionFormView` so the first or `autoFocus` field is focused after the delayed
+  SwiftUI binding mounts. Credit upstream discussions #1898 by @JackGallowitz, #1909 by @n0nick and
+  #2088 by @Muzosh; added a runtime fixture and a manual check in `docs/testing.md`.
+- Extended the Raycast runtime for closed upstream reports: `TextDecoder` streaming and
+  `TextDecoderStream` (#1935 by @kongkk233), the legacy `Buffer` constructor and empty-key HMAC
+  (#1895 by @akaready), structured `structuredClone` values and `Clipboard.read()` file URLs
+  (#1920 by @akaready), with JS fixtures, `PasteboardFiles.firstURL`/`fileURL`, a Swift test and
+  rebuilt `Larchcast/Resources/RaycastRuntime.generated.js`.
+- Disabled JavaScriptCore's concurrent JIT at launch before the first extension context to stop
+  retired worker threads leaking 512 KB arenas during background refresh (#2137 by
+  @afonsojramos).
+- Updated `docs/features/extensions.md`, `docs/PORTING.md`, `docs/PROVENANCE.md` and added the
+  upstream credit and visibility rule to `AGENTS.md`.
+
+## Raycast extension notice
+
+- Removed the fork's first-launch Raycast backup notice, its launcher `Notice` pill and the
+  `DialogAccessory.raycastBackup` dialog; `RaycastBackupNotice.swift` became
+  `RaycastMigrationGuide.swift`, keeping the `Migrate to Larchcast` guide in Settings → Extensions
+  without the `Read notice again` button. Automatic first-launch migration and manual Raycast
+  export/extension import remain unchanged.
+
+## Launcher and palette keyboard ports
+
+- Ported the ⌘↑/⌘↓ actions-menu edge jump from upstream Tinycast PR #1941 by @notkainoa:
+  `RootPaletteView.moveMenu` can pick the first or last selectable row from both the AppKit menu
+  panel route and the SwiftUI key route, skipping headers and disabled rows; updated
+  `docs/features/palette.md` and `docs/testing.md`.
+- Ported the opt-in launcher row number shortcuts from upstream Tinycast PR #1863 by @reycn:
+  `Settings → General → Open items with ⌘1–9`, `AppSettings.numberShortcutsOpenItems`,
+  `FavoriteSlots.itemCount`, `LauncherList.itemSlots`, `LauncherScreen.itemRow`/`launchItem`,
+  settings.json binding, backup/migration coverage, `SyncSettingScope`, settings search catalog,
+  localization for all eight languages and feature docs. Removed the request from
+  `docs/not-planned.md`; added `LauncherScreen.itemRow` tests in `PaletteSelectionTests`.
+- Recorded both ports in `docs/PROVENANCE.md` and `docs/PORTING.md`.
+- Added a search alias so `Internet Sharing` finds the Sharing System Settings pane
+  (`SettingsPaneScanner.searchAliases`), addressing upstream discussion #1964.
+- Collapsed duplicate favorite keys on load, reload and replace so restored favorites cannot
+  create duplicate rows or mismatched ⌘-digit badges.
 
 ## Automatic first-launch migration
 
@@ -47,6 +172,15 @@ The complete path list relative to `v0.22.0` is at the end of this file.
   secret reads, source preservation and extension data adoption. Updated `docs/MIGRATION.md`,
   `README.md`, `PRIVACY.md`, `docs/INSTALL.md` and the in-app migration notice; updated
   `Localizable.xcstrings` for all eight languages.
+
+- Expanded Tinycast and Pipcast migration to read every preference from their UserDefaults plist
+  even when `settings.json` was never enabled, including AI, dictation, quick action, MCP metadata,
+  widget and palette preferences, extension paths, and window layouts, rooms and custom sizes
+  (`MigrationLiveDefaults`, `SettingsStoredValue`). Added AI, MCP and clipboard text search to the
+  single confirmation gate, exported window libraries from legacy backups instead of skipping them,
+  and updated onboarding to name discovered sources and hide the manual Raycast picker when an
+  automatic source exists. Added `MigrationTests+Preferences.swift` and updated
+  `docs/MIGRATION.md` and `Localizable.xcstrings`.
 
 ## Feature queue ports and verification
 
@@ -508,6 +642,7 @@ R100	Tinycast/Features/AI/Service/OpenCodeCatalogService.swift	Larchcast/Feature
 R098	Tinycast/Features/AI/Service/OpenCodeMCPBridge.swift	Larchcast/Features/AI/Service/OpenCodeMCPBridge.swift
 R100	Tinycast/Features/AI/Service/OpenCodeServer.swift	Larchcast/Features/AI/Service/OpenCodeServer.swift
 R100	Tinycast/Features/AI/Service/PlanUsageMonitor.swift	Larchcast/Features/AI/Service/PlanUsageMonitor.swift
+A	Larchcast/Features/AI/Service/ProcessTree.swift
 R100	Tinycast/Features/AI/Settings/AIConnectionEditorPanel.swift	Larchcast/Features/AI/Settings/AIConnectionEditorPanel.swift
 R100	Tinycast/Features/AI/Settings/AIModelChecklist.swift	Larchcast/Features/AI/Settings/AIModelChecklist.swift
 R100	Tinycast/Features/AI/Settings/AIModelSelectionRows.swift	Larchcast/Features/AI/Settings/AIModelSelectionRows.swift
@@ -555,9 +690,12 @@ R100	Tinycast/Features/AI/UI/PlanUsageLevel+Tint.swift	Larchcast/Features/AI/UI/
 R100	Tinycast/Features/AI/UI/PlanUsageMenuBarController.swift	Larchcast/Features/AI/UI/PlanUsageMenuBarController.swift
 R100	Tinycast/Features/AI/UI/PlanUsageSection.swift	Larchcast/Features/AI/UI/PlanUsageSection.swift
 R100	Tinycast/Features/AI/UI/QuickAICoordinator.swift	Larchcast/Features/AI/UI/QuickAICoordinator.swift
+A	Larchcast/Features/AliasActions/Model/InlineAliasDraft.swift
+A	Larchcast/Features/AliasActions/UI/InlineEntryEditor.swift
 R095	Tinycast/Features/AppleShortcuts/Model/AppleShortcut.swift	Larchcast/Features/AppleShortcuts/Model/AppleShortcut.swift
 R100	Tinycast/Features/AppleShortcuts/Service/AppleShortcutRunner.swift	Larchcast/Features/AppleShortcuts/Service/AppleShortcutRunner.swift
 R100	Tinycast/Features/AppleShortcuts/Settings/AppleShortcutsSettingsView.swift	Larchcast/Features/AppleShortcuts/Settings/AppleShortcutsSettingsView.swift
+A	Larchcast/Features/AppleShortcuts/UI/AppleShortcutArgumentsAccessory.swift
 R099	Tinycast/Features/AppleShortcuts/UI/AppleShortcutCoordinator.swift	Larchcast/Features/AppleShortcuts/UI/AppleShortcutCoordinator.swift
 R097	Tinycast/Features/Backup/Model/BackupArchive.swift	Larchcast/Features/Backup/Model/BackupArchive.swift
 R098	Tinycast/Features/Backup/Model/BackupBundle.swift	Larchcast/Features/Backup/Model/BackupBundle.swift
@@ -778,6 +916,15 @@ R100	Tinycast/Features/Emoji/Settings/EmojiSettingsView.swift	Larchcast/Features
 R100	Tinycast/Features/Emoji/UI/EmojiCoordinator.swift	Larchcast/Features/Emoji/UI/EmojiCoordinator.swift
 R100	Tinycast/Features/Emoji/UI/EmojiGridView.swift	Larchcast/Features/Emoji/UI/EmojiGridView.swift
 R100	Tinycast/Features/Emoji/UI/EmojiScreen.swift	Larchcast/Features/Emoji/UI/EmojiScreen.swift
+A	Larchcast/Features/ExtensionAI/Model/ExtensionAIModelRoute.swift
+A	Larchcast/Features/ExtensionAI/Model/ExtensionAIPolicy.swift
+A	Larchcast/Features/ExtensionAI/Model/ExtensionAIRateLimit.swift
+A	Larchcast/Features/ExtensionAI/Model/ExtensionAIRefusal.swift
+A	Larchcast/Features/ExtensionAI/Service/ExtensionAIGate.swift
+A	Larchcast/Features/ExtensionAI/Service/ExtensionAIHost.swift
+A	Larchcast/Features/ExtensionAI/Settings/ExtensionAISettingsSection.swift
+A	Larchcast/Features/ExtensionAI/Settings/ExtensionAISettingsStore.swift
+A	Larchcast/Features/ExtensionAI/UI/ExtensionAICoordinator.swift
 R100	Tinycast/Features/Extensions/Model/ExtensionAppearance.swift	Larchcast/Features/Extensions/Model/ExtensionAppearance.swift
 R095	Tinycast/Features/Extensions/Model/ExtensionBootConfig.swift	Larchcast/Features/Extensions/Model/ExtensionBootConfig.swift
 R100	Tinycast/Features/Extensions/Model/ExtensionCommandMetadata.swift	Larchcast/Features/Extensions/Model/ExtensionCommandMetadata.swift
@@ -802,7 +949,6 @@ R100	Tinycast/Features/Extensions/Model/ExtensionSearchAccessory.swift	Larchcast
 R100	Tinycast/Features/Extensions/Model/ExtensionSearchState.swift	Larchcast/Features/Extensions/Model/ExtensionSearchState.swift
 R100	Tinycast/Features/Extensions/Model/ExtensionStoreResponse.swift	Larchcast/Features/Extensions/Model/ExtensionStoreResponse.swift
 R100	Tinycast/Features/Extensions/Model/RenderNode.swift	Larchcast/Features/Extensions/Model/RenderNode.swift
-A	Larchcast/Features/Extensions/Service/ExtensionAIBridge.swift
 R100	Tinycast/Features/Extensions/Service/ExtensionAppearanceStore.swift	Larchcast/Features/Extensions/Service/ExtensionAppearanceStore.swift
 R097	Tinycast/Features/Extensions/Service/ExtensionCatalog.swift	Larchcast/Features/Extensions/Service/ExtensionCatalog.swift
 R098	Tinycast/Features/Extensions/Service/ExtensionCleanup.swift	Larchcast/Features/Extensions/Service/ExtensionCleanup.swift
@@ -859,7 +1005,7 @@ R100	Tinycast/Features/Extensions/UI/ExtensionRefreshIndicator.swift	Larchcast/F
 R100	Tinycast/Features/Extensions/UI/ExtensionScreen.swift	Larchcast/Features/Extensions/UI/ExtensionScreen.swift
 R100	Tinycast/Features/Extensions/UI/ExtensionSearchAccessoryButton.swift	Larchcast/Features/Extensions/UI/ExtensionSearchAccessoryButton.swift
 R093	Tinycast/Features/Extensions/UI/ExtensionSelectionForwarder.swift	Larchcast/Features/Extensions/UI/ExtensionSelectionForwarder.swift
-R080	Tinycast/Features/Extensions/UI/RaycastBackupNotice.swift	Larchcast/Features/Extensions/UI/RaycastBackupNotice.swift
+R030	Tinycast/Features/Extensions/UI/RaycastBackupNotice.swift	Larchcast/Features/Extensions/UI/RaycastMigrationGuide.swift
 R100	Tinycast/Features/FileSearch/Helper/FileIndexHelper.swift	Larchcast/Features/FileSearch/Helper/FileIndexHelper.swift
 A	Larchcast/Features/FileSearch/Model/FileSearchContentQuery.swift
 R100	Tinycast/Features/FileSearch/Model/FileSearchFilter.swift	Larchcast/Features/FileSearch/Model/FileSearchFilter.swift
@@ -1074,6 +1220,7 @@ R092	Tinycast/Features/QuickActions/Model/CustomQuickAction.swift	Larchcast/Feat
 R098	Tinycast/Features/QuickActions/Model/CustomQuickActionStore.swift	Larchcast/Features/QuickActions/Model/CustomQuickActionStore.swift
 R100	Tinycast/Features/QuickActions/Model/QuickAction.swift	Larchcast/Features/QuickActions/Model/QuickAction.swift
 R089	Tinycast/Features/QuickActions/Model/QuickActionFailure.swift	Larchcast/Features/QuickActions/Model/QuickActionFailure.swift
+A	Larchcast/Features/QuickActions/Model/QuickActionTemplate.swift
 R100	Tinycast/Features/QuickActions/Model/QuickActionPrompt.swift	Larchcast/Features/QuickActions/Model/QuickActionPrompt.swift
 R100	Tinycast/Features/QuickActions/Model/QuickActionSettings.swift	Larchcast/Features/QuickActions/Model/QuickActionSettings.swift
 R100	Tinycast/Features/QuickActions/Model/TextDiffEngine.swift	Larchcast/Features/QuickActions/Model/TextDiffEngine.swift
@@ -1084,6 +1231,7 @@ R096	Tinycast/Features/QuickActions/Settings/CustomQuickActionEditorPanel.swift	
 R100	Tinycast/Features/QuickActions/Settings/QuickActionModelPicker.swift	Larchcast/Features/QuickActions/Settings/QuickActionModelPicker.swift
 R100	Tinycast/Features/QuickActions/Settings/QuickActionSettingsStore.swift	Larchcast/Features/QuickActions/Settings/QuickActionSettingsStore.swift
 R099	Tinycast/Features/QuickActions/Settings/QuickActionsSettingsView.swift	Larchcast/Features/QuickActions/Settings/QuickActionsSettingsView.swift
+A	Larchcast/Features/QuickActions/UI/QuickActionArgumentsAccessory.swift
 R098	Tinycast/Features/QuickActions/UI/QuickActionCoordinator.swift	Larchcast/Features/QuickActions/UI/QuickActionCoordinator.swift
 R100	Tinycast/Features/QuickActions/UI/QuickActionPanel.swift	Larchcast/Features/QuickActions/UI/QuickActionPanel.swift
 R100	Tinycast/Features/QuickActions/UI/QuickActionPanelController.swift	Larchcast/Features/QuickActions/UI/QuickActionPanelController.swift
@@ -1106,6 +1254,8 @@ R100	Tinycast/Features/Quicklinks/UI/QuicklinkListScreen.swift	Larchcast/Feature
 R100	Tinycast/Features/Quicklinks/UI/QuicklinkListView.swift	Larchcast/Features/Quicklinks/UI/QuicklinkListView.swift
 R089	Tinycast/Features/Settings/AppAppearance.swift	Larchcast/Features/Settings/AppAppearance.swift
 R100	Tinycast/Features/Settings/AppLanguage.swift	Larchcast/Features/Settings/AppLanguage.swift
+A	Larchcast/Features/SendToAI/Model/SendToAIPayload.swift
+A	Larchcast/Features/SendToAI/UI/SendToAIActions.swift
 R098	Tinycast/Features/Settings/AppSettings.swift	Larchcast/Features/Settings/AppSettings.swift
 R100	Tinycast/Features/Settings/AppSettingsKey.swift	Larchcast/Features/Settings/AppSettingsKey.swift
 R100	Tinycast/Features/Settings/EscapeKeyBehavior.swift	Larchcast/Features/Settings/EscapeKeyBehavior.swift
@@ -1354,6 +1504,7 @@ R100	Tinycast/Palette/WindowReader.swift	Larchcast/Palette/WindowReader.swift
 R100	Tinycast/Platform/ASCIIKeyboardLayout.swift	Larchcast/Platform/ASCIIKeyboardLayout.swift
 R100	Tinycast/Platform/AccessibilityText.swift	Larchcast/Platform/AccessibilityText.swift
 R100	Tinycast/Platform/ActivationPolicy.swift	Larchcast/Platform/ActivationPolicy.swift
+A	Larchcast/Platform/AppActivation.swift
 R098	Tinycast/Platform/AppDisplayName.swift	Larchcast/Platform/AppDisplayName.swift
 R079	Tinycast/Platform/AppPaths.swift	Larchcast/Platform/AppPaths.swift
 A	Larchcast/Platform/AppURLScheme.swift
@@ -1460,6 +1611,7 @@ A	Scripts/preflight.sh
 A	Scripts/raycast-runtime/ai-fixtures.mjs
 M	Scripts/raycast-runtime/build.mjs
 M	Scripts/raycast-runtime/fixtures.mjs
+A	Scripts/raycast-runtime/fork-fixtures.mjs
 M	Scripts/raycast-runtime/gen-enums.mjs
 M	Scripts/raycast-runtime/modules-fixtures.mjs
 M	Scripts/raycast-runtime/package.json
@@ -1510,8 +1662,11 @@ R099	Tests/TinycastTests/AI/ChatMarkdownTests.swift	Tests/LarchcastTests/AI/Chat
 R099	Tests/TinycastTests/AI/OpenCodeCatalogTests.swift	Tests/LarchcastTests/AI/OpenCodeCatalogTests.swift
 R098	Tests/TinycastTests/AI/OpenCodeMCPTests.swift	Tests/LarchcastTests/AI/OpenCodeMCPTests.swift
 R099	Tests/TinycastTests/AI/PlanUsageTests.swift	Tests/LarchcastTests/AI/PlanUsageTests.swift
+A	Tests/LarchcastTests/AI/SendToAITests.swift
+A	Tests/LarchcastTests/AI/ProcessTreeTests.swift
 A	Tests/LarchcastTests/AI/RaycastAITests.swift
 R099	Tests/TinycastTests/AI/SyntaxHighlightTests.swift	Tests/LarchcastTests/AI/SyntaxHighlightTests.swift
+A	Tests/LarchcastTests/AliasActions/AliasActionsTests.swift
 R099	Tests/TinycastTests/App/SharedStateMirrorTests.swift	Tests/LarchcastTests/App/SharedStateMirrorTests.swift
 R099	Tests/TinycastTests/AppleShortcuts/AppleShortcutTests.swift	Tests/LarchcastTests/AppleShortcuts/AppleShortcutTests.swift
 R086	Tests/TinycastTests/Backup/BackupArchiveTests.swift	Tests/LarchcastTests/Backup/BackupArchiveTests.swift
@@ -1563,10 +1718,10 @@ R099	Tests/TinycastTests/Dictionary/DictionaryTests.swift	Tests/LarchcastTests/D
 R099	Tests/TinycastTests/Emoji/EmojiSearchTests.swift	Tests/LarchcastTests/Emoji/EmojiSearchTests.swift
 R099	Tests/TinycastTests/Emoji/EmojiTests+Grid.swift	Tests/LarchcastTests/Emoji/EmojiTests+Grid.swift
 R099	Tests/TinycastTests/Emoji/EmojiTests.swift	Tests/LarchcastTests/Emoji/EmojiTests.swift
+A	Tests/LarchcastTests/Extensions/ExtensionAITests.swift
 A	Tests/LarchcastTests/Extensions/ExtensionNodeShimsTests.swift
 A	Tests/LarchcastTests/Extensions/ExtensionRefreshTests.swift
 A	Tests/LarchcastTests/Extensions/ExtensionSocketBridgeTests.swift
-R099	Tests/TinycastTests/Extensions/RaycastBackupNoticeTests.swift	Tests/LarchcastTests/Extensions/RaycastBackupNoticeTests.swift
 R099	Tests/TinycastTests/FileSearch/FileIndexTests.swift	Tests/LarchcastTests/FileSearch/FileIndexTests.swift
 R079	Tests/TinycastTests/FileSearch/FileSearchSessionTests.swift	Tests/LarchcastTests/FileSearch/FileSearchSessionTests.swift
 R093	Tests/TinycastTests/FileSearch/FileSearchTests.swift	Tests/LarchcastTests/FileSearch/FileSearchTests.swift
@@ -1664,6 +1819,7 @@ R099	Tests/TinycastTests/SystemActions/SystemActionTests.swift	Tests/LarchcastTe
 R099	Tests/TinycastTests/SystemActions/VolumeTests.swift	Tests/LarchcastTests/SystemActions/VolumeTests.swift
 R096	Tests/TinycastTests/Uninstall/UninstallCoordinatorTests.swift	Tests/LarchcastTests/Uninstall/UninstallCoordinatorTests.swift
 R097	Tests/TinycastTests/Uninstall/UninstallTests.swift	Tests/LarchcastTests/Uninstall/UninstallTests.swift
+A	Tests/LarchcastTests/Updates/ToolRunnerTests.swift
 R099	Tests/TinycastTests/Updates/UpdateCheckTests.swift	Tests/LarchcastTests/Updates/UpdateCheckTests.swift
 R072	Tests/TinycastTests/Updates/UpdatesTests.swift	Tests/LarchcastTests/Updates/UpdatesTests.swift
 R098	Tests/TinycastTests/Widgets/FlightTests.swift	Tests/LarchcastTests/Widgets/FlightTests.swift
@@ -1714,6 +1870,7 @@ M	docs/architecture.md
 A	docs/brand.md
 M	docs/development.md
 M	docs/features/ai.md
+A	docs/features/alias-actions.md
 A	docs/features/alfred-import.md
 M	docs/features/apple-shortcuts.md
 M	docs/features/backup.md
@@ -1724,6 +1881,7 @@ M	docs/features/custom-commands.md
 M	docs/features/deeplinks.md
 M	docs/features/dictation.md
 M	docs/features/emoji.md
+A	docs/features/extension-ai.md
 M	docs/features/extensions.md
 M	docs/features/file-search.md
 M	docs/features/hotkeys.md
@@ -1736,6 +1894,7 @@ M	docs/features/palette.md
 M	docs/features/quick-actions.md
 M	docs/features/quicklinks.md
 M	docs/features/raycast-import.md
+A	docs/features/send-to-ai.md
 M	docs/features/settings-file.md
 M	docs/features/snippets.md
 M	docs/features/support.md

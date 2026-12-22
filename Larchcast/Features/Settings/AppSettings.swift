@@ -221,6 +221,13 @@ final class AppSettings {
         didSet { defaults.set(escapeKeyBehavior.rawValue, forKey: Key.escapeKeyBehavior.rawValue) }
     }
 
+    /// On, ⌘1–⌘9 open the launcher's Nth row instead of its Nth favorite.
+    var numberShortcutsOpenItems: Bool {
+        didSet {
+            defaults.set(numberShortcutsOpenItems, forKey: Key.numberShortcutsOpenItems.rawValue)
+        }
+    }
+
     /// Follow macOS, or pin Larchcast to one appearance. Applied by `AppCore.applyAppearance()`.
     var appearance: AppAppearance {
         didSet { defaults.set(appearance.rawValue, forKey: Key.appearance.rawValue) }
@@ -747,6 +754,13 @@ final class AppSettings {
         for key in Key.allCases { adopt(key, from: stored) }
     }
 
+    /// Writes migrated preferences as stored; their owners adopt them on the next reload.
+    func importStoredValues(_ values: [AppSettingsKey: SettingsStoredValue]) {
+        for (key, value) in values {
+            defaults.set(value.propertyList, forKey: key.rawValue)
+        }
+    }
+
     /// Not in defaults: the login item is the system's, so it is read back rather than told.
     func reloadLaunchAtLogin() {
         let enabled = LaunchAtLogin.isEnabled
@@ -772,6 +786,7 @@ final class AppSettings {
         case .automaticallyCheckForUpdates: adopt(\.automaticallyCheckForUpdates, from: stored)
         case .popToRootTimeout: adopt(\.popToRootTimeout, from: stored)
         case .escapeKeyBehavior: adopt(\.escapeKeyBehavior, from: stored)
+        case .numberShortcutsOpenItems: adopt(\.numberShortcutsOpenItems, from: stored)
         case .appearance: adopt(\.appearance, from: stored)
         case .language: adopt(\.language, from: stored)
         case .calcNumberStyle: adopt(\.calcNumberStyle, from: stored)
@@ -871,6 +886,9 @@ final class AppSettings {
             .mcpServers, .quickActionModel, .quickActionModelOverrides, .quickActionPreviews,
             .quickActionInstructions, .quickActionLanguage:
             break
+        // Read by the Extension AI store, which keeps its own defaults.
+        case .extensionsAIEnabled, .extensionsAIHonorsModels, .extensionsAIModel, .extensionsAIGrants:
+            break
         }
     }
 
@@ -946,6 +964,7 @@ final class AppSettings {
         escapeKeyBehavior =
             defaults.string(forKey: Key.escapeKeyBehavior.rawValue).flatMap(EscapeKeyBehavior.init)
             ?? .navigateBackOrClose
+        numberShortcutsOpenItems = defaults.bool(forKey: Key.numberShortcutsOpenItems.rawValue)
         appearance =
             defaults.string(forKey: Key.appearance.rawValue).flatMap(AppAppearance.init) ?? .system
         language = Self.storedLanguage(in: defaults, domain: domain)

@@ -44,6 +44,7 @@ final class AppCore {
     let favorites = FavoritesStore()
     let visibility = VisibilityStore()
     let aliases = AliasStore()
+    let inlineEntryEditor = InlineEntryEditor()
     let fallbacks = FallbackStore()
     let calcHistory = CalculatorHistoryStore()
     let currencyRates = CurrencyRateStore()
@@ -181,6 +182,8 @@ final class AppCore {
     @ObservationIgnored private(set) lazy var extensionCoordinator = ExtensionCoordinator(
         extensions: extensions, palette: palette, paletteCoordinator: paletteCoordinator,
         settingsCoordinator: settingsCoordinator, settings: settings, core: self)
+    @ObservationIgnored private(set) lazy var extensionAICoordinator = ExtensionAICoordinator(
+        core: self)
     @ObservationIgnored private(set) lazy var windowCommandCoordinator = WindowCommandCoordinator(
         settings: settings, paletteCoordinator: paletteCoordinator, windowMover: windowMover,
         spaceSwitcher: spaceSwitcher, customSizes: customWindowSizes)
@@ -277,7 +280,9 @@ final class AppCore {
         settings: settings, store: quickActionSettings, customActions: customQuickActions,
         injector: textInjector, appIndex: appIndex, hotKeys: hotKeys, favorites: favorites,
         visibility: visibility, ranking: launcherRanking, aliases: aliases,
-        paletteCoordinator: paletteCoordinator, core: self)
+        paletteCoordinator: paletteCoordinator,
+        clipboardHistory: { [unowned self] in self.snippetCoordinator.clipboardHistoryForExpansion() },
+        core: self)
     @ObservationIgnored private(set) lazy var cloudSyncCoordinator = CloudSyncCoordinator(core: self)
     @ObservationIgnored private(set) lazy var mcpCoordinator = MCPCoordinator(
         settings: settings, store: mcpSettings, manager: mcp, core: self)
@@ -356,7 +361,7 @@ final class AppCore {
 
             clipboardCoordinator.applyEnabled()
             extensions.start(appIndex: appIndex, coordinator: extensionCoordinator)
-            extensions.setAIAccess(extensionAIAccess)
+            extensions.setAIHost(extensionAICoordinator.gate)
             extensionCoordinator.applyEnabled()
             fileSearchCoordinator.applyEnabled()
             windowSwitchCoordinator.applyEnabled()
@@ -460,6 +465,7 @@ final class AppCore {
             }
             extensions.onDidUninstall = { [weak self] entryIDs in
                 self?.extensionCoordinator.removeExtensionReferences(entryIDs: entryIDs)
+                self?.extensionAICoordinator.forget(entryIDs: entryIDs)
             }
             appIndex.onScan = { [weak self] in
                 guard let self else { return }
@@ -842,46 +848,6 @@ final class AppCore {
             guardrails: .permissiveContentTransformations)
     }
 
-    /// `AI.ask` from a Raycast extension runs on the reader's own routes, never a hosted one.
-    private var extensionAIAccess: ExtensionAIAccess {
-        ExtensionAIAccess(
-            isAvailable: { [weak self] in
-                guard let self, self.settings.aiEnabled else { return false }
-                return self.extensionAISelection(for: nil) != nil
-            },
-            provider: { [weak self] model in
-                guard let self, self.settings.aiEnabled else {
-                    throw AIProviderError.unavailable(ExtensionAIBridge.offMessage)
-                }
-                guard let selection = self.extensionAISelection(for: model) else {
-                    throw AIProviderError.unavailable(
-                        String(localized: "Choose a default AI model in Settings."))
-                }
-                return try AIProviderFactory.make(
-                    selection: selection, settings: self.aiSettings,
-                    subscription: self.chatGPTSubscription, installedAI: self.installedAI)
-            })
-    }
-
-    /// Every route a picker offers, so a model id an extension names maps onto one the reader has.
-    private func extensionAISelection(for requestedModel: String?) -> AIModelSelection? {
-        let candidates = AIModelOption.availableGroups(
-            settings: aiSettings, subscription: chatGPTSubscription, installedAI: installedAI
-        )
-        .flatMap(\.options)
-        .map { option in
-            var provider: AIProviderKind?
-            if case .api(let connection, _, _) = option.selection {
-                provider = aiSettings.connection(id: connection)?.provider
-            }
-            return RaycastAIModelMatch.Candidate(
-                selection: option.selection,
-                vendor: RaycastAIModelMatch.vendor(of: option.selection, provider: provider))
-        }
-        return RaycastAIModelMatch.choose(
-            requested: requestedModel, candidates: candidates, fallback: aiSettings.defaultModel)
-    }
-
     // MARK: - Feature switches
 
     /// Both roles: what a shown surface or a recorder's conflict check reads.
@@ -1216,20 +1182,6 @@ final class AppCore {
     var canInterruptUser: Bool { UpdateReadiness.evaluate(currentActivity) == nil }
 
     // MARK: - Dialogs, routed here so `dialogs` stays the single owner
-
-    func showRaycastBackupNotice() {
-        Task {
-            await RaycastBackupNotice.show(
-                enabled: settings.extensionsEnabled, defaults: .standard, present: dialogs.present
-            ) {
-                if ProcessRole.current == .main, paletteCoordinator.isVisible {
-                    paletteCoordinator.hidePalette(restoreFocus: false)
-                }
-                settingsCoordinator.showSettings(
-                    tab: .extensions, revealing: RaycastBackupNotice.Guide.target)
-            }
-        }
-    }
 
     func showNotice(title: String, message: String, symbol: String, tone: DialogTone) async {
         await dialogs.notice(title: title, message: message, symbol: symbol, tone: tone)

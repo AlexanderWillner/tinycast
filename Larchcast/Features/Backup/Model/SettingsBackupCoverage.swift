@@ -18,6 +18,7 @@ enum SettingsBackupCoverage {
         "emojiGridColumns": .emojiGridColumns,
         "popToRootSeconds": .popToRootTimeout,
         "escapeKeyBehavior": .escapeKeyBehavior,
+        "numberShortcutsOpenItems": .numberShortcutsOpenItems,
         "appearance": .appearance,
         "language": .language,
         "calcNumberStyle": .calcNumberStyle,
@@ -113,6 +114,18 @@ enum SettingsBackupCoverage {
             + "something else there.",
         AppSettingsKey.extensionsEnabled.rawValue:
             "Doubles as consent to run third-party JavaScript; an import must not switch it on.",
+        AppSettingsKey.extensionsAIEnabled.rawValue:
+            "Doubles as consent to let third-party extension code send prompts to an AI model; a "
+            + "flag that grants a capability is never carried by a backup.",
+        AppSettingsKey.extensionsAIHonorsModels.rawValue:
+            "Lets third-party extension code choose which of this Mac's AI connections its prompts "
+            + "reach; an import must not widen that.",
+        AppSettingsKey.extensionsAIModel.rawValue:
+            "Names an external AI destination for prompts written by third-party code; an import "
+            + "must not choose one.",
+        AppSettingsKey.extensionsAIGrants.rawValue:
+            "Says which installed extensions may reach a model on this Mac; an import must never "
+            + "grant one.",
         AppSettingsKey.allowedDeepLinks.rawValue:
             "Each entry lets a web page or app run a command unasked; an import must not grant that.",
         AppSettingsKey.palettePosition.rawValue:

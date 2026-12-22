@@ -151,6 +151,13 @@ final class AIChatCoordinator {
         showWindow()
     }
 
+    /// A Quick Action's result, carried over with its request so the next message can refine it.
+    func continueQuickAction(prompt: String, reply: String, model: AIModelSelection?) {
+        guard settings.aiEnabled else { return }
+        chats.openSeededInWindow(prompt: prompt, reply: reply, model: model)
+        showWindow()
+    }
+
     /// A chat with no message yet is unsaved, so it has nothing to pin, copy or delete.
     func isSaved(_ chat: AIChatState) -> Bool {
         core.chatHistory.conversation(id: chat.session.id) != nil
@@ -521,6 +528,29 @@ final class AIChatCoordinator {
         }
         stage(files: files, pasted: pasted, into: chat)
         return true
+    }
+
+    /// A capture made elsewhere, staged as if pasted; a picture the route cannot see stays behind.
+    func stage(_ items: [ChatAttachmentReader.Staged], into chat: AIChatState) {
+        let seesImages = capabilities(for: chat).images
+        var leftImageBehind = false
+        for item in items {
+            if case .image = item.payload, !seesImages {
+                leftImageBehind = true
+                continue
+            }
+            let attachment = ChatAttachment(
+                payload: item.payload, name: item.name, preview: item.preview)
+            if let refusal = chat.attach(attachment) {
+                core.showMessage(refusal.message, tone: .neutral)
+                return
+            }
+        }
+        if leftImageBehind {
+            core.showMessage(
+                String(localized: "This model can't see images, so only the window's text is attached."),
+                tone: .neutral)
+        }
     }
 
     /// A drop or the paperclip: the same refusals as a paste, since the route is what decides.

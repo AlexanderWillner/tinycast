@@ -9,6 +9,7 @@ final class DialogController: NSObject, NSWindowDelegate {
     private var panel: DialogPanel?
     private var accessory: DialogAccessory?
     private var continuation: CheckedContinuation<Int, Never>?
+    private var activeRequestID: UUID?
 
     init(settings: AppSettings, onPresentationChanged: @escaping (Bool) -> Void) {
         self.settings = settings
@@ -109,57 +110,67 @@ final class DialogController: NSObject, NSWindowDelegate {
 
     func present(_ request: DialogRequest) async -> Int {
         guard continuation == nil else { return request.cancelIndex }
-        return await withCheckedContinuation { continuation in
-            self.continuation = continuation
-            onPresentationChanged(true)
-            let width =
-                switch request.accessory {
-                case .raycastBackup: RaycastBackupNotice.width(metrics: metrics)
-                case nil, .volume: metrics.size.dialogCompactWidth
-                case .snippetArguments(let arguments) where arguments.asksOnlyForChoices:
-                    metrics.size.dialogCompactWidth
-                case .snippetArguments, .clipboardText: metrics.size.dialogWidth
+        let requestID = UUID()
+        activeRequestID = requestID
+        let cancelIndex = request.cancelIndex
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                self.continuation = continuation
+                onPresentationChanged(true)
+                let width =
+                    switch request.accessory {
+                    case nil, .volume: metrics.size.dialogCompactWidth
+                    case .snippetArguments(let arguments) where arguments.asksOnlyForChoices:
+                        metrics.size.dialogCompactWidth
+                    case .snippetArguments, .clipboardText: metrics.size.dialogWidth
+                    }
+                let content = hostingView(
+                    DialogView(
+                        request: request, width: width,
+                        onChoose: { [weak self] index in
+                            self?.finish(index)
+                        }),
+                    width: width, minHeight: 0)
+                let panel = DialogPanel(content: content, cornerRadius: metrics.radius.panel)
+                panel.handlesArrowKeys = request.accessory?.claimsArrowKeys ?? false
+                panel.acceptsLineBreaks = request.accessory?.acceptsLineBreaks ?? false
+                panel.handlesTabKey = request.accessory?.claimsTabKey ?? false
+                panel.delegate = self
+                panel.onKey = { [weak self] key in
+                    guard let self else { return }
+                    switch key {
+                    case .cancel:
+                        finish(request.cancelIndex)
+                    case .confirm:
+                        finish(request.defaultIndex)
+                    case .increment, .decrement:
+                        // Keying the slider lands on the same values Volume Up/Down produce.
+                        guard case .volume(let volume) = request.accessory else { return }
+                        volume.level = VolumeLevel.stepped(volume.level, up: key == .increment)
+                    case .tab, .backtab:
+                        guard case .snippetArguments(let arguments) = request.accessory else { return }
+                        arguments.moveFocus(backwards: key == .backtab)
+                    }
                 }
-            let content = hostingView(
-                DialogView(
-                    request: request, width: width,
-                    onChoose: { [weak self] index in
-                        self?.finish(index)
-                    }),
-                width: width, minHeight: 0)
-            let panel = DialogPanel(content: content, cornerRadius: metrics.radius.panel)
-            panel.handlesArrowKeys = request.accessory?.claimsArrowKeys ?? false
-            panel.acceptsLineBreaks = request.accessory?.acceptsLineBreaks ?? false
-            panel.handlesTabKey = request.accessory?.claimsTabKey ?? false
-            panel.delegate = self
-            panel.onKey = { [weak self] key in
-                guard let self else { return }
-                switch key {
-                case .cancel:
-                    finish(request.cancelIndex)
-                case .confirm:
-                    finish(request.defaultIndex)
-                case .increment, .decrement:
-                    // Keying the slider lands on the same values Volume Up/Down produce.
-                    guard case .volume(let volume) = request.accessory else { return }
-                    volume.level = VolumeLevel.stepped(volume.level, up: key == .increment)
-                case .tab, .backtab:
-                    guard case .snippetArguments(let arguments) = request.accessory else { return }
-                    arguments.moveFocus(backwards: key == .backtab)
-                }
+                self.panel = panel
+                accessory = request.accessory
+                place(panel)
+                // Non-activating like the palette: key focus without pulling the user out.
+                panel.makeKeyAndOrderFront(nil)
+                panel.orderFrontRegardless()
             }
-            self.panel = panel
-            accessory = request.accessory
-            place(panel)
-            // Non-activating like the palette: key focus without pulling the user out.
-            panel.makeKeyAndOrderFront(nil)
-            panel.orderFrontRegardless()
+        } onCancel: {
+            Task { @MainActor [weak self] in
+                guard let self, activeRequestID == requestID else { return }
+                finish(cancelIndex)
+            }
         }
     }
 
     private func finish(_ index: Int) {
         guard let continuation else { return }
         self.continuation = nil
+        activeRequestID = nil
         onPresentationChanged(false)
         let closing = panel
         panel = nil

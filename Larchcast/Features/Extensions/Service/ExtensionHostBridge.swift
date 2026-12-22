@@ -8,6 +8,10 @@ protocol ExtensionHostContext: AnyObject {
     var activeExtensionName: String? { get }
     /// Background runs open no window or dialog; their HUDs and settled toasts surface as a HUD.
     var activeLaunchType: ExtensionLaunchType { get }
+    /// False for a background run and anything it launches, however that launch was typed.
+    var isOpenedByUser: Bool { get }
+    /// True while an extension acts from a gesture the user made in this context.
+    var isActingForUser: Bool { get }
     var storage: ExtensionStorage { get }
     var targetApp: NSRunningApplication? { get }
     /// Every app bundle `getApplications()` reports, from the user's own search scopes.
@@ -30,9 +34,15 @@ protocol ExtensionHostContext: AnyObject {
     func openWithPicker(path: String) async
     func launch(
         command: String, extensionName: String?, arguments: [String: String],
-        fallbackText: String?, launchType: ExtensionLaunchType, launchContext: [String: RenderValue]
+        fallbackText: String?, launchType: ExtensionLaunchType, launchContext: [String: RenderValue],
+        openedByUser: Bool
     ) throws
-    func launch(_ link: ExtensionDeepLink) throws
+    func launch(_ link: ExtensionDeepLink, openedByUser: Bool) throws
+}
+
+/// A command the user opened acts for them throughout; only the menu-bar lane narrows it.
+extension ExtensionHostContext {
+    var isActingForUser: Bool { isOpenedByUser }
 }
 
 struct ExtensionToast: Sendable, Equatable, Identifiable {
@@ -127,7 +137,7 @@ final class ExtensionHostBridge: ExtensionHostAPI {
     private let sockets = ExtensionWebSocketBridge()
     private let rawSockets = ExtensionSocketBridge()
     /// Set by `AppCore`; nil until wired, which `AI.ask` reports as AI being off.
-    var ai: ExtensionAIAccess?
+    weak var ai: (any ExtensionAIHost)?
     private var reportedSocketFailures: Set<String> = []
     /// One browser sign-in at a time; the palette keeps its command alive while it is out.
     private(set) var isSigningIn = false
@@ -155,7 +165,11 @@ final class ExtensionHostBridge: ExtensionHostAPI {
         guard context != nil else { throw ExtensionHostError.noActiveExtension }
         if api == "ai" {
             guard method == "ask" else { throw ExtensionHostError.unknown("ai.\(method)") }
-            let text = try await ExtensionAIBridge.ask(arguments, access: ai, progress: progress)
+            let (context, name) = try requireContext()
+            guard let ai else { throw ExtensionHostError.unsupported("AI") }
+            let text = try await ai.ask(
+                arguments: arguments, extensionName: name, actingForUser: context.isActingForUser,
+                progress: progress)
             return ExtensionRuntime.jsonString(from: text)
         }
         let value = try await dispatch(api: api, method: method, arguments: arguments)
@@ -265,7 +279,11 @@ final class ExtensionHostBridge: ExtensionHostAPI {
         case "read":
             var payload: [String: Any] = [:]
             if let text = NSPasteboard.general.string(forType: .string) { payload["text"] = text }
-            if let url = NSPasteboard.general.string(forType: .URL) { payload["file"] = url }
+            if let file = PasteboardFiles.firstURL(on: .general) {
+                payload["file"] = file.absoluteString
+            } else if let url = NSPasteboard.general.string(forType: .URL) {
+                payload["file"] = url
+            }
             return payload
 
         default:
@@ -275,7 +293,7 @@ final class ExtensionHostBridge: ExtensionHostAPI {
 
     /// The file, its picture and its path: receivers choose the representation they support.
     private func writeFileToPasteboard(_ path: String, concealed: Bool) {
-        let url = URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
+        let url = PasteboardFiles.fileURL(for: path)
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         var items: [NSPasteboardWriting] = [url as NSURL]
@@ -542,7 +560,8 @@ final class ExtensionHostBridge: ExtensionHostAPI {
             try context?.launch(
                 command: name, extensionName: options["extensionName"]?.stringValue,
                 arguments: launchArguments, fallbackText: options["fallbackText"]?.stringValue,
-                launchType: launchType, launchContext: options["context"]?.objectValue ?? [:])
+                launchType: launchType, launchContext: options["context"]?.objectValue ?? [:],
+                openedByUser: context?.isOpenedByUser == true)
             return nil
 
         case "updateCommandMetadata":
@@ -588,7 +607,9 @@ final class ExtensionHostBridge: ExtensionHostAPI {
 
     /// A command URL runs it when installed; every other Raycast URL just brings the palette back.
     private func openRaycastURL(_ url: URL) {
-        if let link = ExtensionDeepLink.parse(url: url), (try? context?.launch(link)) != nil {
+        if let link = ExtensionDeepLink.parse(url: url),
+            (try? context?.launch(link, openedByUser: context?.isOpenedByUser == true)) != nil
+        {
             return
         }
         context?.reopenPalette()

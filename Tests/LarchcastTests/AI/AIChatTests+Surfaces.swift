@@ -293,6 +293,28 @@ extension AIChatTests {
     // MARK: One live surface per chat
 
     /// Two surfaces editing one transcript would each save over the other.
+    @Test func aQuickActionResultOpensAsItsOwnChat() throws {
+        let scratch = try ChatScratch()
+        let chats = AIChatSurfacesState(history: scratch.store)
+        let opened = chats.window
+        let route = AIModelSelection.claude(model: "sonnet", effort: nil)
+
+        chats.openSeededInWindow(
+            prompt: "Make it formal\n\nhey there", reply: "Good day.", model: route)
+        let seeded = chats.window
+        #expect(seeded !== opened)
+        #expect(seeded.session.messages.map(\.role) == [.user, .assistant])
+        #expect(seeded.session.messages.allSatisfy { $0.state == .complete })
+        #expect(seeded.session.model == route)
+        let reloaded = scratch.reopened().session(id: seeded.session.id)
+        #expect(reloaded?.messages.map(\.text) == ["Make it formal\n\nhey there", "Good day."])
+        #expect(!seeded.seed(prompt: "Again", reply: "No", model: nil))
+
+        chats.openSeededInWindow(prompt: "Second", reply: "Two", model: nil)
+        #expect(chats.window !== seeded)
+        #expect(scratch.store.session(id: seeded.session.id)?.messages.count == 2)
+    }
+
     @Test func aQuickAIChatContinuesInTheWindowReplyAndAll() async throws {
         let scratch = try ChatScratch()
         let chats = AIChatSurfacesState(history: scratch.store)
