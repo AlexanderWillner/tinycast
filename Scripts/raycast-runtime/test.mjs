@@ -7,8 +7,8 @@
 // Prints the render tree the Swift side would receive.
 
 import { createContext, runInContext } from "node:vm";
-import { readFileSync, existsSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { readFileSync, existsSync, realpathSync } from "node:fs";
+import { isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { execFileSync, spawn } from "node:child_process";
 import {
@@ -556,9 +556,22 @@ function summarize(value) {
   return JSON.stringify(value);
 }
 
+export function isDirectInvocation(moduleUrl) {
+  const entry = process.argv[1];
+  if (!entry || !isAbsolute(entry)) return false;
+  const evalFlags = ["-e", "--eval", "--print", "-p", "--input-type"];
+  if (process.execArgv.some((arg) => evalFlags.some((flag) => arg === flag || arg.startsWith(`${flag}=`)))) return false;
+  try {
+    return moduleUrl === pathToFileURL(entry).href
+      || moduleUrl === pathToFileURL(realpathSync(entry)).href;
+  } catch {
+    return false;
+  }
+}
+
 // ─── CLI ────────────────────────────────────────────────────────────
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isDirectInvocation(import.meta.url)) {
   const [dir, command] = process.argv.slice(2);
   if (dir) {
     await runExtension(dir, command);
