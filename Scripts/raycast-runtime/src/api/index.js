@@ -43,8 +43,12 @@ setActionEffects({
     await system.trash(paths);
   },
   createSnippet: () => system.unsupported("Action.CreateSnippet"),
-  createQuicklink: () => system.unsupported("Action.CreateQuicklink"),
-  quickLook: () => system.unsupported("Action.ToggleQuickLook"),
+  createQuicklink: async (quicklink) => {
+    await system.createQuicklink(quicklink);
+  },
+  quickLook: async (quickLook) => {
+    if (quickLook?.path) await system.toggleQuickLook(String(quickLook.path), quickLook.name ?? null);
+  },
   unsupported: (what) => system.unsupported(what),
 });
 
@@ -125,6 +129,7 @@ export const raycastApi = {
   Clipboard: system.Clipboard,
   LocalStorage: system.LocalStorage,
   environment: system.environment,
+  preferences: system.preferences,
   getPreferenceValues: system.getPreferenceValues,
   openExtensionPreferences: system.openExtensionPreferences,
   openCommandPreferences: system.openCommandPreferences,
@@ -166,11 +171,14 @@ export const raycastApi = {
   CopyToClipboardAction: Action.CopyToClipboard,
   OpenInBrowserAction: Action.OpenInBrowser,
   OpenAction: Action.Open,
+  OpenWithAction: Action.OpenWith,
   PasteAction: Action.Paste,
   PushAction: Action.Push,
   ShowInFinderAction: Action.ShowInFinder,
   SubmitFormAction: Action.SubmitForm,
   TrashAction: Action.Trash,
+  ListItem: List.Item,
+  ListSection: List.Section,
   ImageMask: Image.Mask,
   ToastStyle: system.Toast.Style,
   AlertActionStyle: Alert.ActionStyle,
