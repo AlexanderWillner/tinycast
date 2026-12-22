@@ -138,7 +138,10 @@ struct OnboardingView: View {
                     }
                     if showsPrimary {
                         footerButton(primaryTitle, usesReturn: true, action: primaryAction)
-                            .disabled(model.step == .importData && !model.didImport && !model.canImport)
+                            .disabled(
+                                model.step == .importData && !model.didImport
+                                    && (model.isRaycastExport
+                                        ? !model.canImport : !model.hasDetectedSources))
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
@@ -167,13 +170,13 @@ struct OnboardingView: View {
     }
 
     private var showsPrimary: Bool {
-        model.step != .importData || model.isRaycastExport
+        model.step != .importData || model.isRaycastExport || model.hasDetectedSources
     }
 
     private var showsSkip: Bool {
         switch model.step {
         case .accessibility: appControl == .notGranted
-        case .importData: !model.didImport
+        case .importData: !model.didImport && !model.hasDetectedSources
         case .welcome, .ready: false
         }
     }
@@ -182,7 +185,8 @@ struct OnboardingView: View {
         switch model.step {
         case .accessibility where appControl == .notGranted: String(localized: "Grant Access")
         case .importData where model.importing: String(localized: "Importing…")
-        case .importData where !model.didImport: String(localized: "Import")
+        case .importData where !model.didImport && model.isRaycastExport:
+            String(localized: "Import")
         case .ready: String(localized: "Get Started")
         default: String(localized: "Next", comment: "Button that advances to the next onboarding step")
         }
@@ -191,7 +195,8 @@ struct OnboardingView: View {
     private func primaryAction() {
         switch model.step {
         case .accessibility where appControl == .notGranted: Permissions.openAccessibilitySettings()
-        case .importData where !model.didImport: runImport()
+        case .importData where !model.didImport && model.isRaycastExport: runImport()
+        case .importData where !model.didImport && model.hasDetectedSources: advance()
         case .ready: finish()
         default: advance()
         }

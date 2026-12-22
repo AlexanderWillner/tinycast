@@ -25,10 +25,17 @@ final class OnboardingModel {
     private(set) var status: ImportStatus?
     var selection: RaycastImportOptions = .all
     private(set) var isRaycastExport = false
+    let detectedSources: [MigrationSource]
 
-    init(shortcut: OnboardingShortcutSession) {
+    init(
+        shortcut: OnboardingShortcutSession,
+        detectedSources: [MigrationSource] = MigrationDiscovery.discover()
+    ) {
         self.shortcut = shortcut
+        self.detectedSources = detectedSources
     }
+
+    var hasDetectedSources: Bool { !detectedSources.isEmpty }
 
     var canImport: Bool {
         isRaycastExport && !passphrase.isEmpty && !selection.isEmpty && !importing

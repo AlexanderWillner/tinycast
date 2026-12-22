@@ -48,6 +48,15 @@ The complete path list relative to `v0.22.0` is at the end of this file.
   `README.md`, `PRIVACY.md`, `docs/INSTALL.md` and the in-app migration notice; updated
   `Localizable.xcstrings` for all eight languages.
 
+- Expanded Tinycast and Pipcast migration to read every preference from their UserDefaults plist
+  even when `settings.json` was never enabled, including AI, dictation, quick action, MCP metadata,
+  widget and palette preferences, extension paths, and window layouts, rooms and custom sizes
+  (`MigrationLiveDefaults`, `SettingsStoredValue`). Added AI, MCP and clipboard text search to the
+  single confirmation gate, exported window libraries from legacy backups instead of skipping them,
+  and updated onboarding to name discovered sources and hide the manual Raycast picker when an
+  automatic source exists. Added `MigrationTests+Preferences.swift` and updated
+  `docs/MIGRATION.md` and `Localizable.xcstrings`.
+
 ## Feature queue ports and verification
 
 - Ported snippet tags and tag filtering from upstream Tinycast PR #1538 by @Risengan: tag model,
