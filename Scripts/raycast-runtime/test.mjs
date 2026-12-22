@@ -8,7 +8,7 @@
 
 import { createContext, runInContext } from "node:vm";
 import { readFileSync, existsSync, realpathSync } from "node:fs";
-import { isAbsolute, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { execFileSync, spawn } from "node:child_process";
 import {
@@ -558,7 +558,7 @@ function summarize(value) {
 
 export function isDirectInvocation(moduleUrl) {
   const entry = process.argv[1];
-  if (!entry || !isAbsolute(entry)) return false;
+  if (!entry) return false;
   const evalFlags = ["-e", "--eval", "--print", "-p", "--input-type"];
   if (process.execArgv.some((arg) => evalFlags.some((flag) => arg === flag || arg.startsWith(`${flag}=`)))) return false;
   try {
