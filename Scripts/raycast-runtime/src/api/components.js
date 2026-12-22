@@ -86,6 +86,7 @@ export function NavigationRoot({ initial, onStackChange, controls }) {
 // ─── Form state ─────────────────────────────────────────────────────
 
 const FormContext = createContext(null);
+const QuickLookContext = createContext(null);
 
 function useFormRegistration(id, value, setValue, storeValue) {
   const form = useContext(FormContext);
@@ -158,13 +159,14 @@ function List(props) {
 }
 
 function ListItem(props) {
-  return h(
+  const item = h(
     "List.Item",
     omit(props, ["children", "actions", "detail"]),
     slot("actions", props.actions),
     slot("detail", props.detail),
     props.children,
   );
+  return props.quickLook ? h(QuickLookContext.Provider, { value: props.quickLook }, item) : item;
 }
 
 function ListItemDetail(props) {
@@ -217,7 +219,8 @@ function Grid(props) {
 }
 
 function GridItem(props) {
-  return h("Grid.Item", omit(props, ["children", "actions"]), slot("actions", props.actions), props.children);
+  const item = h("Grid.Item", omit(props, ["children", "actions"]), slot("actions", props.actions), props.children);
+  return props.quickLook ? h(QuickLookContext.Provider, { value: props.quickLook }, item) : item;
 }
 
 Grid.Item = GridItem;
@@ -496,12 +499,16 @@ Action.CreateQuicklink = convenience("Action.CreateQuicklink", (props) => ({
   onAction: () => effects.createQuicklink(props.quicklink),
 }));
 
-Action.ToggleQuickLook = convenience("Action.ToggleQuickLook", (props) => ({
-  title: props.title ?? "Quick Look",
-  icon: props.icon ?? Icon.Eye,
-  shortcut: props.shortcut,
-  onAction: () => effects.quickLook(props.target),
-}));
+Action.ToggleQuickLook = function ActionToggleQuickLook(props) {
+  const quickLook = useContext(QuickLookContext);
+  return h(Action, {
+    title: props.title ?? "Quick Look",
+    icon: props.icon ?? Icon.Eye,
+    shortcut: props.shortcut,
+    autoFocus: props.autoFocus,
+    onAction: () => effects.quickLook(quickLook),
+  });
+};
 
 Action.PickDate = function ActionPickDate(props) {
   return h(Action, {

@@ -39,6 +39,11 @@ final class PaletteCoordinator {
 
     var panelFrame: CGRect? { windowController.visibleFrame }
 
+    /// An extension's `Action.ToggleQuickLook` previews its selected item over the palette.
+    func toggleExtensionQuickLook(url: URL, title: String?) {
+        windowController.quickLook.toggle(url, title: title)
+    }
+
     /// The palette's own view, for AppKit UI anchored to it — a sharing picker, say.
     var anchorView: NSView? { windowController.anchorView }
 

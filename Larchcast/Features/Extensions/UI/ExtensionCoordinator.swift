@@ -330,4 +330,68 @@ final class ExtensionCoordinator {
             confirmRole: alert.isDestructive ? .destructive : .standard,
             dismissTitle: alert.dismissTitle)
     }
+
+    // MARK: - Extension actions
+
+    /// `Action.CreateQuicklink` opens the quicklink editor with the extension's fields prefilled.
+    func createExtensionQuicklink(
+        name: String, link: String, application: RenderValue?, icon: RenderValue?
+    ) throws {
+        guard settings.quicklinksEnabled else {
+            throw ExtensionHostError.unsupported("Quicklinks are disabled")
+        }
+        let bundleID = quicklinkBundleID(application)
+        let symbol = ExtensionImage.quicklinkSymbol(for: icon)
+        // The extension command ends when the editor opens; keeping the launcher underneath
+        // means saving or closing the editor returns to search, not a stopped command.
+        palette.prepare(mode: .launcher)
+        core.quicklinkCoordinator.createQuicklink(
+            name: name, link: link, openWithBundleID: bundleID, iconSymbol: symbol)
+    }
+
+    /// `Action.ToggleQuickLook` previews the selected item's `quickLook` file over the palette.
+    func toggleExtensionQuickLook(path: String, title: String?) {
+        let url = URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
+        paletteCoordinator.toggleExtensionQuickLook(url: url, title: title)
+    }
+
+    private func quicklinkBundleID(_ application: RenderValue?) -> String? {
+        guard let application else { return nil }
+        switch application {
+        case .string(let value):
+            return bundleID(forApplication: value)
+        case .object(let fields):
+            if let value = fields["bundleId"]?.stringValue, installedBundleID(value) != nil {
+                return value
+            }
+            if let path = fields["path"]?.stringValue,
+                let value = Bundle(path: (path as NSString).expandingTildeInPath)?.bundleIdentifier
+            {
+                return value
+            }
+            let name = fields["name"]?.stringValue ?? fields["localizedName"]?.stringValue
+            return name.flatMap { bundleID(forApplication: $0) }
+        default:
+            return nil
+        }
+    }
+
+    private func bundleID(forApplication value: String) -> String? {
+        let name = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return nil }
+        if installedBundleID(name) != nil { return name }
+        if name.hasPrefix("/") || name.hasPrefix("~") {
+            let url = URL(fileURLWithPath: (name as NSString).expandingTildeInPath)
+            if let bundleID = Bundle(url: url)?.bundleIdentifier { return bundleID }
+        }
+        return core.appIndex.apps.first {
+            $0.kind == .application
+                && ($0.bundleID == name
+                    || $0.name.compare(name, options: .caseInsensitive) == .orderedSame)
+        }?.bundleID
+    }
+
+    private func installedBundleID(_ value: String) -> String? {
+        NSWorkspace.shared.urlForApplication(withBundleIdentifier: value) == nil ? nil : value
+    }
 }

@@ -734,8 +734,9 @@ interval floor instead of sixty.
 `Separator`), `Form` (`TextField`, `PasswordField`, `TextArea`, `Checkbox`, `Dropdown`, `TagPicker`,
 `DatePicker`, `FilePicker`, `Separator`, `Description`), `ActionPanel` (+ `Section`, `Submenu`) and
 `Action` with every convenience variant (`CopyToClipboard`, `Paste`, `OpenInBrowser`, `Open`, `OpenWith`,
-`ShowInFinder`, `Trash`, `Push`, `SubmitForm`, `PickDate`). Deprecated aliases (`ActionPanel.Item`,
-`Form.DropdownItem`, `CopyToClipboardAction`, …) are present too: shipped bundles still use them.
+`ShowInFinder`, `Trash`, `Push`, `SubmitForm`, `PickDate`, `CreateQuicklink`, `ToggleQuickLook`).
+Deprecated aliases (`ActionPanel.Item`, `Form.DropdownItem`, `CopyToClipboardAction`, `ListItem`, `ListSection`,
+`OpenWithAction`, …) are present too: shipped bundles still use them.
 
 **APIs**: `Clipboard` (`read()` reports the first file as a percent-encoded `file://` URL in `file`,
 and `copy`/`paste` accept a path or that URL),
@@ -744,7 +745,22 @@ and `copy`/`paste` accept a path or that URL),
 `showInFinder`, `getApplications`, `getDefaultApplication`, `getFrontmostApplication`,
 `getSelectedText`, `getSelectedFinderItems`, `launchCommand`, `updateCommandMetadata`,
 `openExtensionPreferences`, `OAuth`,
-`useNavigation`, `Icon`, `Color`, `Image.Mask`, `Keyboard.Shortcut.Common`, `LaunchType`.
+`useNavigation`, `Icon`, `Color`, `Image.Mask`, `Keyboard.Shortcut.Common`, `LaunchType`, and the
+deprecated `preferences` object in its `{ value }` shape.
+
+**`environment`**: `ownerOrAuthorName` is the manifest's store handle (`owner` or `author`), not its
+display title, so `raycast://extensions/<handle>/<name>/<command>` links an extension builds itself
+reach Larchcast's handler. `entryPointName`, `entryPointMode`, `entryPointType`, `theme`,
+`launchContext` and `appearance` describe the running command.
+
+**`Action.CreateQuicklink`**: opens `QuicklinkEditorSession` with `name`, `link`, `application` and
+`icon` prefilled from the action's `quicklink` prop. An application may be a bundle identifier, app
+name, path or an `Application` object. The extension screen is released before the editor opens, so
+saving or closing it returns to root search; disabled Quicklinks refuse the action.
+
+**`Action.ToggleQuickLook`**: toggles the system Quick Look panel over the palette for the selected
+`List.Item` or `Grid.Item`'s `quickLook` prop (`path`, optional `name`). An item without `quickLook`
+makes the action a no-op.
 
 **`raycast://` URLs**: extensions address Raycast by scheme; the most common is a bare
 `open("raycast://")` to bring the window back after something stole focus (1Password's auth flow does
@@ -782,7 +798,9 @@ more (CryptoKit's limits, narrower than Node's), random, UUID), `zlib` (gzip/zli
 directions, plus `create*` streams that buffer until `end`), `http`/`https` (`request`, `get` and `Agent`, buffered over the same URLSession bridge
 as `fetch`, with `socketPath` for Unix-socket HTTP, plus Node's `STATUS_CODES` and `METHODS` tables), `net` (TCP client `Socket` and `createConnection`,
 plus `isIP`, `SocketAddress` and `BlockList`; `createServer` still refuses), `stream` (`Readable`, `Writable`, `Duplex`, `Transform`, `PassThrough`, `pipeline`,
-`finished`, plus `stream/promises` and `stream/web`), `util`, `events`, `buffer`, `url`, `querystring`, `punycode`, `assert`,
+`finished`, plus `stream/promises`, `stream/web` and `stream/consumers` (`text`, `buffer`, `json`,
+`arrayBuffer`, `blob`)), `dns` (`lookup` and `dns.promises.lookup` through the system resolver;
+record queries such as `resolveTxt` still refuse), `util`, `events`, `buffer`, `url`, `querystring`, `punycode`, `assert`,
 `string_decoder`, `timers`. Every other built-in resolves to a stub that throws only when used, so a
 bundle that merely references `http2` or `domain` still loads. Those stubs are manufactured lazily,
 but each module still has to enumerate its members as own keys: esbuild's `__toESM` (what every

@@ -181,6 +181,20 @@ export const environment = new Proxy(
   },
 );
 
+/// The pre-1.28 `preferences` object wrapped every value in `{ value }`; old bundles still read it.
+export const preferences = new Proxy(
+  {},
+  {
+    get(_target, key) {
+      if (typeof key !== "string" || !(key in (boot.preferences ?? {}))) return undefined;
+      return { value: boot.preferences[key] };
+    },
+    has: (_target, key) => typeof key === "string" && key in (boot.preferences ?? {}),
+    ownKeys: () => Object.keys(boot.preferences ?? {}),
+    getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }),
+  },
+);
+
 export function openExtensionPreferences() {
   return hostCall("window", "openPreferences", ["extension"]);
 }
@@ -213,6 +227,14 @@ export function open(target, application) {
 /// Raycast shows an app picker for Action.OpenWith; Swift resolves the candidates and presents them.
 export function openWith(path) {
   return hostCall("system", "openWith", [String(path)]);
+}
+
+export function createQuicklink(quicklink) {
+  return hostCall("action", "createQuicklink", [quicklink ?? {}]);
+}
+
+export function toggleQuickLook(path, title) {
+  return hostCall("action", "toggleQuickLook", [String(path), title ?? null]);
 }
 
 export function trash(paths) {

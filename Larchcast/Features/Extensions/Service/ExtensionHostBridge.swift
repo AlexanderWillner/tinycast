@@ -38,6 +38,10 @@ protocol ExtensionHostContext: AnyObject {
         openedByUser: Bool
     ) throws
     func launch(_ link: ExtensionDeepLink, openedByUser: Bool) throws
+    func createQuicklink(
+        name: String, link: String, application: RenderValue?, icon: RenderValue?
+    ) throws
+    func toggleQuickLook(path: String, title: String?)
 }
 
 /// A command the user opened acts for them throughout; only the menu-bar lane narrows it.
@@ -189,10 +193,50 @@ final class ExtensionHostBridge: ExtensionHostAPI {
         case "fetch": return try await fetch(arguments.first)
         case "websocket": return try await sockets.perform(method: method, arguments: arguments)
         case "socket": return try await rawSockets.perform(method: method, arguments: arguments)
-        case "dns": return await ExtensionNameResolver.resolve(arguments.first)
+        case "dns":
+            switch method {
+            case "resolve": return await ExtensionNameResolver.resolve(arguments.first)
+            case "lookup":
+                let family = arguments[safe: 1]?.doubleValue.map { Int($0) } ?? 0
+                return await ExtensionNameResolver.lookup(arguments.first, family: family).map {
+                    ["address": $0.address, "family": $0.family]
+                }
+            default: throw ExtensionHostError.unknown("dns.\(method)")
+            }
+        case "action": return try action(method: method, arguments: arguments)
         case "proc" where method == "read": return try await ExtensionAsyncProcess.read(arguments)
         case "proc": return try await ExtensionAsyncProcess.wait(arguments.first)
         default: throw ExtensionHostError.unknown("\(api).\(method)")
+        }
+    }
+
+    // MARK: - Actions
+
+    private func action(method: String, arguments: [RenderValue]) throws -> Any? {
+        guard let context else { throw ExtensionHostError.noActiveExtension }
+        switch method {
+        case "createQuicklink":
+            guard context.activeLaunchType != .background else {
+                throw ExtensionHostError.unsupported("CreateQuicklink during a background run")
+            }
+            guard let payload = arguments.first?.objectValue,
+                let link = payload["link"]?.stringValue, !link.isEmpty
+            else { throw ExtensionHostError.unsupported("CreateQuicklink without a link") }
+            try context.createQuicklink(
+                name: payload["name"]?.stringValue ?? "", link: link,
+                application: payload["application"], icon: payload["icon"])
+            return nil
+        case "toggleQuickLook":
+            guard context.activeLaunchType != .background else {
+                throw ExtensionHostError.unsupported("ToggleQuickLook during a background run")
+            }
+            guard let path = arguments.first?.stringValue, !path.isEmpty else {
+                throw ExtensionHostError.unsupported("ToggleQuickLook without a path")
+            }
+            context.toggleQuickLook(path: path, title: arguments[safe: 1]?.stringValue)
+            return nil
+        default:
+            throw ExtensionHostError.unknown("action.\(method)")
         }
     }
 

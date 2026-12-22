@@ -582,7 +582,7 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
         let schemas = owner.manifest.preferences + command.preferences
         return ExtensionLaunchContext(
             extensionName: owner.manifest.name,
-            extensionTitle: owner.title,
+            ownerOrAuthorName: owner.manifest.storeHandle,
             commandName: command.name,
             commandMode: command.mode,
             assetsPath: owner.assetsPath,
@@ -1113,6 +1113,20 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
         NSWorkspace.shared.open(
             [target], withApplicationAt: candidates[Int(response)],
             configuration: NSWorkspace.OpenConfiguration(), completionHandler: nil)
+    }
+
+    func createQuicklink(
+        name: String, link: String, application: RenderValue?, icon: RenderValue?
+    ) throws {
+        guard let coordinator else {
+            throw ExtensionHostError.unsupported("Quicklink creation is unavailable")
+        }
+        try coordinator.createExtensionQuicklink(
+            name: name, link: link, application: application, icon: icon)
+    }
+
+    func toggleQuickLook(path: String, title: String?) {
+        coordinator?.toggleExtensionQuickLook(path: path, title: title)
     }
 
     /// `launchCommand` from a running command: same extension unless it names another.

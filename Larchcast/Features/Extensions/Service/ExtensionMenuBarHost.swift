@@ -73,4 +73,19 @@ final class ExtensionMenuBarHost: ExtensionHostContext {
     func launch(_ link: ExtensionDeepLink, openedByUser: Bool) throws {
         try manager?.launch(link, openedByUser: openedByUser)
     }
+
+    func createQuicklink(
+        name: String, link: String, application: RenderValue?, icon: RenderValue?
+    ) throws {
+        guard isInteractive, let coordinator else {
+            throw ExtensionHostError.unsupported("CreateQuicklink from a menu-bar command")
+        }
+        try coordinator.createExtensionQuicklink(
+            name: name, link: link, application: application, icon: icon)
+    }
+
+    func toggleQuickLook(path: String, title: String?) {
+        guard isInteractive else { return }
+        coordinator?.toggleExtensionQuickLook(path: path, title: title)
+    }
 }
