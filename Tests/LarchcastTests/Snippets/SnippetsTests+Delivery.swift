@@ -159,6 +159,26 @@ extension SnippetsTests {
         #expect(chunks.allSatisfy { $0.count <= UnicodeTypingChunk.maxUTF16Units })
     }
 
+    @Test(arguments: [
+        ("", 4, true), ("short", 0, true), ("short", 4, false),
+        ("line\nbreak", 0, false), (String(repeating: "a", count: 101), 0, false),
+        (String(repeating: "a", count: 100), 0, true)
+    ])
+    func eventDeliveryTypesOnlyWithoutAKeywordToReplace(
+        _ text: String, _ keywordLength: Int, _ usesUnicode: Bool
+    ) {
+        #expect(
+            TextReplacementPolicy.usesUnicodeEvents(text: text, keywordLength: keywordLength)
+                == usesUnicode)
+    }
+
+    @Test(arguments: [(4, false), (0, true)])
+    func anUnavailablePasteboardLoanRefusesAKeywordExpansion(_ keywordLength: Int, _ canType: Bool) {
+        #expect(
+            TextReplacementPolicy.canFallBackToUnicodeWhenPasteboardUnavailable(
+                keywordLength: keywordLength) == canType)
+    }
+
     @Test func unicodeChunksReassembleTheInput() {
         let text = "Fix this sentence, 雪が降る 👨‍👩‍👧 — done."
         #expect(UnicodeTypingChunk.split(text).flatMap { $0 } == Array(text.utf16))
@@ -217,6 +237,31 @@ extension SnippetsTests {
         #expect(board.text == "Original")
         #expect(board.pasteboardItems?.count == 2)
         #expect(mutation == board.changeCount)
+    }
+
+    @Test func failedRestoreKeepsTheLeaseOwnedForRetry() throws {
+        let board = ClipboardFixture()
+        try board.seedMultitype()
+        let lease = try #require(TemporaryPasteboardLease.begin(text: "Temporary", pasteboard: board))
+        board.rejectNextWrite = true
+
+        #expect(lease.restoreIfOwned() == .failed)
+        #expect(lease.isOwned)
+        #expect(lease.restoreIfOwned() == .restored(changeCount: board.changeCount))
+        #expect(board.text == "Original")
+        #expect(board.pasteboardItems?.count == 2)
+    }
+
+    @Test func aForeignCopyAfterFailedRestoreSupersedesTheLease() throws {
+        let board = ClipboardFixture()
+        try board.seedText("Original")
+        let lease = try #require(TemporaryPasteboardLease.begin(text: "Temporary", pasteboard: board))
+        board.rejectNextWrite = true
+        #expect(lease.restoreIfOwned() == .failed)
+
+        try board.seedText("Newer")
+        #expect(lease.restoreIfOwned() == .superseded)
+        #expect(board.text == "Newer")
     }
 
     @Test func supersededLeaseLeavesTheNewerCopyOnTheBoard() throws {

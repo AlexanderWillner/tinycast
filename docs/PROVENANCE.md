@@ -35,8 +35,8 @@ app and are not removed from source distributions.
 
 The work queue comes from the pre-migration Larchcast branches and the upstream Tinycast PRs listed
 below. All upstream Tinycast PRs below were checked on 2026-12-19 (with PRs #1863 and #1941 checked
-on 2026-12-21) and are **closed and unmerged** upstream. Port from patches or branches with credit;
-never merge upstream `main`.
+on 2026-12-21, and PRs #1873 and #1876 checked on 2026-12-22) and are **closed and unmerged**
+upstream. Port from patches or branches with credit; never merge upstream `main`.
 
 | Source | Author | Title | Planned work | Credit and provenance |
 | ------ | ------ | ----- | ------------ | --------------------- |
@@ -57,6 +57,20 @@ never merge upstream `main`.
 | [abue-ammar/tinycast#1255](https://github.com/abue-ammar/tinycast/pull/1255) | [@abue-ammar](https://github.com/abue-ammar) | Add iCloud Sync | Part 8 (verify; CloudSync disabled in fork) | Closed unmerged; present in v0.22.0 with CloudSync off until an own container exists. Credit Abue Ammar. |
 | [abue-ammar/tinycast#1863](https://github.com/abue-ammar/tinycast/pull/1863) | [@reycn](https://github.com/reycn) | Open launcher rows with ⌘1–9 behind a general toggle | Part 8 | Closed unmerged upstream. Ported as opt-in `numberShortcutsOpenItems`; credit reycn. |
 | [abue-ammar/tinycast#1941](https://github.com/abue-ammar/tinycast/pull/1941) | [@notkainoa](https://github.com/notkainoa) | Actions menu: jump to the first or last action with ⌘↑ and ⌘↓ | Part 8 | Closed unmerged upstream. Ported with credit to notkainoa. |
+| [abue-ammar/tinycast#1873](https://github.com/abue-ammar/tinycast/pull/1873) | [@gillkyle](https://github.com/gillkyle) | Claim every enabled macOS shortcut chord, not only the emoji one | Fork/PR waves | Closed unmerged upstream. Ported with credit to gillkyle. |
+| [abue-ammar/tinycast#1876](https://github.com/abue-ammar/tinycast/pull/1876) | [@xpepper](https://github.com/xpepper) | Pass typed input to Apple Shortcuts from the launcher | Fork/PR waves | Closed unmerged upstream. Ported with credit to xpepper. |
+
+### Fork commits ported
+
+All commits below were read from each fork on 2026-12-22 and adapted to the Larchcast tree; none
+was merged from upstream.
+
+| Source | Author | Change | Credit and provenance |
+| ------ | ------ | ------ | --------------------- |
+| [vacekj/tinycast@011a8e86](https://github.com/vacekj/tinycast/commit/011a8e86) | [@vacekj](https://github.com/vacekj) | Scroll wide extension detail images sideways instead of shrinking them | Credit vacekj; adapted to `ExtensionMarkdownImage` and documented in `docs/features/extensions.md`. |
+| [quguai/tinycast@66d540bc](https://github.com/quguai/tinycast/commit/66d540bc) | [@quguai](https://github.com/quguai) | Paste keyword snippet expansions as a single operation | Credit quguai; pure delivery rules and suite coverage in `TextReplacementPolicy`, docs in `docs/features/snippets.md`. |
+| [luangjokaj/tinycast@5be24075](https://github.com/luangjokaj/tinycast/commit/5be24075) | [@luangjokaj](https://github.com/luangjokaj) | Activate through LaunchServices instead of the deprecated call | Credit luangjokaj; `Platform/AppActivation.swift`, documented in `docs/architecture.md`. |
+| [MJYKIM99/tinycast@28857432](https://github.com/MJYKIM99/tinycast/commit/28857432) | [@MJYKIM99](https://github.com/MJYKIM99) | Allow a Shift chord on a key that types nothing | Credit MJYKIM99; `KeyShortcut` and `HotKeySpelling` rule with tests, documented in `docs/features/hotkeys.md`. |
 
 ### Integrated upstream issue and discussion ports
 

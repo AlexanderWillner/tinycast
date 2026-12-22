@@ -339,6 +339,49 @@ by [@reycn](https://github.com/reycn), adapted to the fork's widget row and sett
   numbering feature, its strings, settings wiring, tests and docs were ported. `docs/not-planned.md`
   no longer lists the request.
 
+## Upstream forks and PRs (2026-12-22)
+
+Scanned the forks and closed PRs of `abue-ammar/tinycast` (696 direct forks, 349 ahead of upstream;
+402 external PRs, all closed). Adopted the changes that fit the current fork without broadening
+permissions, adding dependencies or needing new localization:
+
+- **Wide Detail images** from [@vacekj](https://github.com/vacekj)'s
+  [vacekj/tinycast@011a8e86](https://github.com/vacekj/tinycast/commit/011a8e86): an asked-for
+  `?raycast-width=` wider than the pane is kept and scrolls horizontally instead of shrinking.
+  `ExtensionMarkdownImage` uses `ViewThatFits` with a horizontal `ScrollView`; the no-width path is
+  unchanged.
+- **Keyword snippet paste** from [@quguai](https://github.com/quguai)'s
+  [quguai/tinycast@66d540bc](https://github.com/quguai/tinycast/commit/66d540bc): a nonempty keyword
+  expansion takes the clipboard loan before deleting the keyword and pastes as one operation. Empty
+  expansions still only delete the keyword; no-keyword short single-line expansions stay Unicode
+  keystrokes. `TextReplacementPolicy` holds both rules for the suite.
+- **Exclusive system chords** from [@gillkyle](https://github.com/gillkyle)'s
+  [abue-ammar/tinycast#1873](https://github.com/abue-ammar/tinycast/pull/1873): `KeyShortcut` reads
+  enabled `CopySymbolicHotKeys` entries; `HotKeyCenter` claims a matching chord exclusively and falls
+  back to shared registration if another app owns it. Arrows and F-keys claim both spellings because
+  the system list carries fn implicitly. The cache refreshes when recording ends.
+- **Apple Shortcuts input** from [@xpepper](https://github.com/xpepper)'s
+  [abue-ammar/tinycast#1876](https://github.com/abue-ammar/tinycast/pull/1876): an optional inline
+  **Input** field beside search adds `--input-path -` and passes the text through `ToolRunner`'s
+  standard input; a blank field keeps the old `shortcuts run <uuid>` invocation. Deeplinks fill the
+  same field, and the tool writes input off-main with `F_SETNOSIGPIPE` so an early-exiting shortcut
+  cannot kill Larchcast.
+- **Window activation** from [@luangjokaj](https://github.com/luangjokaj)'s
+  [luangjokaj/tinycast@5be24075](https://github.com/luangjokaj/tinycast/commit/5be24075) (after
+  `3f0d974c`): `AppActivation.ensureActive` asks LaunchServices when `NSApp.activate()` is refused,
+  swallows its own reopen, and runs the window raise or Settings activation once the app is active.
+  `AppDelegate`, `AppWindowController` and `SettingsProcessController` use it.
+- **Shift chords on non-typing keys** from [@MJYKIM99](https://github.com/MJYKIM99)'s
+  [MJYKIM99/tinycast@28857432](https://github.com/MJYKIM99/tinycast/commit/28857432): ⇧ with Space,
+  Return, Tab, arrows or function keys is bindable, while ⇧A and other typing keys still refuse.
+  `KeyShortcut` and `HotKeySpelling` share the rule and tests.
+
+Checked and left for later because they need broader product, settings or localization work:
+@FredrikZeiner's fallback usage ordering (#1798), @rockia's Show in Dock setting (#1942),
+@2001Y's Show in Finder / Connect to Server commands (#1857) and @yliu's regex custom-command alias
+(#1867). @alesha-pro's Redcast fixes are already covered by the open `fix/redcast-ports` PR. Other
+forks are personal builds, stale history, localizations (not planned) or superseded by these ports.
+
 ## Already present or checked branches
 
 | Item | Result |

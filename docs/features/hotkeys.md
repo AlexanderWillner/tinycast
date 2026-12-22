@@ -20,6 +20,16 @@ the keycap rendering; only the _engine_ differs.
 Carbon's dispatcher enters through an explicit `@MainActor` callback. Press and release handlers
 return `OSStatus` synchronously, preserving event order and hold-to-talk release handling.
 
+Carbon hotkeys are shared: every registrant of a chord hears it, macOS included. A chord macOS answers
+itself — any enabled entry in Keyboard ▸ Keyboard Shortcuts, read with `CopySymbolicHotKeys` — is
+therefore registered exclusively, so its system action does not run beside Larchcast's. Bound to
+⌃⌘Space, Search Emoji & Symbols otherwise opened Character Viewer too, which took focus from the paste.
+Arrows and F-keys carry fn in that list but not in a recording made without Globe, so both spellings
+are claimed. An exclusive registration fails while another app holds the chord, and falls back to a
+shared one. Each read costs milliseconds, so `HotKeyCenter` takes it once and refreshes it when a
+recording ends or the app becomes active, re-registering its bindings if the list changed. Conflict
+detection still covers only Larchcast's own bindings.
+
 Onboarding's last step listens instead of waiting for a click: `startListening(for:)` opens a
 `.live` capture that stays on while the window is key. It records combinations and double taps as
 they are typed, lets plain keys such as Return reach the window, and reads a press of the current
@@ -200,8 +210,20 @@ details are load-bearing:
   system refuses to enable the tap and strips its key events until Larchcast is removed from
   Accessibility and Input Monitoring and granted again.
 
-⇧ is bindable this way even though `KeyShortcut` rejects a bare ⇧ combo: a double-_tap_ is unambiguous
-where a bare ⇧ combo would shadow typing.
+⇧ is bindable this way as well as on a non-typing key: a double-_tap_ is unambiguous, and a ⇧ chord
+on Space, Return, Tab, an arrow or a function key shadows no typing. See
+[what can be bound](#what-can-be-bound).
+
+## What can be bound
+
+`KeyShortcut`'s capturing initializer is the only gate, and it exists so no binding can shadow
+ordinary typing across the whole Mac:
+
+- **⌘, ⌥, ⌃ or 🌐 — any key.** A chord carrying one of them is deliberate enough to take a letter.
+- **No modifier — function keys only.** F5 alone is bindable; a bare Space, letter or arrow is not.
+- **⇧ alone — non-typing keys only.** ⇧Space, ⇧Return, ⇧Tab, ⇧← and ⇧F5 are bindable, because none of
+  them types a character a chord could steal. ⇧A is not: registering it would intercept every capital
+  A in every app.
 
 ## The Hyper Key
 

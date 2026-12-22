@@ -37,7 +37,8 @@ struct HotKeyTests {
     @Test(arguments: [
         (combo(kVK_LeftArrow, controlKey | optionKey), "ctrl+option+left", false),
         (combo(kVK_ANSI_K, shiftKey | cmdKey), "shift+cmd+k", false),
-        (combo(kVK_Space, optionKey), "option+space", false), (combo(kVK_F5, 0), "f5", false),
+        (combo(kVK_Space, optionKey), "option+space", false),
+        (combo(kVK_Space, shiftKey), "shift+space", false), (combo(kVK_F5, 0), "f5", false),
         (combo(kVK_ANSI_Slash, cmdKey), "cmd+/", false),
         (combo(kVK_UpArrow, kEventKeyModifierFnMask | controlKey), "fn+ctrl+up", false),
         (combo(kVK_ANSI_Keypad1, cmdKey), "cmd+keypad-1", false), (combo(kVK_ANSI_1, cmdKey), "cmd+1", false),
@@ -171,6 +172,60 @@ struct HotKeyTests {
         #expect(
             decoded.carbonModifiers
                 == KeyShortcut.carbonModifiers(from: [.function, .control, .option, .shift, .command]))
+    }
+
+    // MARK: Shortcut capture
+
+    @Test(arguments: [kVK_Space, kVK_F5, kVK_LeftArrow])
+    func aNonTypingKeyCapturesWithShiftAlone(_ keyCode: Int) {
+        #expect(KeyShortcut(keyCode: keyCode, modifierFlags: [.shift])?.carbonModifiers == shiftKey)
+    }
+
+    @Test func aTypingKeyStillRefusesShiftAlone() {
+        #expect(KeyShortcut(keyCode: kVK_ANSI_G, modifierFlags: [.shift]) == nil)
+    }
+
+    @Test(arguments: [kVK_Space, kVK_LeftArrow])
+    func aBareNonFunctionKeyStaysUnbindable(_ keyCode: Int) {
+        #expect(KeyShortcut(keyCode: keyCode, modifierFlags: []) == nil)
+    }
+
+    @Test func aBareFunctionKeyAndCommandingModifiersStillBind() {
+        #expect(KeyShortcut(keyCode: kVK_F5, modifierFlags: []) != nil)
+        #expect(KeyShortcut(keyCode: kVK_Space, modifierFlags: [.command]) != nil)
+        #expect(KeyShortcut(keyCode: kVK_Space, modifierFlags: [.function]) != nil)
+    }
+
+    @Test func theNonTypingSetCoversControlKeysWithoutLetters() {
+        #expect(KeyShortcut.isNonTypingKey(kVK_Tab))
+        #expect(KeyShortcut.isNonTypingKey(kVK_Return))
+        #expect(!KeyShortcut.isNonTypingKey(kVK_ANSI_A))
+    }
+
+    // MARK: System shortcuts
+
+    @Test func enabledSystemShortcutsAreClaimedWithImplicitFunctionKeys() {
+        func hotKey(_ keyCode: Int, _ modifiers: Int, enabled: Bool = true) -> [String: Any] {
+            [
+                kHISymbolicHotKeyCode as String: keyCode,
+                kHISymbolicHotKeyModifiers as String: modifiers,
+                kHISymbolicHotKeyEnabled as String: enabled
+            ]
+        }
+        func contains(_ keyCode: Int, _ modifiers: Int) -> Bool {
+            claimed.contains(KeyShortcut(carbonKeyCode: keyCode, carbonModifiers: modifiers))
+        }
+        let claimed = KeyShortcut.systemShortcuts(in: [
+            hotKey(kVK_Space, controlKey | cmdKey),
+            hotKey(kVK_ANSI_3, shiftKey | cmdKey, enabled: false),
+            hotKey(kVK_UpArrow, controlKey | kEventKeyModifierFnMask),
+            hotKey(kVK_ANSI_E, kEventKeyModifierFnMask)
+        ])
+        #expect(contains(kVK_Space, controlKey | cmdKey))
+        #expect(!contains(kVK_ANSI_3, shiftKey | cmdKey))
+        #expect(contains(kVK_UpArrow, controlKey))
+        #expect(contains(kVK_UpArrow, controlKey | kEventKeyModifierFnMask))
+        #expect(!contains(kVK_ANSI_E, 0))
     }
 
     // MARK: Sided modifiers
