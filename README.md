@@ -29,19 +29,19 @@ StoreKit or in-app purchase.
 
 ## Requirements
 
-An Apple silicon Mac running macOS 26 or later, and Xcode 27 with [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+An Apple silicon Mac running macOS 26 or later, Xcode 27 and [just](https://github.com/casey/just) with [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ## Build from source
 
 ```sh
 ./Scripts/setup-signing.sh   # optional, keeps macOS permissions across rebuilds
-./Scripts/check-branding.sh
-xcodegen generate
-xcodebuild -project Larchcast.xcodeproj -scheme Larchcast -configuration Debug \
-  -derivedDataPath build/DerivedData build
+just build
+just run
 ```
 
-The Debug build produces `Larchcast Dev.app` with bundle ID `de.netcee.larchcast.app.dev`. It is ad-hoc signed by default; `./Scripts/setup-signing.sh` selects the stable `Larchcast Self-Signed` identity (see [docs/signing.md](docs/signing.md)). Official releases, Homebrew casks and notarization are set up by the fork's own release pipeline.
+`just build` regenerates `Larchcast.xcodeproj` from `project.yml` and builds `Larchcast Dev.app` into `build/DerivedData`; `just run` builds and opens it. `just --list` shows lint, test, check and format targets.
+
+The Debug build has bundle ID `de.netcee.larchcast.app.dev`. It is ad-hoc signed by default; `./Scripts/setup-signing.sh` selects the stable `Larchcast Self-Signed` identity (see [docs/signing.md](docs/signing.md)). Official releases, Homebrew casks and notarization are set up by the fork's own release pipeline.
 
 ## Tests and checks
 
