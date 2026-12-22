@@ -181,6 +181,20 @@ export const environment = new Proxy(
   },
 );
 
+/// The pre-1.28 `preferences` object wrapped every value in `{ value }`; old bundles still read it.
+export const preferences = new Proxy(
+  {},
+  {
+    get(_target, key) {
+      if (typeof key !== "string") return undefined;
+      return { value: boot.preferences?.[key] };
+    },
+    has: (_target, key) => typeof key === "string" && key in (boot.preferences ?? {}),
+    ownKeys: () => Object.keys(boot.preferences ?? {}),
+    getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }),
+  },
+);
+
 export function openExtensionPreferences() {
   return hostCall("window", "openPreferences", ["extension"]);
 }

@@ -37,7 +37,7 @@ const wait = (ms = 60) => new Promise((resolve) => setTimeout(resolve, ms));
 async function run(name, source, mode, verify, options) {
   console.log(`\n▶ ${name}`);
   const harness = createHarness(options);
-  harness.boot(bootConfig());
+  harness.boot(bootConfig(options?.boot));
   const code = compile(source);
   harness.start("s1", code, "/fixtures/cmd.js", "/fixtures", mode, {});
   await wait(options?.settle);
@@ -2303,6 +2303,106 @@ export async function runFixtures() {
     export default function Command() { return null; }
   `, "menu-bar", async (harness) => {
     check("null commits an empty screen", harness.state.trees.length > 0 && !findNode(harness.state.trees.at(-1), "MenuBarExtra"));
+  });
+
+  await run("Deprecated aliases and environment fields", `
+    import {
+      ActionPanel, List, ListItem, ListSection, OpenWithAction, environment, preferences,
+    } from "@raycast/api";
+
+    export default function Command() {
+      globalThis.environmentSnapshot = {
+        entryPointName: environment.entryPointName,
+        entryPointMode: environment.entryPointMode,
+        entryPointType: environment.entryPointType,
+        theme: environment.theme,
+        ownerOrAuthorName: environment.ownerOrAuthorName,
+        launchContextSource: environment.launchContext?.source,
+        oldPreference: preferences.demoKey?.value,
+      };
+      return (
+        <List>
+          <ListSection title="Aliases">
+            <ListItem
+              title="Row"
+              actions={<ActionPanel><OpenWithAction path="/tmp/example" /></ActionPanel>}
+            />
+          </ListSection>
+        </List>
+      );
+    }
+  `, "view", async (harness) => {
+    const snapshot = harness.call("globalThis.environmentSnapshot");
+    check("environment exposes entry-point fields and store handle",
+      snapshot?.entryPointName === "pick-color" && snapshot?.entryPointMode === "view" &&
+      snapshot?.entryPointType === "command" && snapshot?.theme === "dark" &&
+      snapshot?.ownerOrAuthorName === "thomas" && snapshot?.launchContextSource === "menu-bar",
+      JSON.stringify(snapshot));
+    check("deprecated preferences keeps the { value } shape", snapshot?.oldPreference === "secret", JSON.stringify(snapshot));
+    const tree = harness.state.trees.at(-1);
+    check("deprecated component aliases render",
+      findNode(tree, "List.Section")?.props.title === "Aliases" &&
+      findNode(tree, "List.Item")?.props.title === "Row" &&
+      Boolean(findNode(tree, "Action")), describeTree(tree));
+  }, {
+    boot: {
+      environment: {
+        ...bootConfig().environment,
+        extensionName: "color-picker",
+        ownerOrAuthorName: "thomas",
+        entryPointName: "pick-color",
+        entryPointMode: "view",
+        entryPointType: "command",
+        commandName: "pick-color",
+        commandMode: "view",
+        theme: "dark",
+        launchContext: { source: "menu-bar" },
+      },
+      preferences: { demoKey: "secret" },
+    },
+  });
+
+  await run("Stream consumers and dns lookup", `
+    import { Readable } from "node:stream";
+    import { arrayBuffer, buffer, json, text } from "node:stream/consumers";
+    import { lookup as callbackLookup, promises as dnsPromises } from "node:dns";
+    import { lookup as directLookup } from "node:dns/promises";
+
+    export default async function Command() {
+      const chunks = () => Readable.from([Buffer.from("h\\u00e9"), Buffer.from("llo")]);
+      const web = new ReadableStream({
+        start(controller) {
+          controller.enqueue(Buffer.from('{"a":1}'));
+          controller.close();
+        },
+      });
+      const callback = await new Promise((resolve) =>
+        callbackLookup("localhost", { all: true }, (error, addresses) =>
+          resolve(error ? { error: error.code } : { addresses }),
+        ),
+      );
+      const single = await dnsPromises.lookup("127.0.0.1");
+      const all = await directLookup("localhost", { family: 4, all: true });
+      globalThis.results = {
+        text: await text(chunks()),
+        hex: (await buffer(chunks())).toString("hex"),
+        json: await json(web),
+        bytes: (await arrayBuffer(chunks())).byteLength,
+        callback,
+        single,
+        all,
+      };
+    }
+  `, "no-view", async (harness) => {
+    const results = harness.call("globalThis.results");
+    check("stream consumers decode text, bytes and JSON",
+      results?.text === "h\u00e9llo" && results?.hex === "68c3a96c6c6f" &&
+      results?.json?.a === 1 && results?.bytes === 6, JSON.stringify(results));
+    check("dns.lookup resolves through the host",
+      results?.single?.address === "127.0.0.1" && results?.single?.family === 4 &&
+      results?.callback?.addresses?.some((entry) => entry.address === "127.0.0.1" && entry.family === 4) &&
+      results?.all?.length === 1 && results?.all?.[0]?.family === 4,
+      JSON.stringify(results));
   });
 
   console.log("\n▶ Errors surface instead of crashing");

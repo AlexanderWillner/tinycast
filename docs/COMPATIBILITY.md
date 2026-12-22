@@ -14,7 +14,7 @@ extensions at exact commits against the committed runtime in a disposable data f
 <!-- compat:measured:start -->
 **32 of 37 extensions are open and 114 of 147 view commands render.**
 
-The pinned corpus in [`compat/corpus.json`](../compat/corpus.json) contains 37 open-source Raycast extensions at exact commits in the MIT-licensed `raycast/extensions` repository. It measures view commands only: 147 commands, of which 114 rendered, 33 failed, 0 timed out and 0 were skipped.
+The pinned corpus in [`compat/corpus.json`](../compat/corpus.json) contains 37 open-source Raycast extensions at exact commits in the MIT-licensed `raycast/extensions` repository. It measures view commands only: 147 commands, of which 114 rendered, 30 failed, 3 timed out and 0 were skipped.
 
 The upstream Tinycast v0.22.0 compatibility page recorded 32 of 37 extensions and 114 of 147 view commands for its unpublished development-Mac set. This pinned corpus reproduces those totals. Every number here comes from `compat/results.json` for this run, never from that page. No-view, menu-bar and background commands are not measured, and a rendered first screen does not test actions, search input, sign-in flows or network services.
 
@@ -51,7 +51,7 @@ The upstream Tinycast v0.22.0 compatibility page recorded 32 of 37 extensions an
 | Tailscale (`tailscale`) | `17515b2545ff` | 7 | 7 | open |
 | Teak (`teak-raycast`) | `17515b2545ff` | 7 | 7 | open |
 | Time (`time`) | `17515b2545ff` | 1 | 1 | open |
-| Twelfth (`twelfth`) | `17515b2545ff` | 3 | 0 | unsupported-api |
+| Twelfth (`twelfth`) | `17515b2545ff` | 3 | 0 | timeout |
 | Unify Path Separator (`unify-path-separator`) | `17515b2545ff` | 1 | 1 | open |
 | Uptime (`uptime`) | `17515b2545ff` | 1 | 1 | open |
 | URL Designer (`url-designer`) | `17515b2545ff` | 1 | 1 | open |
@@ -64,39 +64,39 @@ The upstream Tinycast v0.22.0 compatibility page recorded 32 of 37 extensions an
 
 | Extension | Command | Status | Reason |
 | --------- | ------- | ------ | ------ |
-| `beeper` | `chat` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `beeper` | `unread-chats` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `beeper` | `awaiting-reply` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `beeper` | `contacts` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `beeper` | `search-messages` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `beeper` | `list-accounts` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `reassign` | `agenda` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `reassign` | `add` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `reassign` | `ask` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `reassign` | `inbox` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `reassign` | `search` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `send-ai` | `buy-token` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `send-ai` | `transfer-spl` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `send-ai` | `get-wallet` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `send-ai` | `sell-token` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `send-ai` | `get-token-overview` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `send-ai` | `get-trending-tokens` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `send-ai` | `get-portfolio` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `send-ai` | `create-dca` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `send-ai` | `create-limit-order` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `send-ai` | `show-limit-orders` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `send-ai` | `show-dca-orders` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `send-ai` | `launch-token` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `send-ai` | `transaction-history` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `sublime` | `save-link` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `sublime` | `save-file` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `sublime` | `search-library` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `sublime` | `search-collections` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `sublime` | `see-related` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `sublime` | `save-text` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `twelfth` | `today` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `twelfth` | `search-products` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
-| `twelfth` | `projects` | failed | `unsupported-api` Error: harness: no async stub for oauth.getTokens |
+| `beeper` | `chat` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `beeper` | `unread-chats` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `beeper` | `awaiting-reply` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `beeper` | `contacts` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `beeper` | `search-messages` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `beeper` | `list-accounts` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `reassign` | `agenda` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `reassign` | `add` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `reassign` | `ask` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `reassign` | `inbox` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `reassign` | `search` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `send-ai` | `buy-token` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `send-ai` | `transfer-spl` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `send-ai` | `get-wallet` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `send-ai` | `sell-token` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `send-ai` | `get-token-overview` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `send-ai` | `get-trending-tokens` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `send-ai` | `get-portfolio` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `send-ai` | `create-dca` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `send-ai` | `create-limit-order` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `send-ai` | `show-limit-orders` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `send-ai` | `show-dca-orders` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `send-ai` | `launch-token` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `send-ai` | `transaction-history` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `sublime` | `save-link` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `sublime` | `save-file` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `sublime` | `search-library` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `sublime` | `search-collections` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `sublime` | `see-related` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `sublime` | `save-text` | failed | `unsupported-api` Error: harness: no async stub for oauth.authorize |
+| `twelfth` | `today` | timed-out | `timeout` no render or failure within 1500 ms |
+| `twelfth` | `search-products` | timed-out | `timeout` no render or failure within 1500 ms |
+| `twelfth` | `projects` | timed-out | `timeout` no render or failure within 1500 ms |
 <!-- compat:measured:end -->
 
 The target after parts 6 and 9 was 34 / 37 extensions and at least 125 / 147 view commands. The

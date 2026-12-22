@@ -175,7 +175,16 @@ final class ExtensionHostBridge: ExtensionHostAPI {
         case "fetch": return try await fetch(arguments.first)
         case "websocket": return try await sockets.perform(method: method, arguments: arguments)
         case "socket": return try await rawSockets.perform(method: method, arguments: arguments)
-        case "dns": return await ExtensionNameResolver.resolve(arguments.first)
+        case "dns":
+            switch method {
+            case "resolve": return await ExtensionNameResolver.resolve(arguments.first)
+            case "lookup":
+                let family = arguments[safe: 1]?.doubleValue.map { Int($0) } ?? 0
+                return await ExtensionNameResolver.lookup(arguments.first, family: family).map {
+                    ["address": $0.address, "family": $0.family]
+                }
+            default: throw ExtensionHostError.unknown("dns.\(method)")
+            }
         case "proc" where method == "read": return try await ExtensionAsyncProcess.read(arguments)
         case "proc": return try await ExtensionAsyncProcess.wait(arguments.first)
         default: throw ExtensionHostError.unknown("\(api).\(method)")
