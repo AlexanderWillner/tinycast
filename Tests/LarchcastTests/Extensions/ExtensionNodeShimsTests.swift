@@ -113,6 +113,16 @@ struct ExtensionNodeShimsTests {
                 == "custom-path\n")
     }
 
+    @Test func aDirectoryInPathIsNotResolvedAsAnExecutable() throws {
+        let scratch = try ScratchDirectory("node-shims-path-directory")
+        let directory = scratch.url.appending(path: "sh")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let resolved = ExtensionAsyncProcess.resolveExecutable(
+            "sh", searchPath: scratch.url.path)?.path
+        #expect(resolved != directory.path)
+        #expect(resolved != nil)
+    }
+
     @Test func aMissingExecutableReportsNodeSpawnFieldsForRunAndStart() throws {
         let shims = ExtensionNodeShims()
         let missing = "/no-such-larchcast-fixture-\(UUID().uuidString)"

@@ -45,6 +45,22 @@ struct ExtensionIconCacheTests {
         #expect(abs(tightBounds.height - paddedBounds.height) <= 1, "\(tightBounds) vs \(paddedBounds)")
     }
 
+    @Test func changedArtworkAtTheSamePathIsReloaded() async throws {
+        let scratch = try ScratchDirectory("extension-icon-reload")
+        let url = scratch.url.appending(path: "icon.png")
+        try Self.pngData(width: 512, height: 256).write(to: url)
+        let wide = try #require(await ExtensionIconCache.loadAsync(atPath: url.path))
+        let wideInk = try #require(Self.inkBounds(wide))
+        #expect(abs(wideInk.width / wideInk.height - 2) < 0.1, "\(wideInk)")
+
+        try Self.pngData(width: 256, height: 512).write(to: url)
+        try FileManager.default.setAttributes(
+            [.modificationDate: Date().addingTimeInterval(5)], ofItemAtPath: url.path)
+        let tall = try #require(await ExtensionIconCache.loadAsync(atPath: url.path))
+        let tallInk = try #require(Self.inkBounds(tall))
+        #expect(abs(tallInk.width / tallInk.height - 0.5) < 0.1, "\(tallInk)")
+    }
+
     private static func svgData(width: Double, height: Double) -> Data {
         Data(
             """

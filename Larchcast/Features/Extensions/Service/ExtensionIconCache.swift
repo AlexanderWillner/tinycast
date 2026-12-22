@@ -160,7 +160,11 @@ enum ExtensionIconCache {
         return URLSession(configuration: config)
     }()
 
-    private static func artworkKey(_ path: String) -> NSString { ("artwork:" + path) as NSString }
+    private static func artworkKey(_ path: String) -> NSString {
+        let attrs = try? FileManager.default.attributesOfItem(atPath: path)
+        let stamp = (attrs?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
+        return ("artwork:\(path):\(stamp)") as NSString
+    }
     private static func originalKey(_ path: String) -> NSString { ("raw:" + path) as NSString }
     private static func remoteKey(_ url: URL, asIcon: Bool) -> NSString {
         ((asIcon ? "remote:" : "full:") + url.absoluteString) as NSString

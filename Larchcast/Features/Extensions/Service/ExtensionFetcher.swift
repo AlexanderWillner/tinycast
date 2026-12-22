@@ -203,10 +203,14 @@ enum ExtensionAsyncProcess {
     /// An app bundle inherits no login shell, so a bare `brew` would otherwise fail.
     static func resolveExecutable(_ command: String, searchPath: String?) -> URL? {
         let fileManager = FileManager.default
+        func isExecutableFile(_ path: String) -> Bool {
+            var isDirectory: ObjCBool = false
+            return fileManager.fileExists(atPath: path, isDirectory: &isDirectory)
+                && !isDirectory.boolValue && fileManager.isExecutableFile(atPath: path)
+        }
         if command.contains("/") {
             let expanded = (command as NSString).expandingTildeInPath
-            return fileManager.isExecutableFile(atPath: expanded)
-                ? URL(fileURLWithPath: expanded) : nil
+            return isExecutableFile(expanded) ? URL(fileURLWithPath: expanded) : nil
         }
         let search =
             (searchPath ?? "").split(separator: ":").map(String.init)
@@ -217,7 +221,7 @@ enum ExtensionAsyncProcess {
             ]
         for directory in search {
             let candidate = (directory as NSString).appendingPathComponent(command)
-            if fileManager.isExecutableFile(atPath: candidate) {
+            if isExecutableFile(candidate) {
                 return URL(fileURLWithPath: candidate)
             }
         }
