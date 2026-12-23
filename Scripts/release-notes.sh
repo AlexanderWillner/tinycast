@@ -47,8 +47,7 @@ CHANGELOG="$(printf '%s\n' "$GENERATED" | sed -E \
     printf 'Built from %s.' "$SHA"
     if [ -n "$COMPARE_URL" ]; then printf ' [Full changelog](%s)' "$COMPARE_URL"; fi
     printf '\n\n'
-    printf 'Install via Homebrew, or open the DMG below and drag %s to Applications:\n' "$DISPLAY_NAME"
-    printf '```sh\nbrew install --cask %s\n```\n' "$CASK"
+    printf 'Download the DMG below and drag %s to Applications.\n' "$DISPLAY_NAME"
 } > "$BODY_OUT"
 
 echo "✓ ${BODY_OUT}"
