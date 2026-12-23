@@ -24,7 +24,7 @@ final class UpdateCoordinator {
     private static let replacementPollInterval = Duration.seconds(1)
     /// A copy still being written fails its seal; one that never passes is not ours to launch.
     private static let sealAttempts = 30
-    private static let logger = Logger(subsystem: "de.netcee.larchcast.app", category: "Updates")
+    private static let logger = Logger(subsystem: "app.larchcast", category: "Updates")
 
     init(store: UpdateCheckStore, core: AppCore) {
         self.store = store

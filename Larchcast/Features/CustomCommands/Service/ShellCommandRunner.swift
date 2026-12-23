@@ -65,7 +65,7 @@ enum ShellCommandRunner {
     private static let stopGrace: DispatchTimeInterval = .seconds(2)
     /// The exit wait blocks, so it stays off the cooperative pool; concurrent, not serial.
     private static let queue = DispatchQueue(
-        label: "de.netcee.larchcast.app.shell-command", qos: .userInitiated, attributes: .concurrent)
+        label: "app.larchcast.shell-command", qos: .userInitiated, attributes: .concurrent)
 
     /// Fire-and-forget, keeping only the error tail; shown output goes through `stream`.
     nonisolated static func run(

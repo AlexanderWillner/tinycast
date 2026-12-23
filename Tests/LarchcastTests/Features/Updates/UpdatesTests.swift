@@ -66,9 +66,9 @@ extension UpdatesSuite {
         }
 
         @Test(arguments: [
-        (String?.some("de.netcee.larchcast.app"), ReleaseChannel.stable, true),
-        ("de.netcee.larchcast.app.beta", .beta, true),
-        ("de.netcee.larchcast.app.dev", .development, false),
+        (String?.some("app.larchcast"), ReleaseChannel.stable, true),
+        ("app.larchcast.beta", .beta, true),
+        ("app.larchcast.dev", .development, false),
             (String?.none, .development, false)
         ])
         func bundleIdentitySelectsWhetherAndHowTheAppUpdates(
@@ -306,9 +306,9 @@ extension UpdatesSuite {
     @Test func relaunchesIntoAReplacedCopy() {
         typealias Policy = BundleReplacementPolicy
         let running = Policy.Identity(
-            bundleID: "de.netcee.larchcast.app", version: "0.11.12", build: "111")
+            bundleID: "app.larchcast", version: "0.11.12", build: "111")
         let newer = Policy.Identity(
-            bundleID: "de.netcee.larchcast.app", version: "0.11.19", build: "118")
+            bundleID: "app.larchcast", version: "0.11.19", build: "118")
         func decide(
             _ installed: Policy.Identity?, installing: Bool = false, homebrew: Bool = false,
             blocker: UpdateReadiness.Blocker? = nil
@@ -324,7 +324,7 @@ extension UpdatesSuite {
         #expect(
             decide(
                 Policy.Identity(
-                    bundleID: "de.netcee.larchcast.app", version: "0.11.12", build: "112"))
+                    bundleID: "app.larchcast", version: "0.11.12", build: "112"))
                 == .relaunch)
         #expect(
             decide(Policy.Identity(bundleID: "com.example.other", version: "1.0.0", build: "1"))
@@ -335,12 +335,12 @@ extension UpdatesSuite {
         #expect(decide(newer, installing: true, homebrew: true) == .keepRunning)
 
         let info: [String: Any] = [
-            "CFBundleIdentifier": "de.netcee.larchcast.app", "CFBundleShortVersionString": "0.11.19",
+            "CFBundleIdentifier": "app.larchcast", "CFBundleShortVersionString": "0.11.19",
             "CFBundleVersion": "118"
         ]
         #expect(Policy.Identity(info: info) == newer)
         #expect(Policy.Identity(info: nil) == nil)
-        #expect(Policy.Identity(info: ["CFBundleIdentifier": "de.netcee.larchcast.app"]) == nil)
+        #expect(Policy.Identity(info: ["CFBundleIdentifier": "app.larchcast"]) == nil)
     }
 
     @Test func recognisesHomebrew() {

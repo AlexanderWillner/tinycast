@@ -34,7 +34,7 @@ final class CloudSyncStateStore {
         let payload: Data?
     }
 
-    private nonisolated static let logger = Logger(subsystem: "de.netcee.larchcast.app", category: "CloudSync")
+    private nonisolated static let logger = Logger(subsystem: "app.larchcast", category: "CloudSync")
     private static let saveDelay: Duration = .seconds(1)
 
     private(set) var state: State

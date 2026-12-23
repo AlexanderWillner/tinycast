@@ -63,7 +63,8 @@ scan "upstream service domain" \
     '(^|[^[:alnum:].-])tinycast\.dev([^.]|$)' \
     Larchcast Tests Config Scripts project.yml .github Larchcast.xcodeproj \
     ':!Larchcast/Platform/LegacyDataLocations.swift'
-scan "misspelled fork domain" 'larchcast\.dev' Larchcast Tests Config Scripts project.yml .github Larchcast.xcodeproj
+scan "misspelled fork domain" '(^|[^.])larchcast\.dev|www\.larchcast\.dev' \
+    Larchcast Tests Config Scripts project.yml .github Larchcast.xcodeproj
 scan "upstream build setting prefix" '(^|[^A-Za-z])TINYCAST_[A-Z]' \
     Larchcast Tests Config Scripts project.yml .github Larchcast.xcodeproj
 scan "upstream source or project names" \
@@ -86,8 +87,7 @@ while IFS= read -r entitlement; do
 done < <(files '*.entitlements')
 [ -e Larchcast/LarchcastCloud.entitlements ] && fail "LarchcastCloud.entitlements should stay removed while CloudSync is disabled"
 
-# The upstream Tinycast update signing key stays out of the fork; no key is bundled until the fork
-# creates its own.
+# The upstream Tinycast update signing key stays out of the fork; the fork bundles its own key.
 UPSTREAM_UPDATE_KEY='CSzrQKht5GxZW2nVLbWEunvUChqDkeFLP64xSQRWN9E='
 if grep -qF "$UPSTREAM_UPDATE_KEY" Larchcast/Info.plist; then
     fail "Larchcast/Info.plist still carries the upstream Tinycast update key"
@@ -144,9 +144,9 @@ grep -q 'flightTrackerEnabled = false' Larchcast/Platform/ForkFeatures.swift ||
     fail "flight tracker switch is not off in ForkFeatures.swift"
 
 # Project identity is the fork's own.
-grep -q 'bundleIdPrefix: de.netcee.larchcast' project.yml || fail "project bundle prefix is not de.netcee.larchcast"
-grep -q 'LARCHCAST_BUNDLE_IDENTIFIER: de.netcee.larchcast.app' project.yml ||
-    fail "stable bundle identifier is not de.netcee.larchcast.app"
+grep -q 'bundleIdPrefix: app.larchcast' project.yml || fail "project bundle prefix is not app.larchcast"
+grep -q 'LARCHCAST_BUNDLE_IDENTIFIER: app.larchcast' project.yml ||
+    fail "stable bundle identifier is not app.larchcast"
 grep -q 'LARCHCAST_URL_SCHEME: larchcast' project.yml || fail "stable URL scheme is not larchcast"
 grep -q 'LARCHCAST_URL_SCHEME: larchcast-dev' project.yml || fail "Debug URL scheme is not larchcast-dev"
 

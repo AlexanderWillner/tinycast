@@ -14,7 +14,7 @@ final class ClipboardTextIndexer {
     /// Recognition only starts in a lull, and a busy Mac is rechecked no sooner than the same lull.
     private static let idleWindow: TimeInterval = 2
     private static let delay = Duration.milliseconds(250)
-    private static let logger = Logger(subsystem: "de.netcee.larchcast.app", category: "ClipboardText")
+    private static let logger = Logger(subsystem: "app.larchcast", category: "ClipboardText")
 
     init(
         store: ClipboardStore, retryDelay: TimeInterval = 30,

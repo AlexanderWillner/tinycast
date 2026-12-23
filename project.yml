@@ -4,7 +4,7 @@ configs:
   Release: release
   EndToEnd: debug
 options:
-  bundleIdPrefix: de.netcee.larchcast
+  bundleIdPrefix: app.larchcast
   deploymentTarget:
     macOS: "26.0"
   createIntermediateGroups: true
@@ -23,19 +23,19 @@ settings:
     # identity in Config/Local.xcconfig, which keeps the Accessibility grant across rebuilds.
     CODE_SIGN_IDENTITY: "-"
     SWIFT_STRICT_CONCURRENCY: complete
-    LARCHCAST_BUNDLE_IDENTIFIER: de.netcee.larchcast.app
+    LARCHCAST_BUNDLE_IDENTIFIER: app.larchcast
     LARCHCAST_URL_SCHEME: larchcast
     # CloudSync is disabled in this fork: builds carry no iCloud or push entitlements.
     LARCHCAST_ENTITLEMENTS: Larchcast/Larchcast.entitlements
     LARCHCAST_PROVISIONING_PROFILE: ""
   configs:
     Debug:
-      LARCHCAST_BUNDLE_IDENTIFIER: de.netcee.larchcast.app.dev
+      LARCHCAST_BUNDLE_IDENTIFIER: app.larchcast.dev
       # Its own scheme too, so a link never lands in whichever channel macOS happens to pick.
       LARCHCAST_URL_SCHEME: larchcast-dev
       DICTATION_EXECUTABLE_NAME: Larchcast Dev Dictation
     EndToEnd:
-      LARCHCAST_BUNDLE_IDENTIFIER: de.netcee.larchcast.app.dev.e2e
+      LARCHCAST_BUNDLE_IDENTIFIER: app.larchcast.dev.e2e
       LARCHCAST_URL_SCHEME: larchcast-dev-e2e
       DICTATION_EXECUTABLE_NAME: Larchcast Dev E2E Dictation
       ENABLE_TESTABILITY: YES

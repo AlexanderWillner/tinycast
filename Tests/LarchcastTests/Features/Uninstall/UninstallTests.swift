@@ -7,7 +7,7 @@ extension UninstallSuite {
     @Suite("Removal")
     struct UninstallTests {
     static let home = "/Users/tester"
-    static let ownBundleID = "de.netcee.larchcast.app"
+    static let ownBundleID = "app.larchcast"
     static let ownBundleURL = URL(fileURLWithPath: "/Applications/Larchcast.app")
     static let recentDocuments =
         "Application Support/com.apple.sharedfilelist/com.apple.LSSharedFileList.ApplicationRecentDocuments"
@@ -224,14 +224,14 @@ extension UninstallSuite {
 
     @Test func larchcastRefusesItsOwnUninstallByBundleID() {
         let target = Self.target(
-            "/Applications/Somewhere Else.app", bundleID: "de.netcee.larchcast.app", name: "Larchcast")
+            "/Applications/Somewhere Else.app", bundleID: "app.larchcast", name: "Larchcast")
         #expect(Self.make(target) == nil)
     }
 
     @Test func theDevChannelRefusesItselfToo() {
         let devURL = URL(fileURLWithPath: "/Applications/Larchcast Dev.app")
         #expect(
-            Self.make(Self.devTarget, ownBundleID: "de.netcee.larchcast.app.dev", ownBundleURL: devURL) == nil)
+            Self.make(Self.devTarget, ownBundleID: "app.larchcast.dev", ownBundleURL: devURL) == nil)
     }
 
     @Test func aStableBuildCanUninstallADevBuild() {
@@ -521,7 +521,7 @@ extension UninstallSuite {
     // MARK: - Fixtures
 
     private static let devTarget = target(
-        "/Applications/Larchcast Dev.app", bundleID: "de.netcee.larchcast.app.dev", name: "Larchcast Dev")
+        "/Applications/Larchcast Dev.app", bundleID: "app.larchcast.dev", name: "Larchcast Dev")
     private static let planTarget = target(
         "/Applications/Test App.app", bundleID: "com.foo.Bar", name: "Test App")
 

@@ -222,7 +222,7 @@ final class HyperKeyTap {
             else { return nil }
             state.withLock { $0.installation = Installation(port: port) }
             let thread = Thread { [self] in run() }
-            thread.name = "de.netcee.larchcast.app.hyper-key"
+            thread.name = "app.larchcast.hyper-key"
             thread.qualityOfService = .userInteractive
             thread.start()
         }

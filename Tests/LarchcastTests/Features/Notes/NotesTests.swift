@@ -9,8 +9,8 @@ extension NotesSuite {
     struct NotesTests {
         @Test func findsAnExistingFloatingNoteInItsChannel() throws {
             let files = try NoteFiles()
-        let stable = files.repository(in: "de.netcee.larchcast.app")
-        let development = files.repository(in: "de.netcee.larchcast.app.dev")
+        let stable = files.repository(in: "app.larchcast")
+        let development = files.repository(in: "app.larchcast.dev")
             let id = NoteID(rawValue: "Floating Note.md")
             try files.write("existing", id: id, in: stable)
 
@@ -24,7 +24,7 @@ extension NotesSuite {
 
         @Test func openingAnEmptyCollectionCreatesNoNote() throws {
             let files = try NoteFiles()
-        let repository = files.repository(in: "de.netcee.larchcast.app.empty")
+        let repository = files.repository(in: "app.larchcast.empty")
 
             let (summaries, document) = try repository.load(preferredID: nil)
 
@@ -113,7 +113,7 @@ extension NotesSuite {
 
         @Test func deletionUsesTheInjectedTrash() throws {
             let files = try NoteFiles()
-        let repository = files.repository(in: "de.netcee.larchcast.app")
+        let repository = files.repository(in: "app.larchcast")
             let id = try repository.create(title: "Plan").id
 
             try repository.trash(id: id)

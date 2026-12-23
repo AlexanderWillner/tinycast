@@ -97,7 +97,7 @@ enum ExtensionCatalog {
         let base =
             FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
             .first ?? FileManager.default.homeDirectoryForCurrentUser
-        let bundleID = Bundle.main.bundleIdentifier ?? "de.netcee.larchcast.app"
+        let bundleID = Bundle.main.bundleIdentifier ?? "app.larchcast"
         return base.appendingPathComponent(bundleID, isDirectory: true)
     }
 

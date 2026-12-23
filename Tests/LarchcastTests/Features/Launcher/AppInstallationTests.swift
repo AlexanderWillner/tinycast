@@ -374,7 +374,7 @@ extension LauncherSuite {
 
         private struct LocalizedApp {
             let url: URL
-        let bundleID = "de.netcee.larchcast.app.localized-fixture.\(UUID())"
+        let bundleID = "app.larchcast.localized-fixture.\(UUID())"
 
             init(in root: URL, systemLanguage: String, interfaceLanguage: String) throws {
                 url = root.appending(path: "Localized.app", directoryHint: .isDirectory)

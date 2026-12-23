@@ -112,7 +112,7 @@ struct SnippetRepository: Sendable {
     private let mutationHooks: MutationHooks
 
     init(
-        bundleIdentifier: String = Bundle.main.bundleIdentifier ?? "de.netcee.larchcast.app",
+        bundleIdentifier: String = Bundle.main.bundleIdentifier ?? "app.larchcast",
         applicationSupportRoot: URL = FileManager.default.urls(
             for: .applicationSupportDirectory,
             in: .userDomainMask

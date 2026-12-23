@@ -36,11 +36,11 @@ extension SnippetsTests {
     @Test func channelLibrariesStartEmptyAndInitializeIndependently() throws {
         let scratch = try ScratchDirectory("snippet-channels")
         let stable = Repository(
-            bundleIdentifier: "de.netcee.larchcast.app", applicationSupportRoot: scratch.url)
+            bundleIdentifier: "app.larchcast", applicationSupportRoot: scratch.url)
         let beta = Repository(
-            bundleIdentifier: "de.netcee.larchcast.app.beta", applicationSupportRoot: scratch.url)
+            bundleIdentifier: "app.larchcast.beta", applicationSupportRoot: scratch.url)
         let dev = Repository(
-            bundleIdentifier: "de.netcee.larchcast.app.dev", applicationSupportRoot: scratch.url)
+            bundleIdentifier: "app.larchcast.dev", applicationSupportRoot: scratch.url)
         let first = try stable.load()
 
         #expect(Set([stable.snippetsDirectory, beta.snippetsDirectory, dev.snippetsDirectory]).count == 3)
@@ -54,7 +54,7 @@ extension SnippetsTests {
     @Test func chosenFolderKeepsRecordsOutsideTheDefaultLibrary() throws {
         let scratch = try ScratchDirectory("snippet-chosen-folder")
         let standard = Repository(
-            bundleIdentifier: "de.netcee.larchcast.app", applicationSupportRoot: scratch.url)
+            bundleIdentifier: "app.larchcast", applicationSupportRoot: scratch.url)
         let folder = scratch.url.appending(path: "dotfiles/snippets", directoryHint: .isDirectory)
         let chosen = Repository(
             bundleIdentifier: standard.bundleIdentifier, applicationSupportRoot: scratch.url,

@@ -12,18 +12,18 @@ repository at <https://github.com/larchcast/larchcast>.
 Larchcast stores what it needs to work locally:
 
 - **Preferences and settings**, in macOS preferences, the optional `~/.config/larchcast/settings.json`
-  mirror, and Application Support (`~/Library/Application Support/de.netcee.larchcast*`). That
+  mirror, and Application Support (`~/Library/Application Support/app.larchcast*`). That
   includes hotkeys, aliases, snippets, notes, quicklinks, clipboard history, calculator history, launch
   ranking, frequent emoji, AI chat history, MCP server definitions and extension data.
 - **Secrets in the login Keychain**, never in settings files or backups: AI provider API keys,
   custom AI request headers, MCP server secrets, OAuth tokens, and the installed-AI environment key.
-- **Caches**, in `~/Library/Caches/de.netcee.larchcast*`, for refetchable data such as staged
+- **Caches**, in `~/Library/Caches/app.larchcast*`, for refetchable data such as staged
   updates, icon renders, link preview images and metadata, and the dormant exchange-rate cache.
 - **Permissions**, granted by you in macOS System Settings: Accessibility, Input Monitoring, Screen
   Recording, Microphone, Camera, Contacts, Calendars, Reminders, Full Disk Access and Automation are
   requested only when a feature needs them. Larchcast never widens a permission on its own.
 
-The Debug channel (`Larchcast Dev.app`, bundle id `de.netcee.larchcast.app.dev`) keeps its own
+The Debug channel (`Larchcast Dev.app`, bundle id `app.larchcast.dev`) keeps its own
 preferences, Application Support, caches, login item and permissions, separate from a release install.
 
 ## Network features
@@ -91,9 +91,9 @@ You can turn features off, clear clipboard history, delete notes, snippets, quic
 and remove individual keys in Settings. To delete all Larchcast data, remove the app and these
 locations (or use the app's own uninstall feature, which moves files to the Trash):
 
-- `~/Library/Preferences/de.netcee.larchcast*.plist`
-- `~/Library/Application Support/de.netcee.larchcast*`
-- `~/Library/Caches/de.netcee.larchcast*`
+- `~/Library/Preferences/app.larchcast*.plist`
+- `~/Library/Application Support/app.larchcast*`
+- `~/Library/Caches/app.larchcast*`
 - `~/.config/larchcast` and `~/.config/larchcast-dev`
 - the Larchcast items in your login Keychain
 

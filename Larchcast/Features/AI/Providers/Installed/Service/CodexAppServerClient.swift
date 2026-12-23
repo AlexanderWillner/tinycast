@@ -497,7 +497,7 @@ private final class CodexInputWriter: Sendable {
     }
 
     private let handle: FileHandle
-    private let queue = DispatchQueue(label: "de.netcee.larchcast.app.codex-input")
+    private let queue = DispatchQueue(label: "app.larchcast.codex-input")
 
     init(_ handle: FileHandle) {
         self.handle = handle

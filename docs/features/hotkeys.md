@@ -231,7 +231,7 @@ ordinary typing across the whole Mac:
 into the ⌃⌥(⇧)⌘ chord system-wide. It owns the lifecycle and policy. `HyperKeyEngine` decides
 transitions; `HyperKeyTap` owns a **modifying** `CGEventTap` at the HID level, a separate layer from
 `HotKeyCenter` because Carbon cannot intercept a lone key at all. The tap is served by its own thread,
-`de.netcee.larchcast.app.hyper-key`, with the engine behind a `Mutex` (the shape `CommandEscapeTap` uses), so a
+`app.larchcast.hyper-key`, with the engine behind a `Mutex` (the shape `CommandEscapeTap` uses), so a
 busy main thread never delays typing or times the tap out. The rewritten flags flow onward into Carbon
 matching, so existing combo hotkeys fire from Hyper+key with no extra registration.
 
@@ -375,7 +375,7 @@ machine for it.
   50 ms or more per event is marked slow, since it delays all typing. Those taps are listed, never
   acted on: most are benign.
 - **Another Larchcast.** Release and Dev builds would each remap the key and rewrite every event.
-  `RemapInstanceLock` holds an `flock` on `de.netcee.larchcast.app.hyper-key.lock` in the shared temporary
+  `RemapInstanceLock` holds an `flock` on `app.larchcast.hyper-key.lock` in the shared temporary
   directory while a key is live and during recovery cleanup. The kernel drops it when its holder
   exits, so no record goes stale. The holder writes its pid so the refused process can name it in the
   `.blocked` HUD; the watchdog takes over once the lock is free.

@@ -269,10 +269,10 @@ The complete path list relative to `v0.22.0` is at the end of this file.
   `Larchcast/larchcast.icon`, `Config/Larchcast.xcconfig`, `Tests/LarchcastTests/` and the
   `Larchcast` scheme. The original app icon, menu-bar mark and Settings previews replace the
   upstream artwork; see “Original brand and static website” below.
-- Replaced bundle IDs with `de.netcee.larchcast.app` (stable), `de.netcee.larchcast.app.beta`
-  (beta), `de.netcee.larchcast.app.dev` (Debug/Dev) and the `.dictation` helper suffix. Replaced URL
+- Replaced bundle IDs with `app.larchcast` (stable), `app.larchcast.beta`
+  (beta), `app.larchcast.dev` (Debug/Dev) and the `.dictation` helper suffix. Replaced URL
   schemes with `larchcast` and `larchcast-dev`; the Raycast URL schemes (`raycast`, `com.raycast`)
-  and the Raycast runtime remain. Replaced the backup UTI with `de.netcee.larchcast.backup` and the
+  and the Raycast runtime remain. Replaced the backup UTI with `app.larchcast.backup` and the
   backup extension with `.larchcast`.
 - Replaced `TINYCAST_*` build settings with `LARCHCAST_*` and the `Tinycast` Xcode scheme with
   `Larchcast`. Config paths now use `~/.config/larchcast` and `~/.config/larchcast-dev`.
@@ -358,8 +358,9 @@ The complete path list relative to `v0.22.0` is at the end of this file.
   entitlements, and kept the hardened-runtime and timestamped Developer ID checks.
 - Added `Scripts/check-branding.sh` to guard against upstream identity, removed services and
   StoreKit/App Store code creeping back in, including the generated Xcode project and update key.
-- Removed the upstream Tinycast update public key from `Larchcast/Info.plist`; updates fail closed
-  until the fork's own release key is added.
+- Removed the upstream Tinycast update public key from `Larchcast/Info.plist` and bundled the
+  fork's own `LarchcastUpdatePublicKey`; release zips are signed through the private-only
+  `UPDATE_SIGNING_KEY` secret.
 - Marked the upstream contributor agreement in
   `CONTRIBUTOR_LICENSE_AND_FEEDBACK_AGREEMENT.md` as not applicable to Larchcast and documented
   Developer Certificate of Origin sign-off in `CONTRIBUTING.md`.

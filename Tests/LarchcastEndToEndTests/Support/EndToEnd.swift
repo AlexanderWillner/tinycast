@@ -21,7 +21,7 @@ enum Launch: String, Sendable {
 }
 
 enum EndToEnd {
-    static let bundleID = "de.netcee.larchcast.app.dev.e2e"
+    static let bundleID = "app.larchcast.dev.e2e"
     static let testCommandEscape = ProcessInfo.processInfo.environment["LARCHCAST_TEST_COMMAND_ESCAPE"] == "1"
     static let testClipboard = ProcessInfo.processInfo.environment["LARCHCAST_TEST_CLIPBOARD"] == "1"
     static let helloPath = ProcessInfo.processInfo.environment["LARCHCAST_TEST_HELLO_BUNDLE"]

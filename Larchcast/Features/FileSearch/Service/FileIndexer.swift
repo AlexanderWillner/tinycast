@@ -29,7 +29,7 @@ final class FileIndexer {
     private let directory: URL
     private let hasFullDiskAccess: () -> Bool
     @ObservationIgnored private let events = DispatchQueue(
-        label: "de.netcee.larchcast.app.file-index.events", qos: .utility)
+        label: "app.larchcast.file-index.events", qos: .utility)
 
     private var indexURL: URL { directory.appending(path: FileIndexSnapshot.fileName) }
 
@@ -265,7 +265,7 @@ enum FileIndexBuild {
     }
 
     private static let queue = DispatchQueue(
-        label: "de.netcee.larchcast.app.file-index.build", qos: .utility, attributes: .concurrent)
+        label: "app.larchcast.file-index.build", qos: .utility, attributes: .concurrent)
 
     static func run(
         request: FileSearchPolicy.Request, output: URL,

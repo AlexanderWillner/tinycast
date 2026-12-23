@@ -49,7 +49,7 @@ final class ExtensionRuntime: @unchecked Sendable {
 
     init(hostAPI: ExtensionHostAPI, priority: DispatchQoS = .userInitiated) {
         queue = DispatchQueue(
-            label: "de.netcee.larchcast.app.extensions.js", qos: priority, autoreleaseFrequency: .workItem)
+            label: "app.larchcast.extensions.js", qos: priority, autoreleaseFrequency: .workItem)
         self.hostAPI = hostAPI
     }
 

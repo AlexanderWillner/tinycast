@@ -26,7 +26,7 @@ final class HyperKeyManager: HealthCheckable {
         instanceLock: instanceLock)
     @ObservationIgnored private let secureInput = SecureInputMonitor()
     @ObservationIgnored private let instanceLock = RemapInstanceLock(
-        url: .temporaryDirectory.appending(path: "de.netcee.larchcast.app.hyper-key.lock"))
+        url: .temporaryDirectory.appending(path: "app.larchcast.hyper-key.lock"))
     @ObservationIgnored private var observers: [NotificationToken] = []
     @ObservationIgnored private var darwinObservers: [DarwinNotificationToken] = []
     @ObservationIgnored private var runningAppsObservation: NSKeyValueObservation?

@@ -14,7 +14,7 @@ final class ChatPresetStore {
     }
 
     private static var defaultDirectory: URL {
-        let bundleID = Bundle.main.bundleIdentifier ?? "de.netcee.larchcast.app"
+        let bundleID = Bundle.main.bundleIdentifier ?? "app.larchcast"
         return FileManager.default
             .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent(bundleID, isDirectory: true)

@@ -38,7 +38,7 @@ final class ExtensionSocketBridge: Sendable {
     // A generation cancels only this session's in-flight opens, never a later command's.
     private let generation = Mutex(0)
     private let nextID = Mutex(1)
-    private let queue = DispatchQueue(label: "de.netcee.larchcast.app.extensions.socket")
+    private let queue = DispatchQueue(label: "app.larchcast.extensions.socket")
 
     func perform(method: String, arguments: [RenderValue]) async throws -> Any? {
         switch method {

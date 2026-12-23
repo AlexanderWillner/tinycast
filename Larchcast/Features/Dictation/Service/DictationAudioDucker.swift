@@ -22,7 +22,7 @@ final class DictationAudioDucker: DictationAudioDucking {
         var volume: DictationVolumeSnapshot
     }
 
-    private static let logger = Logger(subsystem: "de.netcee.larchcast.app", category: "DictationVolume")
+    private static let logger = Logger(subsystem: "app.larchcast", category: "DictationVolume")
     private let fileURL: URL
     private let fadeStepDuration: Duration
     private let defaultOutput: () throws -> Output?

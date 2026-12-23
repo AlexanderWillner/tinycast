@@ -3,7 +3,7 @@ import OSLog
 
 @MainActor
 final class SettingsSyncSource: SyncSource {
-    private static let logger = Logger(subsystem: "de.netcee.larchcast.app", category: "CloudSync")
+    private static let logger = Logger(subsystem: "app.larchcast", category: "CloudSync")
 
     let id = SyncSourceID.settings
     private let bindings: [String: SettingsFileBinding]

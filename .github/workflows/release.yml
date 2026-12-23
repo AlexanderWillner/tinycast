@@ -55,8 +55,8 @@ jobs:
           fi
           # Each channel is a distinct side-by-side app with its own name, bundle id and cask.
           case "$CHANNEL" in
-            beta)   SUFFIX="-beta.${GITHUB_RUN_NUMBER}";  DISPLAY="Larchcast Beta";  BUNDLE="de.netcee.larchcast.app.beta";  CASK="larchcast@beta";  PRERELEASE=true ;;
-            stable) SUFFIX="";                            DISPLAY="Larchcast";       BUNDLE="de.netcee.larchcast.app";       CASK="larchcast";       PRERELEASE=false ;;
+            beta)   SUFFIX="-beta.${GITHUB_RUN_NUMBER}";  DISPLAY="Larchcast Beta";  BUNDLE="app.larchcast.beta";  CASK="larchcast@beta";  PRERELEASE=true ;;
+            stable) SUFFIX="";                            DISPLAY="Larchcast";       BUNDLE="app.larchcast";       CASK="larchcast";       PRERELEASE=false ;;
             *) echo "::error::Unknown release channel"; exit 1 ;;
           esac
           FULL="${BASE_VERSION}${SUFFIX}"

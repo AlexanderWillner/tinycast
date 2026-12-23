@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 
 extension UTType {
     /// Not per-channel: a UTI names an interchange format, so Dev must read stable's exports.
-    static let larchcastBackup = UTType(exportedAs: "de.netcee.larchcast.backup")
+    static let larchcastBackup = UTType(exportedAs: "app.larchcast.backup")
 }
 
 @MainActor

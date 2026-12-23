@@ -25,11 +25,11 @@ uninstall` and `brew list` keep working unchanged.
   unchanged identity. Changing both in one release strands everyone. `notarized` is deliberately not
   checked: it resolves the ticket through `syspolicyd` or the network, so an offline Mac would
   refuse a bundle the signature already proves is ours.
-- **No release key ships yet.** `Larchcast/Info.plist` carries no `LarchcastUpdatePublicKey`, so
-  no build trusts a release-key signature and key-signed updates fail closed until the fork adds
-  its own public key.
+- **The release key is bundled.** `Larchcast/Info.plist` carries `LarchcastUpdatePublicKey`; only a
+  zip carrying a valid Ed25519 signature from that key (or from the running copy's designated
+  requirement) is installed. A build with an empty, missing or mismatched key fails closed.
 - **A build only ever updates within its own channel.** The channels are separate bundle ids installed
-  side by side; crossing would mean installing a different app. `de.netcee.larchcast.app.dev` never updates
+  side by side; crossing would mean installing a different app. `app.larchcast.dev` never updates
   at all, and does not advertise the command.
 - **Nothing is installed unless every check passes.** Bundle id, version and signature are all checked
   on the expanded copy, and the running app survives any failure untouched.
@@ -92,8 +92,8 @@ the header row. It cannot reuse `ExtensionToastPill`, because extension views st
 
 | Bundle id                     | Channel        | Takes       |
 | ----------------------------- | -------------- | ----------- |
-| `de.netcee.larchcast.app`      | `.stable`      | releases    |
-| `de.netcee.larchcast.app.beta` | `.beta`        | prereleases |
+| `app.larchcast`      | `.stable`      | releases    |
+| `app.larchcast.beta` | `.beta`        | prereleases |
 | anything else                 | `.development` | nothing     |
 
 `AppVersion` parses `MAJOR.MINOR.PATCH` and `MAJOR.MINOR.PATCH-beta.N` with semver precedence: a

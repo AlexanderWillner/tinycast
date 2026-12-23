@@ -63,7 +63,7 @@ final class CommandEscapeTap {
         let session = Session(installer: installer, onChord: onChord)
         self.session = session
         let thread = Thread { session.run() }
-        thread.name = "de.netcee.larchcast.app.command-escape"
+        thread.name = "app.larchcast.command-escape"
         thread.qualityOfService = .userInteractive
         thread.start()
     }

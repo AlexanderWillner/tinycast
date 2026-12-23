@@ -14,14 +14,8 @@
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
-	<key>LSApplicationCategoryType</key>
-	<string>public.app-category.productivity</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(MARKETING_VERSION)</string>
-	<key>CFBundleVersion</key>
-	<string>$(CURRENT_PROJECT_VERSION)</string>
-	<key>LarchcastURLScheme</key>
-	<string>$(LARCHCAST_URL_SCHEME)</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -35,21 +29,46 @@
 			</array>
 		</dict>
 	</array>
-	<!-- Exported, but deliberately no CFBundleDocumentTypes: claiming the type would make a
-	     double-clicked .larchcast launch straight into writing over someone's data. The identifier
-	     is fixed rather than per-channel so Dev and stable can read each other's exports. -->
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>LarchcastURLScheme</key>
+	<string>$(LARCHCAST_URL_SCHEME)</string>
+	<key>LarchcastUpdatePublicKey</key>
+	<string>2gP9DBXOXmpNebs754i1VPd+wszxfYbrQWMkeViQqeQ=</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Larchcast uses automation for system actions you run and to show and control playback when you connect Music or Spotify.</string>
+	<key>NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac</key>
+	<true/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Larchcast uses Bluetooth access only when you run the Toggle Bluetooth action.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Larchcast accesses your events to show your schedule and let you join meetings.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Larchcast shows a camera preview so you can check yourself, and take a photo to the clipboard.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © 2026 Larchcast contributors. Based on Tinycast by Abue Ammar. AGPL-3.0-or-later.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Larchcast records audio only while you use Dictation, to transcribe it on your Mac.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Larchcast lets extensions you run read and edit your reminders.</string>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>
-			<key>UTTypeIdentifier</key>
-			<string>de.netcee.larchcast.backup</string>
-			<key>UTTypeDescription</key>
-			<string>Larchcast Backup</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.data</string>
 				<string>public.archive</string>
 			</array>
+			<key>UTTypeDescription</key>
+			<string>Larchcast Backup</string>
+			<key>UTTypeIdentifier</key>
+			<string>app.larchcast.backup</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
@@ -59,25 +78,5 @@
 			</dict>
 		</dict>
 	</array>
-	<key>LSMinimumSystemVersion</key>
-	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
-	<key>LSUIElement</key>
-	<true/>
-	<key>NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac</key>
-	<true/>
-	<key>NSAppleEventsUsageDescription</key>
-	<string>Larchcast uses automation for system actions you run and to show and control playback when you connect Music or Spotify.</string>
-	<key>NSCameraUsageDescription</key>
-	<string>Larchcast shows a camera preview so you can check yourself, and take a photo to the clipboard.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Larchcast records audio only while you use Dictation, to transcribe it on your Mac.</string>
-	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Larchcast accesses your events to show your schedule and let you join meetings.</string>
-	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>Larchcast lets extensions you run read and edit your reminders.</string>
-	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Larchcast uses Bluetooth access only when you run the Toggle Bluetooth action.</string>
-	<key>NSHumanReadableCopyright</key>
-	<string>Copyright © 2026 Larchcast contributors. Based on Tinycast by Abue Ammar. AGPL-3.0-or-later.</string>
 </dict>
 </plist>

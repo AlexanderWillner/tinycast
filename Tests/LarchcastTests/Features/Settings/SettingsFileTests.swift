@@ -357,8 +357,8 @@ extension SettingsSuite {
     }
 
     @Test(arguments: [
-        ("de.netcee.larchcast.app", "larchcast"), ("de.netcee.larchcast.app.dev", "larchcast-dev"),
-        ("de.netcee.larchcast.app.beta", "larchcast-beta"), ("org.example.cast", "org.example.cast")
+        ("app.larchcast", "larchcast"), ("app.larchcast.dev", "larchcast-dev"),
+        ("app.larchcast.beta", "larchcast-beta"), ("org.example.cast", "org.example.cast")
     ])
     func bundleIDsDetermineTheSettingsPath(_ bundleID: String, _ folder: String) {
         #expect(AppPaths.settingsFile(bundleID: bundleID).path.hasSuffix("/.config/\(folder)/settings.json"))

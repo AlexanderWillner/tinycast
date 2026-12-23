@@ -422,7 +422,7 @@ final class ExtensionMenuBarManager: ExtensionRuntimeDelegate {
 
     func runtime(_ runtime: ExtensionRuntime, log level: String, message: String) {
         if level == "error" {
-            Logger(subsystem: "de.netcee.larchcast.app", category: "extension-menu-bar").error(
+            Logger(subsystem: "app.larchcast", category: "extension-menu-bar").error(
                 "\(message, privacy: .public)")
         }
     }

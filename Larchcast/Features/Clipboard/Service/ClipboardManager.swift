@@ -3,7 +3,7 @@ import AppKit
 @MainActor
 final class ClipboardManager: PasteboardCaptureControlling {
     /// Marker we attach to the pasteboard when *we* write to it, so polling ignores our own pastes.
-    static let internalType = NSPasteboard.PasteboardType("de.netcee.larchcast.app.internal")
+    static let internalType = NSPasteboard.PasteboardType("app.larchcast.internal")
 
     /// Markers put on secret copies by password managers, browsers and the OS.
     static let sensitiveTypes: Set<NSPasteboard.PasteboardType> = [

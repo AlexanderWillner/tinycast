@@ -70,7 +70,7 @@ everything automatically.
 
 - **macOS privacy grants** (Accessibility, Input Monitoring, Screen Recording, Microphone, Camera,
   Contacts, Calendars, Reminders, Automation) belong to a bundle id and cannot move to
-  `de.netcee.larchcast.app`. The summary lists the grants to redial, and Larchcast asks when a
+  `app.larchcast`. The summary lists the grants to redial, and Larchcast asks when a
   feature first needs one.
 - **Keychain items** (AI provider keys, custom AI headers, MCP secrets, installed AI environment)
   belong to the old signing team and cannot be read across teams. The summary lists the kinds the

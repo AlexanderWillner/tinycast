@@ -6,20 +6,20 @@ import Foundation
 /// The per-channel storage roots. Keyed by bundle id so a Dev build never shares a stable's dirs.
 enum AppPaths {
     static func caches(
-        bundleID: String = Bundle.main.bundleIdentifier ?? "de.netcee.larchcast.app"
+        bundleID: String = Bundle.main.bundleIdentifier ?? "app.larchcast"
     ) -> URL {
         root(.cachesDirectory, bundleID: bundleID)
     }
 
     static func applicationSupport(
-        bundleID: String = Bundle.main.bundleIdentifier ?? "de.netcee.larchcast.app"
+        bundleID: String = Bundle.main.bundleIdentifier ?? "app.larchcast"
     ) -> URL {
         root(.applicationSupportDirectory, bundleID: bundleID)
     }
 
     /// `~/.config/larchcast/settings.json`; another channel suffixes the folder, as `larchcast-dev`.
     static func settingsFile(
-        bundleID: String = Bundle.main.bundleIdentifier ?? "de.netcee.larchcast.app"
+        bundleID: String = Bundle.main.bundleIdentifier ?? "app.larchcast"
     ) -> URL {
         FileManager.default.homeDirectoryForCurrentUser
             .appending(path: ".config", directoryHint: .isDirectory)
@@ -58,7 +58,7 @@ enum AppPaths {
     }
 
     private static func configFolderName(bundleID: String) -> String {
-        let stable = "de.netcee.larchcast.app"
+        let stable = "app.larchcast"
         if bundleID == stable { return "larchcast" }
         guard bundleID.hasPrefix(stable + ".") else { return bundleID }
         return "larchcast-" + bundleID.dropFirst(stable.count + 1)

@@ -14,7 +14,7 @@ final class CloudSyncSession: CKSyncEngineDelegate {
         case restartNeeded
     }
 
-    private static let logger = Logger(subsystem: "de.netcee.larchcast.app", category: "CloudSync")
+    private static let logger = Logger(subsystem: "app.larchcast", category: "CloudSync")
 
     /// Everything this build syncs; when it grows, older builds' skipped records are fetched again.
     static let catalog = SyncVersion.of(

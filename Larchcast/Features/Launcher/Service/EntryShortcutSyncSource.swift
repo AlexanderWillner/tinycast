@@ -9,7 +9,7 @@ final class EntryShortcutSyncSource: SyncSource {
         var binding: HotKeyBinding?
     }
 
-    private static let logger = Logger(subsystem: "de.netcee.larchcast.app", category: "CloudSync")
+    private static let logger = Logger(subsystem: "app.larchcast", category: "CloudSync")
     private static let extensionPrefix = "extension:"
     private static let prefixes = [
         Quicklink.entryIDPrefix, CustomQuickAction.entryIDPrefix, StoredSnippet.entryIDPrefix,

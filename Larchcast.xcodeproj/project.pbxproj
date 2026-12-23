@@ -721,7 +721,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = de.netcee.larchcast.FileIndexHelper;
+				PRODUCT_BUNDLE_IDENTIFIER = app.larchcast.FileIndexHelper;
 				PRODUCT_MODULE_NAME = FileIndexHelper;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -840,7 +840,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = de.netcee.larchcast.ClipboardTextHelper;
+				PRODUCT_BUNDLE_IDENTIFIER = app.larchcast.ClipboardTextHelper;
 				PRODUCT_MODULE_NAME = ClipboardTextHelper;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -878,7 +878,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = de.netcee.larchcast.ClipboardTextHelper;
+				PRODUCT_BUNDLE_IDENTIFIER = app.larchcast.ClipboardTextHelper;
 				PRODUCT_MODULE_NAME = ClipboardTextHelper;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -921,7 +921,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = de.netcee.larchcast.ClipboardTextHelper;
+				PRODUCT_BUNDLE_IDENTIFIER = app.larchcast.ClipboardTextHelper;
 				PRODUCT_MODULE_NAME = ClipboardTextHelper;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -1066,7 +1066,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				LARCHCAST_BUNDLE_IDENTIFIER = de.netcee.larchcast.app.dev.e2e;
+				LARCHCAST_BUNDLE_IDENTIFIER = app.larchcast.dev.e2e;
 				LARCHCAST_ENTITLEMENTS = Larchcast/Larchcast.entitlements;
 				LARCHCAST_PROVISIONING_PROFILE = "";
 				LARCHCAST_URL_SCHEME = "larchcast-dev-e2e";
@@ -1095,7 +1095,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = de.netcee.larchcast.FileIndexHelper;
+				PRODUCT_BUNDLE_IDENTIFIER = app.larchcast.FileIndexHelper;
 				PRODUCT_MODULE_NAME = FileIndexHelper;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -1179,7 +1179,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				LARCHCAST_BUNDLE_IDENTIFIER = de.netcee.larchcast.app.dev;
+				LARCHCAST_BUNDLE_IDENTIFIER = app.larchcast.dev;
 				LARCHCAST_ENTITLEMENTS = Larchcast/Larchcast.entitlements;
 				LARCHCAST_PROVISIONING_PROFILE = "";
 				LARCHCAST_URL_SCHEME = "larchcast-dev";
@@ -1251,7 +1251,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				LARCHCAST_BUNDLE_IDENTIFIER = de.netcee.larchcast.app;
+				LARCHCAST_BUNDLE_IDENTIFIER = app.larchcast;
 				LARCHCAST_ENTITLEMENTS = Larchcast/Larchcast.entitlements;
 				LARCHCAST_PROVISIONING_PROFILE = "";
 				LARCHCAST_URL_SCHEME = larchcast;
@@ -1280,7 +1280,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = de.netcee.larchcast.FileIndexHelper;
+				PRODUCT_BUNDLE_IDENTIFIER = app.larchcast.FileIndexHelper;
 				PRODUCT_MODULE_NAME = FileIndexHelper;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;

@@ -13,7 +13,7 @@ final class ExtensionSyncSource: SyncSource {
         case string(String), bool(Bool), number(Double)
     }
 
-    private static let logger = Logger(subsystem: "de.netcee.larchcast.app", category: "CloudSync")
+    private static let logger = Logger(subsystem: "app.larchcast", category: "CloudSync")
     private static let syncedKinds: Set<ExtensionPreferenceSchema.Kind> = [.textfield, .checkbox, .dropdown]
     /// An install that failed is tried again at most this often, not on every pass.
     private static let retryInterval: Duration = .seconds(3600)

@@ -16,11 +16,11 @@ final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Se
     private let channel: DispatchIO
     /// Held so Foundation reaps the child; nil on the child's own side.
     private let child: Process?
-    private let reader = DispatchQueue(label: "de.netcee.larchcast.app.process-link.read")
-    private let writer = DispatchQueue(label: "de.netcee.larchcast.app.process-link.write")
+    private let reader = DispatchQueue(label: "app.larchcast.process-link.read")
+    private let writer = DispatchQueue(label: "app.larchcast.process-link.write")
     private var receiver: Task<Void, Never>?
     private let logger = Logger(
-        subsystem: Bundle.main.bundleIdentifier ?? "de.netcee.larchcast.app", category: "ProcessLink")
+        subsystem: Bundle.main.bundleIdentifier ?? "app.larchcast", category: "ProcessLink")
 
     private init(reading: FileHandle, writing: FileHandle, child: Process?) {
         self.reading = reading

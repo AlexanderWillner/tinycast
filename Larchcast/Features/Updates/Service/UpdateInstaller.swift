@@ -33,7 +33,7 @@ struct UpdateInstaller: Sendable {
     let bundleURL: URL
     let stagingDirectory: URL
 
-    private static let logger = Logger(subsystem: "de.netcee.larchcast.app", category: "Updates")
+    private static let logger = Logger(subsystem: "app.larchcast", category: "Updates")
 
     /// Everything short of the swap, which waits for quit so no old code runs on new files.
     func prepare(

@@ -841,7 +841,7 @@ final class AppIndex {
         }
     }
 
-    private static let ownBundlePrefix = "de.netcee.larchcast.app"
+    private static let ownBundlePrefix = "app.larchcast"
 
     private func signals(
         for entry: AppEntry, usage: LauncherRankingStore.Snapshot

@@ -5,7 +5,7 @@ struct ImageDerivative: Sendable {
     static let edges = [256, 1080]
 
     /// Serial for making and deleting copies, so a delete waits out the copy in flight.
-    static let queue = DispatchQueue(label: "de.netcee.larchcast.app.image-derivative", qos: .userInitiated)
+    static let queue = DispatchQueue(label: "app.larchcast.image-derivative", qos: .userInitiated)
 
     let url: URL
     let edge: Int

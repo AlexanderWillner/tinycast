@@ -9,7 +9,7 @@ enum CloudSyncAvailability {
     }
 
     static var container: CKContainer {
-        CKContainer(identifier: "iCloud." + (Bundle.main.bundleIdentifier ?? "de.netcee.larchcast.app"))
+        CKContainer(identifier: "iCloud." + (Bundle.main.bundleIdentifier ?? "app.larchcast"))
     }
 
     static func unavailability(of container: CKContainer) async -> CloudSyncUnavailability? {

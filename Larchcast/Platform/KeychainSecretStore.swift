@@ -16,7 +16,7 @@ struct KeychainSecretStore: Sendable {
     static let installedAIEnvironment = KeychainSecretStore(scope: "installed-ai-environment")
 
     init(scope: String, bundleIdentifier: String? = Bundle.main.bundleIdentifier) {
-        service = "\(bundleIdentifier ?? "de.netcee.larchcast.app").\(scope)"
+        service = "\(bundleIdentifier ?? "app.larchcast").\(scope)"
     }
 
     func secret(for account: UUID) throws -> String? {

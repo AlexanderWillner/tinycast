@@ -10,7 +10,7 @@ TAG="${TAG:?TAG is required, e.g. v0.9.13-beta.61}"
 SHA="${SHA:-$(git rev-parse HEAD)}"
 VERSION="${VERSION:-${TAG#v}}"
 DISPLAY_NAME="${DISPLAY_NAME:-Larchcast}"
-BUNDLE_ID="${BUNDLE_ID:-de.netcee.larchcast.app}"
+BUNDLE_ID="${BUNDLE_ID:-app.larchcast}"
 CASK="${CASK:-larchcast}"
 
 # Everything below this line is for the download page; the update window cuts here.

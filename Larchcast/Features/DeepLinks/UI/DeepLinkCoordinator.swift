@@ -13,7 +13,7 @@ final class DeepLinkCoordinator {
         case alwaysAllow, runOnce, cancel
     }
 
-    private static let logger = Logger(subsystem: "de.netcee.larchcast.app", category: "DeepLinks")
+    private static let logger = Logger(subsystem: "app.larchcast", category: "DeepLinks")
 
     private let scheme: String
     private let settings: AppSettings

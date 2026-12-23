@@ -45,7 +45,7 @@ points the library at another folder, absolute or under `~/`, as it is: nothing 
 `SnippetsStore.relocate` stops, swaps and reloads. The folder is excluded from backups, since it names
 a place on this Mac.
 
-Debug (`de.netcee.larchcast.app.dev`), beta, and stable therefore never share snippet files. The storage
+Debug (`app.larchcast.dev`), beta, and stable therefore never share snippet files. The storage
 root and bundle identifier are injectable, so `SnippetsTests` uses its own temporary libraries.
 
 A stored snippet's identity is the standardized path of its Markdown file. Changing `name` or other

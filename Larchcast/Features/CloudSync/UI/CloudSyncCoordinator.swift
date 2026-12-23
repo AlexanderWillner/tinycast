@@ -9,7 +9,7 @@ import OSLog
 @MainActor
 @Observable
 final class CloudSyncCoordinator {
-    private static let logger = Logger(subsystem: "de.netcee.larchcast.app", category: "CloudSync")
+    private static let logger = Logger(subsystem: "app.larchcast", category: "CloudSync")
     private static let changeDelay: Duration = .seconds(1)
     private static let refreshInterval: Duration = .seconds(15 * 60)
 

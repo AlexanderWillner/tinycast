@@ -126,7 +126,7 @@ private struct CaptureSessionBox: @unchecked Sendable {
 private final class AudioCollector: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate,
     @unchecked Sendable
 {
-    let queue = DispatchQueue(label: "de.netcee.larchcast.app.dictation.audio")
+    let queue = DispatchQueue(label: "app.larchcast.dictation.audio")
     private var samples: [Float] = []
     private var displayedLevels: [Float]
     private let spectrum: DictationSpectrum
