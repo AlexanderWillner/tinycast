@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 struct InstalledExtension: Sendable, Hashable, Identifiable {
@@ -265,24 +266,19 @@ enum ExtensionCatalog {
         return PreparedInstall(staging: staging, destination: destination)
     }
 
-    /// Swaps a staged copy into place, restoring the prior install if the swap fails.
+    /// Swaps a staged copy into place atomically, leaving the prior install in place if the swap fails.
     static func commit(_ prepared: PreparedInstall) throws -> InstalledExtension {
         let fm = FileManager.default
         let destination = prepared.destination
-        let backup = destination.deletingLastPathComponent()
-            .appendingPathComponent(
-                ".\(destination.lastPathComponent).backup-\(UUID().uuidString)",
-                isDirectory: true)
         do {
             if fm.fileExists(atPath: destination.path) {
-                try fm.moveItem(at: destination, to: backup)
-                do {
-                    try fm.moveItem(at: prepared.staging, to: destination)
-                } catch {
-                    try? fm.moveItem(at: backup, to: destination)
-                    throw error
+                guard
+                    renamex_np(
+                        prepared.staging.path, destination.path, UInt32(RENAME_SWAP)) == 0
+                else {
+                    throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
                 }
-                try? fm.removeItem(at: backup)
+                try? fm.removeItem(at: prepared.staging)
             } else {
                 try fm.moveItem(at: prepared.staging, to: destination)
             }

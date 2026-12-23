@@ -40,6 +40,8 @@ final class ExtensionCoordinator {
         extensions.setAutoUpdatesEnabled(settings.extensionsAutomaticallyUpdate)
     }
 
+    var extensionsAutomaticallyUpdate: Bool { settings.extensionsAutomaticallyUpdate }
+
     /// Also consent to run third-party JavaScript, so it asks; the switch's track starts them.
     func setExtensionsEnabled(_ enabled: Bool) {
         guard enabled != settings.extensionsEnabled else { return }

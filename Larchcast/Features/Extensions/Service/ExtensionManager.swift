@@ -80,6 +80,10 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     @ObservationIgnored private var backgroundTask: Task<Void, Never>?
     @ObservationIgnored private var autoUpdateTask: Task<Void, Never>?
     @ObservationIgnored private var autoUpdatesEnabled = false
+
+    private var automaticUpdatesEnabled: Bool {
+        coordinator?.extensionsAutomaticallyUpdate ?? autoUpdatesEnabled
+    }
     @ObservationIgnored private var updateCheckSequence = 0
     @ObservationIgnored private var appliedUpdateCheck = 0
     @ObservationIgnored private var launchingCommands = 0
@@ -467,7 +471,7 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     /// Applies what a check found when automatic updates are on and nothing else is running.
     @discardableResult
     func applyAutomaticUpdates() async -> [String] {
-        guard isEnabled, autoUpdatesEnabled, canRunAutomaticUpdate else { return [] }
+        guard isEnabled, automaticUpdatesEnabled, canRunAutomaticUpdate else { return [] }
         let names = updates.keys.sorted()
         guard !names.isEmpty else { return [] }
         return await performUpdate(names, automatic: true).failed
@@ -516,7 +520,8 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
 
     private func allowsInstall(named name: String, automatic: Bool) -> Bool {
         ExtensionAutoUpdatePolicy.allowsInstall(
-            automatic: automatic, enabled: isEnabled, autoUpdatesEnabled: autoUpdatesEnabled,
+            automatic: automatic, enabled: isEnabled,
+            autoUpdatesEnabled: automaticUpdatesEnabled,
             idle: automaticActivityIdle, hasListing: updates[name] != nil,
             isInstalled: installed.contains { $0.manifest.name == name })
     }
@@ -554,14 +559,14 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     private func restartAutoUpdateLoop() {
         autoUpdateTask?.cancel()
         autoUpdateTask = nil
-        guard isEnabled, autoUpdatesEnabled else { return }
+        guard isEnabled, automaticUpdatesEnabled else { return }
         autoUpdateTask = Task { [weak self] in await self?.autoUpdateLoop() }
     }
 
     private func autoUpdateLoop() async {
         do { try await Task.sleep(for: ExtensionAutoUpdatePolicy.startupDelay) } catch { return }
         while !Task.isCancelled {
-            guard isEnabled, autoUpdatesEnabled else { return }
+            guard isEnabled, automaticUpdatesEnabled else { return }
             guard let outcome = await autoUpdateCycle() else { return }
             do {
                 try await Task.sleep(
@@ -575,7 +580,7 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     private func autoUpdateCycle() async -> ExtensionAutoUpdatePolicy.Outcome? {
         guard canRunAutomaticUpdate else { return .busy }
         let complete = await checkForUpdates()
-        guard !Task.isCancelled, isEnabled, autoUpdatesEnabled else { return nil }
+        guard !Task.isCancelled, isEnabled, automaticUpdatesEnabled else { return nil }
         guard canRunAutomaticUpdate else { return .busy }
         let names = updates.keys.sorted()
         guard !names.isEmpty else { return complete ? .settled : .failed }

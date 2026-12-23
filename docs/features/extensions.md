@@ -633,9 +633,9 @@ is the manifest's `owner` when it has one and its `author` otherwise. A differen
 A lookup that fails is skipped rather than reported, so a flaky network never invents an update.
 Updating is a store install of that listing, which replaces only the extension's directory; its
 preferences, storage and icon carry over. The install stages a complete copy beside the destination
-and swaps it in; a failed copy or canceled replacement leaves the previous version in place, and a
-failed swap restores it. A replacement revalidates that the extension is still installed and tracked
-immediately before the swap. A check superseded by an install or another check updates nothing.
+and swaps it in atomically; a failed or canceled copy leaves the previous version in place. A
+replacement revalidates that the extension is still installed and tracked immediately before the
+swap. A check superseded by an install or another check updates nothing.
 
 The preference is `extensionsAutomaticallyUpdate`, `extensions.automaticallyUpdate` in settings.json,
 rides settings backups, and belongs to iCloud Sync's other settings when sync is available (the
