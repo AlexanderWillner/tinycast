@@ -33,8 +33,8 @@ produces, rendered natively into the palette. No Electron, no browser, no Node.j
 - **`ExtensionScreen` is the only place extension row order is decided**, so the flat palette selection
   keeps matching the visible rows, the same invariant every other palette screen holds.
 - **Off means off.** `extensionsEnabled` is opt-in, and `ExtensionManager.setEnabled(false)` stops the
-  foreground and menu commands, removes status items and refresh tasks, discards JS contexts, empties
-  the installed set and clears the launcher rows;
+  foreground and menu commands, removes status items, refresh tasks and automatic updates, discards JS
+  contexts, empties the installed set and clears the launcher rows;
   `refresh()` returns early while it is off, so nothing is scanned and nothing is held. Enabling is also
   consent to run third-party code, so it confirms first and never rides a settings backup.
 - **`SymbolCatalog` reads a system bundle, not API.** The list comes from `CoreGlyphs.bundle` at
@@ -609,7 +609,16 @@ toolchain layout.
 ## Updates
 
 Only store extensions update; a GitHub or folder install is the user's own copy, and reinstalling it
-is how it changes. **The check runs when Settings › Extensions opens, and at no other time.**
+is how it changes. **The check runs when Settings › Extensions opens; with "Automatically update
+extensions" on it also runs in the background.**
+
+The toggle is off by default and lives in Settings › Extensions under Installed. With it on,
+`ExtensionManager` runs the same check 30 seconds after Extensions starts and then every 12 hours,
+installing the updates it finds one at a time. It waits while a foreground or menu bar command, a
+background refresh or another update is running, retrying in 10 minutes. A failed lookup or install retries in
+2 hours. Automatic updates install silently: the updates row and its error stay available for a
+manual retry and the scheduler never shows a HUD. A check that Settings opens also installs what it
+finds when automatic updates are on and nothing else is running.
 
 `ExtensionVersionStore` records the store's `commit_sha` for each store-sourced extension in
 `extension-versions.json`, because nothing installed carries a version: neither the store's zip nor
@@ -622,7 +631,12 @@ A check looks each tracked extension up by `GET /api/v1/extensions/<handle>/<nam
 is the manifest's `owner` when it has one and its `author` otherwise. A different commit is an update.
 A lookup that fails is skipped rather than reported, so a flaky network never invents an update.
 Updating is a store install of that listing, which replaces only the extension's directory; its
-preferences, storage and icon carry over.
+preferences, storage and icon carry over. A check superseded by an install or another check updates
+nothing.
+
+The preference is `extensionsAutomaticallyUpdate`, `extensions.automaticallyUpdate` in settings.json,
+and rides settings backups and iCloud Sync's other settings. Enabling extensions remains its own
+per-Mac consent.
 
 ## iCloud Sync
 

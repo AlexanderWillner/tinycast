@@ -680,6 +680,9 @@ enum SettingsSearchCatalog {
             .extensionsInstall, "Add from folder",
             keywords: ["local", "develop", "sideload"]),
         .init(
+            .extensionsInstalled, "Automatically update extensions",
+            keywords: ["automatic", "store", "background", "raycast"]),
+        .init(
             group: .extensionsInstalled, "Installed extensions",
             keywords: [
                 "library", "uninstall", "update", "preferences", "appearance", "alias", "shortcut"

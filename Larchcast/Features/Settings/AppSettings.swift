@@ -519,6 +519,14 @@ final class AppSettings {
         }
     }
 
+    var extensionsAutomaticallyUpdate: Bool {
+        didSet {
+            defaults.set(
+                extensionsAutomaticallyUpdate,
+                forKey: Key.extensionsAutomaticallyUpdate.rawValue)
+        }
+    }
+
     /// Only an install from GitHub needs one — the store serves extensions already built.
     var extensionPackageManager: ExtensionPackageManager {
         didSet {
@@ -844,6 +852,8 @@ final class AppSettings {
         case .appleShortcutsEnabled: adopt(\.appleShortcutsEnabled, from: stored)
         case .extensionsEnabled: adopt(\.extensionsEnabled, from: stored)
         case .extensionsShowInLauncher: adopt(\.extensionsShowInLauncher, from: stored)
+        case .extensionsAutomaticallyUpdate:
+            adopt(\.extensionsAutomaticallyUpdate, from: stored)
         case .extensionPackageManager: adopt(\.extensionPackageManager, from: stored)
         case .extensionCustomSearchPaths: adopt(\.extensionCustomSearchPaths, from: stored)
         case .calendarEnabled: adopt(\.calendarEnabled, from: stored)
@@ -1087,6 +1097,8 @@ final class AppSettings {
         extensionsShowInLauncher =
             defaults.object(forKey: Key.extensionsShowInLauncher.rawValue) == nil
             || defaults.bool(forKey: Key.extensionsShowInLauncher.rawValue)
+        extensionsAutomaticallyUpdate =
+            defaults.bool(forKey: Key.extensionsAutomaticallyUpdate.rawValue)
         extensionPackageManager =
             defaults.string(forKey: Key.extensionPackageManager.rawValue)
             .flatMap(ExtensionPackageManager.init(rawValue:)) ?? .automatic

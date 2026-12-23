@@ -29,10 +29,15 @@ final class ExtensionCoordinator {
 
     // MARK: - Feature presence
 
-    /// Applies both switches as they stand — on launch, and after a backup import moves them.
+    /// Applies the switches as they stand — on launch, and after a backup import moves them.
     func applyEnabled() {
         extensions.setShowsInLauncher(settings.extensionsShowInLauncher)
         Task { await extensions.setEnabled(settings.extensionsEnabled) }
+        applyAutomaticUpdates()
+    }
+
+    func applyAutomaticUpdates() {
+        extensions.setAutoUpdatesEnabled(settings.extensionsAutomaticallyUpdate)
     }
 
     /// Also consent to run third-party JavaScript, so it asks; the switch's track starts them.

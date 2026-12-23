@@ -127,7 +127,12 @@ struct ExtensionsSettingsView: View {
     // MARK: - The library
 
     private var installedSection: some View {
-        Section {
+        @Bindable var settings = core.settings
+        return Section {
+            Toggle(isOn: $settings.extensionsAutomaticallyUpdate) {
+                SettingsRowTitle(.extensionsInstalled, "Automatically update extensions")
+                Text("Store extensions only.")
+            }
             if !library.updates.isEmpty {
                 updatesRow
             }
@@ -150,7 +155,8 @@ struct ExtensionsSettingsView: View {
                             isExpanded: expanded == name,
                             isUpdating: library.updating.contains(name),
                             onToggle: { expanded = expanded == name ? nil : name },
-                            onUpdate: library.updates[name] == nil ? nil : { update([name]) },
+                            onUpdate: library.updates[name] == nil || !library.updating.isEmpty
+                                ? nil : { update([name]) },
                             onUninstall: { uninstall(installed) })
                     }
                 }
