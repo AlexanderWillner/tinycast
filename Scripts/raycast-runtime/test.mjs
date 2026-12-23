@@ -278,8 +278,12 @@ function syncHostCall(api, method, args) {
       try {
         return Buffer.concat([decipher.update(data), decipher.final()]).toString("base64");
       } catch (error) {
-        // Mirrors the Swift host: a tag that does not verify is a result, not a host failure.
-        if (error.message !== "Unsupported state or unable to authenticate data") throw error;
+        // Mirrors the Swift host: an unverified tag is a result, and OpenSSL words it per version.
+        const unverified =
+          error?.message === "Unsupported state or unable to authenticate data" ||
+          error?.code === "ERR_OSSL_BAD_DECRYPT" ||
+          error?.code === "ERR_OSSL_EVP_BAD_DECRYPT";
+        if (!unverified) throw error;
         return null;
       }
     }

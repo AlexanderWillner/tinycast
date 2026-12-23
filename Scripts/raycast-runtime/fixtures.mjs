@@ -639,6 +639,8 @@ export default async function Command() {
 // isexe v3's POSIX check, which `which` runs on every PATH candidate.
 const isexeSource = `
 const fs = require("fs");
+const os = require("os");
+const path = require("path");
 
 module.exports.default = () => {
   const checkMode = (stat) => {
@@ -655,22 +657,30 @@ module.exports.default = () => {
       (mod & 0o110 && myUid === 0)
     );
   };
-  const isexe = (path) => {
+  const isexe = (candidate) => {
     try {
-      const stat = fs.statSync(path);
+      const stat = fs.statSync(candidate);
       return stat.isFile() && checkMode(stat);
     } catch (error) {
       return error.message;
     }
   };
   const stat = fs.statSync("/etc/hosts");
-  globalThis.__isexe = {
-    ids: [process.getuid(), process.getgid(), process.geteuid(), process.getegid(), process.getgroups()],
-    userInfo: [require("os").userInfo().uid, require("os").userInfo().gid],
-    owner: [stat.uid, stat.gid],
-    executable: isexe("/bin/sh"),
-    plain: isexe("/etc/hosts"),
-  };
+  const plainDir = fs.mkdtempSync(path.join(os.tmpdir(), "larchcast-isexe-"));
+  const plainPath = path.join(plainDir, "plain");
+  try {
+    fs.writeFileSync(plainPath, "plain");
+    fs.chmodSync(plainPath, 0o644);
+    globalThis.__isexe = {
+      ids: [process.getuid(), process.getgid(), process.geteuid(), process.getegid(), process.getgroups()],
+      userInfo: [os.userInfo().uid, os.userInfo().gid],
+      owner: [stat.uid, stat.gid],
+      executable: isexe("/bin/sh"),
+      plain: isexe(plainPath),
+    };
+  } finally {
+    fs.rmSync(plainDir, { recursive: true, force: true });
+  }
 };
 `;
 
