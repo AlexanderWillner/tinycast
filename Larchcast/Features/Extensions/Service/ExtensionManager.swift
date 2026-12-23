@@ -16,7 +16,15 @@ enum ExtensionSessionState: Equatable {
 @Observable
 final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     private typealias UpdateFetch = ([ExtensionListing], Bool)
-    private typealias PreparedInstall = @Sendable (URL) async throws -> InstalledExtension
+    private typealias CommitInstall =
+        @Sendable (ExtensionCatalog.PreparedInstall) async throws ->
+        InstalledExtension
+
+    private enum StoreInstallMode: Sendable {
+        case install
+        case manualUpdate
+        case automaticUpdate
+    }
     private enum UpdateLookup: Sendable {
         case found(ExtensionListing)
         case unavailable
@@ -477,7 +485,6 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
         }
         invalidateUpdateCheck()
         updating.formUnion(pending)
-        defer { updating.subtract(pending) }
         var run = UpdateRun()
         for name in pending {
             if Task.isCancelled {
@@ -491,13 +498,10 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
             guard let listing = updates[name],
                 installed.contains(where: { $0.manifest.name == name })
             else { continue }
-            let installPrepared: PreparedInstall = { [weak self] prepared in
-                guard let self else { throw CancellationError() }
-                return try await self.commitInstall(prepared, for: name, automatic: automatic)
-            }
             do {
                 try await installFromStore(
-                    listing, onProgress: { _ in }, installPrepared: installPrepared)
+                    listing, onProgress: { _ in },
+                    mode: automatic ? .automaticUpdate : .manualUpdate)
             } catch is CancellationError {
                 run.interrupted = true
                 break
@@ -517,12 +521,26 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
             isInstalled: installed.contains { $0.manifest.name == name })
     }
 
-    /// Runs on the main actor with the replacement, so events cannot slip in between checks.
-    private func commitInstall(
-        _ prepared: URL, for name: String, automatic: Bool
+    /// Runs on the main actor with the swap, so events cannot slip in between checks.
+    private func commitStoreInstall(
+        _ prepared: ExtensionCatalog.PreparedInstall, listing: ExtensionListing,
+        mode: StoreInstallMode
     ) throws -> InstalledExtension {
-        guard allowsInstall(named: name, automatic: automatic) else { throw CancellationError() }
-        let replacement = try ExtensionCatalog.install(from: prepared)
+        switch mode {
+        case .install: break
+        case .manualUpdate:
+            guard allowsInstall(named: listing.name, automatic: false) else {
+                throw CancellationError()
+            }
+        case .automaticUpdate:
+            guard allowsInstall(named: listing.name, automatic: true) else {
+                throw CancellationError()
+            }
+        }
+        try Task.checkCancellation()
+        let replacement = try ExtensionCatalog.commit(prepared)
+        storeVersions.record(listing.commitSHA, for: replacement.manifest.name)
+        updates[replacement.manifest.name] = nil
         if let index = installed.firstIndex(where: { $0.manifest.name == replacement.manifest.name }) {
             installed[index] = replacement
         }
@@ -596,19 +614,15 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     private func installFromStore(
         _ listing: ExtensionListing,
         onProgress: @Sendable @escaping (ExtensionInstaller.Progress) -> Void,
-        installPrepared: (@Sendable (URL) async throws -> InstalledExtension)? = nil
+        mode: StoreInstallMode = .install
     ) async throws {
         invalidateUpdateCheck()
-        let installer = ExtensionInstaller()
-        let installed: InstalledExtension
-        if let installPrepared {
-            installed = try await installer.install(
-                listing, onProgress: onProgress, installPrepared: installPrepared)
-        } else {
-            installed = try await installer.install(listing, onProgress: onProgress)
+        let commit: CommitInstall = { [weak self] prepared in
+            guard let self else { throw CancellationError() }
+            return try await self.commitStoreInstall(prepared, listing: listing, mode: mode)
         }
-        storeVersions.record(listing.commitSHA, for: installed.manifest.name)
-        updates[installed.manifest.name] = nil
+        try await ExtensionInstaller().install(
+            listing, onProgress: onProgress, commitInstall: commit)
     }
 
     /// A folder or GitHub install is the user's own copy, so the store has nothing to offer it.
@@ -953,6 +967,9 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
 
     /// A headless `no-view` run: the palette never moves; only the subtitle and a HUD escape it.
     private func runInBackground(_ owner: InstalledExtension, command: ExtensionCommand) async {
+        guard let owner = extensionNamed(owner.manifest.name),
+            let command = owner.command(named: command.name)
+        else { return }
         guard backgroundSessionID == nil, running == nil, let interval = command.interval else {
             return
         }

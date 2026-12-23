@@ -214,10 +214,8 @@ struct ExtensionsSettingsView: View {
     }
 
     private func showUpdateFailures(_ failed: [String]) {
-        updateError =
-            failed.isEmpty
-            ? nil
-            : String(localized: "Couldn't update \(failed.joined(separator: ", ")).")
+        guard !failed.isEmpty else { return }
+        updateError = String(localized: "Couldn't update \(failed.joined(separator: ", ")).")
     }
 
     private var matching: [InstalledExtension] {

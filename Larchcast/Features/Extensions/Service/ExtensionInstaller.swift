@@ -40,11 +40,11 @@ struct ExtensionInstaller: Sendable {
     @discardableResult
     func install(
         _ listing: ExtensionListing, onProgress: @Sendable @escaping (Progress) -> Void,
-        installPrepared: @Sendable @escaping (URL) async throws -> InstalledExtension = {
-            try ExtensionCatalog.install(from: $0)
-        }
+        commitInstall:
+            @Sendable @escaping (ExtensionCatalog.PreparedInstall) async throws ->
+            InstalledExtension = { try ExtensionCatalog.commit($0) }
     ) async throws -> InstalledExtension {
-        try await inWorkspace(onProgress: onProgress, installPrepared: installPrepared) { workspace in
+        try await inWorkspace(onProgress: onProgress, commitInstall: commitInstall) { workspace in
             onProgress(.downloading)
             return try await preparePrebuilt(from: listing.downloadURL, in: workspace)
         }
@@ -69,9 +69,9 @@ struct ExtensionInstaller: Sendable {
     /// Copies into place before the workspace goes, so it hands back the install.
     private func inWorkspace(
         onProgress: (Progress) -> Void,
-        installPrepared: @Sendable @escaping (URL) async throws -> InstalledExtension = {
-            try ExtensionCatalog.install(from: $0)
-        },
+        commitInstall:
+            @Sendable @escaping (ExtensionCatalog.PreparedInstall) async throws ->
+            InstalledExtension = { try ExtensionCatalog.commit($0) },
         prepare: (URL) async throws -> URL
     ) async throws -> InstalledExtension {
         let workspace = ExtensionCleanup.workspace(in: FileManager.default.temporaryDirectory)
@@ -80,8 +80,15 @@ struct ExtensionInstaller: Sendable {
 
         let prepared = try await prepare(workspace)
         try Task.checkCancellation()
-        onProgress(.installing)
-        return try await installPrepared(prepared)
+        let staged = try ExtensionCatalog.prepare(from: prepared)
+        do {
+            onProgress(.installing)
+            try Task.checkCancellation()
+            return try await commitInstall(staged)
+        } catch {
+            ExtensionCatalog.discard(staged)
+            throw error
+        }
     }
 
     // MARK: - Prebuilt
