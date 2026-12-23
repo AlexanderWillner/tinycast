@@ -53,9 +53,12 @@ struct ExtensionInstaller: Sendable {
     /// Only the build is copied out; the source and its dependencies go with the workspace.
     @discardableResult
     func install(
-        _ source: ExtensionGitHubSource, onProgress: @Sendable @escaping (Progress) -> Void
+        _ source: ExtensionGitHubSource, onProgress: @Sendable @escaping (Progress) -> Void,
+        commitInstall:
+            @Sendable @escaping (ExtensionCatalog.PreparedInstall) async throws ->
+            InstalledExtension = { try ExtensionCatalog.commit($0) }
     ) async throws -> InstalledExtension {
-        try await inWorkspace(onProgress: onProgress) { workspace in
+        try await inWorkspace(onProgress: onProgress, commitInstall: commitInstall) { workspace in
             onProgress(.downloading)
             let checkout = workspace.appendingPathComponent("source", isDirectory: true)
             try await client.downloadFolder(source, to: checkout)

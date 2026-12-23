@@ -12,6 +12,7 @@ struct ExtensionsSettingsView: View {
     @State private var installingFromGitHub = false
     @State private var error: String?
     @State private var updateError: String?
+    @State private var updateAttempt = 0
     /// Extensions Raycast has built that aren't here yet, refreshed whenever the pane appears.
     @State private var pending: [RaycastImportCandidate] = []
     /// What a bulk import is doing, so a thirty-item batch reports rather than going quiet.
@@ -88,10 +89,11 @@ struct ExtensionsSettingsView: View {
         .onChange(of: library.installed.count) { Task { await measureReclaimable() } }
         .onChange(of: library.catalogRevision) { Task { await library.rescan() } }
         .task {
+            let attempt = beginUpdateAttempt()
             await library.refresh()
             await measureReclaimable()
             await findPending()
-            showUpdateFailures(await library.checkForUpdates())
+            showUpdateFailures(await library.checkForUpdates(), ifCurrent: attempt)
         }
     }
 
@@ -208,14 +210,23 @@ struct ExtensionsSettingsView: View {
 
     private func update(_ names: [String]) {
         updateError = nil
+        let attempt = beginUpdateAttempt()
         Task {
-            showUpdateFailures(await library.update(names))
+            showUpdateFailures(await library.update(names), ifCurrent: attempt)
         }
     }
 
-    private func showUpdateFailures(_ failed: [String]) {
-        guard !failed.isEmpty else { return }
-        updateError = String(localized: "Couldn't update \(failed.joined(separator: ", ")).")
+    private func beginUpdateAttempt() -> Int {
+        updateAttempt += 1
+        return updateAttempt
+    }
+
+    private func showUpdateFailures(_ failed: [String], ifCurrent attempt: Int) {
+        guard attempt == updateAttempt else { return }
+        updateError =
+            failed.isEmpty
+            ? nil
+            : String(localized: "Couldn't update \(failed.joined(separator: ", ")).")
     }
 
     private var matching: [InstalledExtension] {

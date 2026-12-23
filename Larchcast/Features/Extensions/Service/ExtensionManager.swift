@@ -293,8 +293,12 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     ) async throws -> InstalledExtension {
         let installer = ExtensionInstaller(
             packageManager: packageManager, additionalSearchPaths: additionalSearchPaths)
-        let installed = try await installer.install(source, onProgress: onProgress)
-        untrack(installed.manifest.name)
+        let commit: CommitInstall = { [weak self] prepared in
+            guard let self else { throw CancellationError() }
+            return try await self.commitGitHubInstall(prepared)
+        }
+        let installed = try await installer.install(
+            source, onProgress: onProgress, commitInstall: commit)
         await refresh()
         return installed
     }
@@ -546,12 +550,26 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
         let replacement = try ExtensionCatalog.commit(prepared)
         storeVersions.record(listing.commitSHA, for: replacement.manifest.name)
         updates[replacement.manifest.name] = nil
+        adopt(replacement)
+        return replacement
+    }
+
+    private func commitGitHubInstall(
+        _ prepared: ExtensionCatalog.PreparedInstall
+    ) throws -> InstalledExtension {
+        try Task.checkCancellation()
+        let replacement = try ExtensionCatalog.commit(prepared)
+        untrack(replacement.manifest.name)
+        adopt(replacement)
+        return replacement
+    }
+
+    private func adopt(_ replacement: InstalledExtension) {
         if let index = installed.firstIndex(where: { $0.manifest.name == replacement.manifest.name }) {
             installed[index] = replacement
         }
         publishLauncherEntries()
         menuBars?.synchronize(installed)
-        return replacement
     }
 
     // MARK: - Automatic updates
@@ -975,9 +993,9 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
         guard let owner = extensionNamed(owner.manifest.name),
             let command = owner.command(named: command.name)
         else { return }
-        guard backgroundSessionID == nil, running == nil, let interval = command.interval else {
-            return
-        }
+        guard backgroundSessionID == nil, running == nil, command.mode == .noView,
+            let interval = command.interval
+        else { return }
         guard let bundle = owner.bundleURL(for: command) else { return }
         let reference = ExtensionCommandRef(
             extensionName: owner.manifest.name, commandName: command.name)
