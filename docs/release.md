@@ -137,7 +137,7 @@ CHANNEL=beta TAG=v0.9.13-beta.61 ./Scripts/release-notes.sh /tmp/body.md
 The release body comes from GitHub's own release-notes API, which lists every merged PR with its
 author and number. Contributors are credited without Conventional Commits. `CHANGELOG.md` is
 maintained separately for readers of the repository; the release script does not read it. **No tag
-or version-bump commit exists in this repo**: the tag is created server-side by `gh release create`,
+or version-bump commit exists in this repo.** The tag is created server-side by `gh release create`.
 
 Two details the script exists for:
 

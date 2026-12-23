@@ -615,10 +615,11 @@ extensions" on it also runs in the background.**
 The toggle is off by default and lives in Settings › Extensions under Installed. With it on,
 `ExtensionManager` runs the same check 30 seconds after Extensions starts and then every 12 hours,
 installing the updates it finds one at a time. It waits while a foreground or menu bar command, a
-background refresh or another update is running, retrying in 10 minutes. A failed lookup or install retries in
-2 hours. Automatic updates install silently: the updates row and its error stay available for a
-manual retry and the scheduler never shows a HUD. A check that Settings opens also installs what it
-finds when automatic updates are on and nothing else is running.
+background refresh or another update is running, retrying in 10 minutes. A failed lookup or install
+retries in 2 hours. Background automatic updates are silent: a failure leaves its row for manual
+retry and never shows a HUD. A check that Settings opens also installs what it finds when automatic
+updates are on and nothing else is running; failures from that attempt appear in the Settings pane
+like a manual Update.
 
 `ExtensionVersionStore` records the store's `commit_sha` for each store-sourced extension in
 `extension-versions.json`, because nothing installed carries a version: neither the store's zip nor
@@ -631,12 +632,13 @@ A check looks each tracked extension up by `GET /api/v1/extensions/<handle>/<nam
 is the manifest's `owner` when it has one and its `author` otherwise. A different commit is an update.
 A lookup that fails is skipped rather than reported, so a flaky network never invents an update.
 Updating is a store install of that listing, which replaces only the extension's directory; its
-preferences, storage and icon carry over. A check superseded by an install or another check updates
-nothing.
+preferences, storage and icon carry over. The install stages a complete copy beside the destination
+and swaps it in atomically, so a failed or canceled replacement leaves the previous version in
+place. A check superseded by an install or another check updates nothing.
 
 The preference is `extensionsAutomaticallyUpdate`, `extensions.automaticallyUpdate` in settings.json,
-and rides settings backups and iCloud Sync's other settings. Enabling extensions remains its own
-per-Mac consent.
+rides settings backups, and belongs to iCloud Sync's other settings when sync is available (the
+fork keeps sync disabled). Enabling extensions remains its own per-Mac consent.
 
 ## iCloud Sync
 

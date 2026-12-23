@@ -287,7 +287,7 @@ final class SettingsProcessController {
             await extensions.refresh()
         case .checkForUpdates:
             await extensions.checkForUpdates()
-            await extensions.applyAutomaticUpdates()
+            result.failures = await extensions.applyAutomaticUpdates()
         case .installFolder(let folder):
             try await extensions.install(from: folder)
         case .importFromRaycast(let directories):

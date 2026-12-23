@@ -74,7 +74,9 @@ struct ExtensionsSettingsView: View {
             ExtensionGitHubPanel(onClose: { installingFromGitHub = false })
         }
         .onChange(of: navigation.scrollRequest, initial: true) {
-            if case .row(.extensionsInstalled, let name)? = navigation.scrollRequest?.target {
+            if case .row(.extensionsInstalled, let name)? = navigation.scrollRequest?.target,
+                navigation.scrollRequest?.target != Self.automaticUpdatesTarget
+            {
                 (expanded, filter) = (name, "")
             }
         }
@@ -89,9 +91,12 @@ struct ExtensionsSettingsView: View {
             await library.refresh()
             await measureReclaimable()
             await findPending()
-            await library.checkForUpdates()
+            showUpdateFailures(await library.checkForUpdates())
         }
     }
+
+    private static let automaticUpdatesTarget = SettingsTarget.row(
+        .extensionsInstalled, String(localized: "Automatically update extensions"))
 
     // MARK: - Compatibility
 
@@ -204,11 +209,15 @@ struct ExtensionsSettingsView: View {
     private func update(_ names: [String]) {
         updateError = nil
         Task {
-            let failed = await library.update(names)
-            if !failed.isEmpty {
-                updateError = String(localized: "Couldn't update \(failed.joined(separator: ", ")).")
-            }
+            showUpdateFailures(await library.update(names))
         }
+    }
+
+    private func showUpdateFailures(_ failed: [String]) {
+        updateError =
+            failed.isEmpty
+            ? nil
+            : String(localized: "Couldn't update \(failed.joined(separator: ", ")).")
     }
 
     private var matching: [InstalledExtension] {
