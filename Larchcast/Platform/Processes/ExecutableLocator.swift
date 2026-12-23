@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 /// Finds a user's CLI the way their Terminal would; the app's own PATH is Finder's.
@@ -8,6 +9,10 @@ enum ExecutableLocator {
         extraHomePaths: [String] = [],
         environment: [String: String] = ProcessInfo.processInfo.environment
     ) async -> URL? {
+        if command.hasPrefix("/") {
+            let url = URL(fileURLWithPath: command)
+            return isExecutable(url) ? url : nil
+        }
         // The shell's answer wins: a stale install in a well-known prefix can shadow the working one.
         if let path = await shellLookup(command, shell: loginShell()) {
             let url = URL(fileURLWithPath: path)
@@ -82,7 +87,8 @@ enum ExecutableLocator {
             guard let exit = try? process.runObservingExit() else { return nil }
             let watchdog = Task {
                 try await Task.sleep(for: .seconds(5))
-                if process.isRunning { process.terminate() }
+                // An interactive shell ignores SIGTERM, and a blocked directory open would outlive it.
+                if process.isRunning { kill(process.processIdentifier, SIGKILL) }
             }
             let data = stdout.fileHandleForReading.readDataToEndOfFile()
             exit.wait()
