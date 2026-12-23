@@ -167,6 +167,10 @@ feature's doc, under its own `## Invariants`.
 - **A new preference also gets a `SettingsFileKey`** and its binding in `SettingsFileSchema`, so the
   opt-in `settings.json` mirror carries it; the exhaustive switch fails the build until it is bound.
   See [settings-file.md](docs/features/settings-file.md).
+- **Keep `CHANGELOG.md` current in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) form.**
+  Every user-visible change adds a short entry under the matching `## [Unreleased]` heading
+  (`Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`); internal-only changes stay out.
+  Move the section under its released version when releasing, following Semantic Versioning.
 - **A type's suffix says what it _is_**: `Store`, `Coordinator`, `Controller`, `Manager`, `Engine`,
   `Policy` and the rest each name a specific responsibility. **Semantic correctness always wins over
   suffix consistency:** pick the suffix that describes the type honestly, add a new one when none fits,

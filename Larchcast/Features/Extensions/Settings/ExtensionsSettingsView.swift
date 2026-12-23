@@ -12,6 +12,7 @@ struct ExtensionsSettingsView: View {
     @State private var installingFromGitHub = false
     @State private var error: String?
     @State private var updateError: String?
+    @State private var updateAttempt = 0
     /// Extensions Raycast has built that aren't here yet, refreshed whenever the pane appears.
     @State private var pending: [RaycastImportCandidate] = []
     /// What a bulk import is doing, so a thirty-item batch reports rather than going quiet.
@@ -74,7 +75,9 @@ struct ExtensionsSettingsView: View {
             ExtensionGitHubPanel(onClose: { installingFromGitHub = false })
         }
         .onChange(of: navigation.scrollRequest, initial: true) {
-            if case .row(.extensionsInstalled, let name)? = navigation.scrollRequest?.target {
+            if case .row(.extensionsInstalled, let name)? = navigation.scrollRequest?.target,
+                navigation.scrollRequest?.target != Self.automaticUpdatesTarget
+            {
                 (expanded, filter) = (name, "")
             }
         }
@@ -86,12 +89,16 @@ struct ExtensionsSettingsView: View {
         .onChange(of: library.installed.count) { Task { await measureReclaimable() } }
         .onChange(of: library.catalogRevision) { Task { await library.rescan() } }
         .task {
+            let attempt = beginUpdateAttempt()
             await library.refresh()
             await measureReclaimable()
             await findPending()
-            await library.checkForUpdates()
+            showUpdateFailures(await library.checkForUpdates(), ifCurrent: attempt)
         }
     }
+
+    private static let automaticUpdatesTarget = SettingsTarget.row(
+        .extensionsInstalled, String(localized: "Automatically update extensions"))
 
     // MARK: - Compatibility
 
@@ -127,7 +134,12 @@ struct ExtensionsSettingsView: View {
     // MARK: - The library
 
     private var installedSection: some View {
-        Section {
+        @Bindable var settings = core.settings
+        return Section {
+            Toggle(isOn: $settings.extensionsAutomaticallyUpdate) {
+                SettingsRowTitle(.extensionsInstalled, "Automatically update extensions")
+                Text("Store extensions only.")
+            }
             if !library.updates.isEmpty {
                 updatesRow
             }
@@ -150,7 +162,8 @@ struct ExtensionsSettingsView: View {
                             isExpanded: expanded == name,
                             isUpdating: library.updating.contains(name),
                             onToggle: { expanded = expanded == name ? nil : name },
-                            onUpdate: library.updates[name] == nil ? nil : { update([name]) },
+                            onUpdate: library.updates[name] == nil || !library.updating.isEmpty
+                                ? nil : { update([name]) },
                             onUninstall: { uninstall(installed) })
                     }
                 }
@@ -197,12 +210,23 @@ struct ExtensionsSettingsView: View {
 
     private func update(_ names: [String]) {
         updateError = nil
+        let attempt = beginUpdateAttempt()
         Task {
-            let failed = await library.update(names)
-            if !failed.isEmpty {
-                updateError = String(localized: "Couldn't update \(failed.joined(separator: ", ")).")
-            }
+            showUpdateFailures(await library.update(names), ifCurrent: attempt)
         }
+    }
+
+    private func beginUpdateAttempt() -> Int {
+        updateAttempt += 1
+        return updateAttempt
+    }
+
+    private func showUpdateFailures(_ failed: [String], ifCurrent attempt: Int) {
+        guard attempt == updateAttempt else { return }
+        updateError =
+            failed.isEmpty
+            ? nil
+            : String(localized: "Couldn't update \(failed.joined(separator: ", ")).")
     }
 
     private var matching: [InstalledExtension] {

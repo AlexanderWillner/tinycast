@@ -15,6 +15,27 @@ enum ExtensionSessionState: Equatable {
 @MainActor
 @Observable
 final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
+    private typealias UpdateFetch = ([ExtensionListing], Bool)
+    private typealias CommitInstall =
+        @Sendable (ExtensionCatalog.PreparedInstall) async throws ->
+        InstalledExtension
+
+    private enum StoreInstallMode: Sendable {
+        case install
+        case manualUpdate
+        case automaticUpdate
+    }
+    private enum UpdateLookup: Sendable {
+        case found(ExtensionListing)
+        case unavailable
+        case failed
+    }
+
+    private struct UpdateRun {
+        var failed: [String] = []
+        var interrupted = false
+    }
+
     private(set) var installed: [InstalledExtension] = []
     /// The store's newer version of each installed extension that has one, keyed by manifest name.
     private(set) var updates: [String: ExtensionListing] = [:]
@@ -57,6 +78,15 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     @ObservationIgnored private var backgroundContinuation: CheckedContinuation<Bool, Never>?
     @ObservationIgnored private var backgroundFailure: String?
     @ObservationIgnored private var backgroundTask: Task<Void, Never>?
+    @ObservationIgnored private var autoUpdateTask: Task<Void, Never>?
+    @ObservationIgnored private var autoUpdatesEnabled = false
+
+    private var automaticUpdatesEnabled: Bool {
+        coordinator?.extensionsAutomaticallyUpdate ?? autoUpdatesEnabled
+    }
+    @ObservationIgnored private var updateCheckSequence = 0
+    @ObservationIgnored private var appliedUpdateCheck = 0
+    @ObservationIgnored private var launchingCommands = 0
     @ObservationIgnored private var nextToastID = 1
     @ObservationIgnored private var searchState = ExtensionSearchState()
 
@@ -94,6 +124,8 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
         guard enabled else {
             menuBars?.stop()
             menuBars = nil
+            autoUpdateTask?.cancel()
+            autoUpdateTask = nil
             await stop()
             backgroundTask?.cancel()
             backgroundTask = nil
@@ -132,12 +164,19 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
         }
         await refresh()
         ensureBackgroundLoop()
+        restartAutoUpdateLoop()
     }
 
     func setShowsInLauncher(_ shows: Bool) {
         guard shows != showsInLauncher else { return }
         showsInLauncher = shows
         publishLauncherEntries()
+    }
+
+    func setAutoUpdatesEnabled(_ enabled: Bool) {
+        guard autoUpdatesEnabled != enabled else { return }
+        autoUpdatesEnabled = enabled
+        restartAutoUpdateLoop()
     }
 
     // MARK: - Installed set
@@ -254,8 +293,12 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     ) async throws -> InstalledExtension {
         let installer = ExtensionInstaller(
             packageManager: packageManager, additionalSearchPaths: additionalSearchPaths)
-        let installed = try await installer.install(source, onProgress: onProgress)
-        untrack(installed.manifest.name)
+        let commit: CommitInstall = { [weak self] prepared in
+            guard let self else { throw CancellationError() }
+            return try await self.commitGitHubInstall(prepared)
+        }
+        let installed = try await installer.install(
+            source, onProgress: onProgress, commitInstall: commit)
         await refresh()
         return installed
     }
@@ -388,42 +431,193 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     // MARK: - Updates
 
     /// Asked when Settings opens; a lookup that fails is skipped rather than reported.
-    func checkForUpdates() async {
-        guard isEnabled else { return }
+    @discardableResult
+    func checkForUpdates() async -> Bool {
+        guard isEnabled else { return false }
+        updateCheckSequence &+= 1
+        let sequence = updateCheckSequence
         let tracked = storeVersions.tracked
         let lookups = installed.map(\.manifest).filter { tracked.contains($0.name) }
         let client = ExtensionStoreClient()
-        let latest = await withTaskGroup(of: ExtensionListing?.self) { group in
+        let fetched: UpdateFetch = await withTaskGroup(of: UpdateLookup.self) { group -> UpdateFetch in
             for manifest in lookups {
                 let (handle, name) = (manifest.storeHandle, manifest.name)
-                group.addTask { try? await client.lookup(handle: handle, name: name) }
+                group.addTask {
+                    do {
+                        guard let listing = try await client.lookup(handle: handle, name: name)
+                        else { return .unavailable }
+                        return .found(listing)
+                    } catch {
+                        return .failed
+                    }
+                }
             }
             var found: [ExtensionListing] = []
-            for await listing in group {
-                if let listing { found.append(listing) }
+            var complete = true
+            for await lookup in group {
+                switch lookup {
+                case .found(let listing): found.append(listing)
+                case .unavailable: break
+                case .failed: complete = false
+                }
             }
-            return found
+            return (found, complete)
         }
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled, sequence > appliedUpdateCheck, updating.isEmpty else {
+            return false
+        }
+        appliedUpdateCheck = sequence
         updates = Dictionary(
-            storeVersions.reconcile(with: latest).map { ($0.name, $0) }, uniquingKeysWith: { $1 })
+            storeVersions.reconcile(with: fetched.0).map { ($0.name, $0) }, uniquingKeysWith: { $1 })
+        return fetched.1
+    }
+
+    /// Applies what a check found when automatic updates are on and nothing else is running.
+    @discardableResult
+    func applyAutomaticUpdates() async -> [String] {
+        guard isEnabled, automaticUpdatesEnabled, canRunAutomaticUpdate else { return [] }
+        let names = updates.keys.sorted()
+        guard !names.isEmpty else { return [] }
+        return await performUpdate(names, automatic: true).failed
     }
 
     /// One at a time, like an import; returns the titles that failed so the pane can name them.
     func update(_ names: [String]) async -> [String] {
-        updating.formUnion(names)
-        var failed: [String] = []
-        for name in names {
-            defer { updating.remove(name) }
-            guard let listing = updates[name] else { continue }
+        await performUpdate(names, automatic: false).failed
+    }
+
+    private func performUpdate(_ names: [String], automatic: Bool) async -> UpdateRun {
+        let pending = names.filter { updates[$0] != nil }
+        guard updating.isEmpty, !pending.isEmpty else {
+            return UpdateRun(interrupted: automatic && !updating.isEmpty)
+        }
+        invalidateUpdateCheck()
+        updating.formUnion(pending)
+        var run = UpdateRun()
+        for name in pending {
+            if Task.isCancelled {
+                run.interrupted = true
+                break
+            }
+            if automatic, !allowsInstall(named: name, automatic: true) {
+                run.interrupted = true
+                break
+            }
+            guard let listing = updates[name],
+                installed.contains(where: { $0.manifest.name == name })
+            else { continue }
             do {
-                try await installFromStore(listing, onProgress: { _ in })
+                try await installFromStore(
+                    listing, onProgress: { _ in },
+                    mode: automatic ? .automaticUpdate : .manualUpdate)
+            } catch is CancellationError {
+                run.interrupted = true
+                break
             } catch {
-                failed.append(listing.title)
+                run.failed.append(listing.title)
             }
         }
+        updating.subtract(pending)
         await refresh()
-        return failed
+        return run
+    }
+
+    private func allowsInstall(named name: String, automatic: Bool) -> Bool {
+        ExtensionAutoUpdatePolicy.allowsInstall(
+            automatic: automatic, enabled: isEnabled,
+            autoUpdatesEnabled: automaticUpdatesEnabled,
+            idle: automaticActivityIdle, hasListing: updates[name] != nil,
+            isInstalled: installed.contains { $0.manifest.name == name })
+    }
+
+    /// Runs on the main actor with the swap, so events cannot slip in between checks.
+    private func commitStoreInstall(
+        _ prepared: ExtensionCatalog.PreparedInstall, listing: ExtensionListing,
+        mode: StoreInstallMode
+    ) throws -> InstalledExtension {
+        switch mode {
+        case .install: break
+        case .manualUpdate:
+            guard allowsInstall(named: listing.name, automatic: false) else {
+                throw CancellationError()
+            }
+        case .automaticUpdate:
+            guard allowsInstall(named: listing.name, automatic: true) else {
+                throw CancellationError()
+            }
+        }
+        try Task.checkCancellation()
+        let replacement = try ExtensionCatalog.commit(prepared)
+        storeVersions.record(listing.commitSHA, for: replacement.manifest.name)
+        updates[replacement.manifest.name] = nil
+        adopt(replacement)
+        return replacement
+    }
+
+    private func commitGitHubInstall(
+        _ prepared: ExtensionCatalog.PreparedInstall
+    ) throws -> InstalledExtension {
+        try Task.checkCancellation()
+        let replacement = try ExtensionCatalog.commit(prepared)
+        untrack(replacement.manifest.name)
+        adopt(replacement)
+        return replacement
+    }
+
+    private func adopt(_ replacement: InstalledExtension) {
+        if let index = installed.firstIndex(where: { $0.manifest.name == replacement.manifest.name }) {
+            installed[index] = replacement
+        }
+        publishLauncherEntries()
+        menuBars?.synchronize(installed)
+    }
+
+    // MARK: - Automatic updates
+
+    private func restartAutoUpdateLoop() {
+        autoUpdateTask?.cancel()
+        autoUpdateTask = nil
+        guard isEnabled, automaticUpdatesEnabled else { return }
+        autoUpdateTask = Task { [weak self] in await self?.autoUpdateLoop() }
+    }
+
+    private func autoUpdateLoop() async {
+        do { try await Task.sleep(for: ExtensionAutoUpdatePolicy.startupDelay) } catch { return }
+        while !Task.isCancelled {
+            guard isEnabled, automaticUpdatesEnabled else { return }
+            guard let outcome = await autoUpdateCycle() else { return }
+            do {
+                try await Task.sleep(
+                    for: .seconds(ExtensionAutoUpdatePolicy.delay(after: outcome)))
+            } catch {
+                return
+            }
+        }
+    }
+
+    private func autoUpdateCycle() async -> ExtensionAutoUpdatePolicy.Outcome? {
+        guard canRunAutomaticUpdate else { return .busy }
+        let complete = await checkForUpdates()
+        guard !Task.isCancelled, isEnabled, automaticUpdatesEnabled else { return nil }
+        guard canRunAutomaticUpdate else { return .busy }
+        let names = updates.keys.sorted()
+        guard !names.isEmpty else { return complete ? .settled : .failed }
+        let run = await performUpdate(names, automatic: true)
+        guard !Task.isCancelled else { return nil }
+        if run.interrupted { return .busy }
+        return complete && run.failed.isEmpty ? .settled : .failed
+    }
+
+    private var automaticActivityIdle: Bool {
+        ExtensionAutoUpdatePolicy.canRun(
+            commandRunning: launchingCommands > 0 || running != nil
+                || menuBars?.hasActiveSession == true,
+            backgroundRefreshRunning: backgroundSessionID != nil,
+            updateRunning: false)
+    }
+
+    private var canRunAutomaticUpdate: Bool {
+        automaticActivityIdle && updating.isEmpty
     }
 
     /// Store installs: the ones another Mac can fetch again by handle and name.
@@ -442,17 +636,28 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     /// Replaces only the extension's directory, so its preferences and storage carry over.
     private func installFromStore(
         _ listing: ExtensionListing,
-        onProgress: @Sendable @escaping (ExtensionInstaller.Progress) -> Void
+        onProgress: @Sendable @escaping (ExtensionInstaller.Progress) -> Void,
+        mode: StoreInstallMode = .install
     ) async throws {
-        let installed = try await ExtensionInstaller().install(listing, onProgress: onProgress)
-        storeVersions.record(listing.commitSHA, for: installed.manifest.name)
-        updates[installed.manifest.name] = nil
+        invalidateUpdateCheck()
+        let commit: CommitInstall = { [weak self] prepared in
+            guard let self else { throw CancellationError() }
+            return try await self.commitStoreInstall(prepared, listing: listing, mode: mode)
+        }
+        try await ExtensionInstaller().install(
+            listing, onProgress: onProgress, commitInstall: commit)
     }
 
     /// A folder or GitHub install is the user's own copy, so the store has nothing to offer it.
     private func untrack(_ name: String) {
         storeVersions.forget(name)
         updates[name] = nil
+        invalidateUpdateCheck()
+    }
+
+    private func invalidateUpdateCheck() {
+        updateCheckSequence &+= 1
+        appliedUpdateCheck = updateCheckSequence
     }
 
     /// Takes everything keyed to it: files, storage, icon, and its shortcuts.
@@ -501,6 +706,11 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
         launchContext: [String: RenderValue] = [:], openedByUser: Bool = true
     ) async {
         guard isEnabled else { return }
+        launchingCommands += 1
+        defer { launchingCommands -= 1 }
+        guard let owner = extensionNamed(owner.manifest.name),
+            let command = owner.command(named: command.name)
+        else { return }
         if command.mode == .menuBar || (command.mode == .noView && launchType == .background) {
             // That lane's only record of the user is its launch type, so a timer cannot claim it.
             menuBars?.run(
@@ -780,9 +990,12 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
 
     /// A headless `no-view` run: the palette never moves; only the subtitle and a HUD escape it.
     private func runInBackground(_ owner: InstalledExtension, command: ExtensionCommand) async {
-        guard backgroundSessionID == nil, running == nil, let interval = command.interval else {
-            return
-        }
+        guard let owner = extensionNamed(owner.manifest.name),
+            let command = owner.command(named: command.name)
+        else { return }
+        guard backgroundSessionID == nil, running == nil, command.mode == .noView,
+            let interval = command.interval
+        else { return }
         guard let bundle = owner.bundleURL(for: command) else { return }
         let reference = ExtensionCommandRef(
             extensionName: owner.manifest.name, commandName: command.name)

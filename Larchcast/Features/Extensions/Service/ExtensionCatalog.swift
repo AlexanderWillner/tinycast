@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 struct InstalledExtension: Sendable, Hashable, Identifiable {
@@ -211,11 +212,15 @@ enum ExtensionCatalog {
         }
     }
 
+    struct PreparedInstall: Sendable {
+        let staging: URL
+        let destination: URL
+    }
+
     /// Manifest, built commands, `assets/` and any bundled `node_modules` — never `.js.map`s.
-    @discardableResult
-    static func install(
+    static func prepare(
         from source: URL, in directory: URL = ExtensionCatalog.extensionsDirectory()
-    ) throws -> InstalledExtension {
+    ) throws -> PreparedInstall {
         guard let manifest = try? ExtensionManifest.load(directory: source) else {
             throw InstallError.notAnExtension(source)
         }
@@ -227,37 +232,75 @@ enum ExtensionCatalog {
         }
         guard !built.isEmpty else { throw InstallError.noBuiltCommands(manifest.title) }
 
-        let destination = directory.appendingPathComponent(
-            manifest.name.replacingOccurrences(of: "/", with: "-"), isDirectory: true)
+        let stable = manifest.name.replacingOccurrences(of: "/", with: "-")
+        let destination = directory.appendingPathComponent(stable, isDirectory: true)
+        let staging = directory.appendingPathComponent(
+            ".\(stable).install-\(UUID().uuidString)", isDirectory: true)
         do {
-            if fm.fileExists(atPath: destination.path) { try fm.removeItem(at: destination) }
-            try fm.createDirectory(at: destination, withIntermediateDirectories: true)
+            try fm.createDirectory(at: directory, withIntermediateDirectories: true)
+            try fm.createDirectory(at: staging, withIntermediateDirectories: true)
             try fm.copyItem(
                 at: source.appendingPathComponent("package.json"),
-                to: destination.appendingPathComponent("package.json"))
+                to: staging.appendingPathComponent("package.json"))
             for command in built {
                 let file = "\(command.name).js"
                 try fm.copyItem(
                     at: source.appendingPathComponent(file),
-                    to: destination.appendingPathComponent(file))
+                    to: staging.appendingPathComponent(file))
             }
             let assets = source.appendingPathComponent("assets")
             if fm.fileExists(atPath: assets.path) {
-                try fm.copyItem(at: assets, to: destination.appendingPathComponent("assets"))
+                try fm.copyItem(at: assets, to: staging.appendingPathComponent("assets"))
             }
             let nodeModules = source.appendingPathComponent("node_modules")
             if fm.fileExists(atPath: nodeModules.path) {
                 try fm.copyItem(
-                    at: nodeModules, to: destination.appendingPathComponent("node_modules"))
+                    at: nodeModules, to: staging.appendingPathComponent("node_modules"))
             }
-            try restoreExecutablePermissions(in: destination)
+            try restoreExecutablePermissions(in: staging)
+            _ = try ExtensionManifest.load(directory: staging)
         } catch {
+            try? fm.removeItem(at: staging)
             throw InstallError.copyFailed(error.localizedDescription)
         }
+        return PreparedInstall(staging: staging, destination: destination)
+    }
 
-        // Re-read from the install location so the returned value points at the copy.
+    /// Swaps a staged copy into place atomically, leaving the prior install in place if the swap fails.
+    static func commit(_ prepared: PreparedInstall) throws -> InstalledExtension {
+        let fm = FileManager.default
+        let destination = prepared.destination
+        do {
+            if fm.fileExists(atPath: destination.path) {
+                guard
+                    renamex_np(
+                        prepared.staging.path, destination.path, UInt32(RENAME_SWAP)) == 0
+                else {
+                    throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+                }
+                try? fm.removeItem(at: prepared.staging)
+            } else {
+                try fm.moveItem(at: prepared.staging, to: destination)
+            }
+        } catch {
+            discard(prepared)
+            throw InstallError.copyFailed(error.localizedDescription)
+        }
         let installedManifest = try ExtensionManifest.load(directory: destination)
         return InstalledExtension(manifest: installedManifest, directory: destination)
+    }
+
+    static func discard(_ prepared: PreparedInstall) {
+        try? FileManager.default.removeItem(at: prepared.staging)
+    }
+
+    @discardableResult
+    static func install(
+        from source: URL, in directory: URL = ExtensionCatalog.extensionsDirectory()
+    ) throws -> InstalledExtension {
+        let prepared = try prepare(from: source, in: directory)
+        defer { discard(prepared) }
+        return try commit(prepared)
     }
 
     /// Both paths it owns: nothing else collects the scratch dir, and the dialog promises it goes.

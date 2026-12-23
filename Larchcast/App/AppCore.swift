@@ -996,6 +996,9 @@ final class AppCore {
         track(
             { _ = $0.extensionsShowInLauncher },
             reproject: { $0.extensionCoordinator.applyExtensionsLauncherPresence() })
+        track(
+            { _ = $0.extensionsAutomaticallyUpdate },
+            reproject: { $0.extensionCoordinator.applyAutomaticUpdates() })
         track({ _ = $0.notesFolder }, reproject: { $0.applyNotesFolder() })
         trackChatRoute()
     }

@@ -19,6 +19,8 @@ final class ExtensionMenuBarManager: ExtensionRuntimeDelegate {
     private var idleTask: Task<Void, Never>?
     private var refreshTask: Task<Void, Never>?
 
+    var hasActiveSession: Bool { active != nil }
+
     struct Execution {
         let runtime: ExtensionRuntime
         var stop: () -> Void

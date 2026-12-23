@@ -58,8 +58,8 @@ final class ExtensionLibrary {
         await rescan()
     }
 
-    func checkForUpdates() async {
-        _ = await mainApp.call(.checkForUpdates)
+    func checkForUpdates() async -> [String] {
+        await mainApp.call(.checkForUpdates).failures
     }
 
     func install(from source: URL) async throws {

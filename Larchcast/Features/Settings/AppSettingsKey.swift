@@ -75,6 +75,7 @@ enum AppSettingsKey: String, CaseIterable, Sendable {
     case appleShortcutsEnabled = "appleShortcutsEnabled"
     case extensionsEnabled = "extensionsEnabled"
     case extensionsShowInLauncher = "extensionsShowInLauncher"
+    case extensionsAutomaticallyUpdate = "extensionsAutomaticallyUpdate"
     case extensionPackageManager = "extensionPackageManager"
     case extensionCustomSearchPaths = "extensionCustomSearchPaths"
     case extensionsAIEnabled = "extensionsAIEnabled"

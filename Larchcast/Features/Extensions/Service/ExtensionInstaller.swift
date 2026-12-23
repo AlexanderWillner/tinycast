@@ -39,9 +39,12 @@ struct ExtensionInstaller: Sendable {
 
     @discardableResult
     func install(
-        _ listing: ExtensionListing, onProgress: @Sendable @escaping (Progress) -> Void
+        _ listing: ExtensionListing, onProgress: @Sendable @escaping (Progress) -> Void,
+        commitInstall:
+            @Sendable @escaping (ExtensionCatalog.PreparedInstall) async throws ->
+            InstalledExtension = { try ExtensionCatalog.commit($0) }
     ) async throws -> InstalledExtension {
-        try await inWorkspace(onProgress: onProgress) { workspace in
+        try await inWorkspace(onProgress: onProgress, commitInstall: commitInstall) { workspace in
             onProgress(.downloading)
             return try await preparePrebuilt(from: listing.downloadURL, in: workspace)
         }
@@ -50,9 +53,12 @@ struct ExtensionInstaller: Sendable {
     /// Only the build is copied out; the source and its dependencies go with the workspace.
     @discardableResult
     func install(
-        _ source: ExtensionGitHubSource, onProgress: @Sendable @escaping (Progress) -> Void
+        _ source: ExtensionGitHubSource, onProgress: @Sendable @escaping (Progress) -> Void,
+        commitInstall:
+            @Sendable @escaping (ExtensionCatalog.PreparedInstall) async throws ->
+            InstalledExtension = { try ExtensionCatalog.commit($0) }
     ) async throws -> InstalledExtension {
-        try await inWorkspace(onProgress: onProgress) { workspace in
+        try await inWorkspace(onProgress: onProgress, commitInstall: commitInstall) { workspace in
             onProgress(.downloading)
             let checkout = workspace.appendingPathComponent("source", isDirectory: true)
             try await client.downloadFolder(source, to: checkout)
@@ -65,15 +71,27 @@ struct ExtensionInstaller: Sendable {
 
     /// Copies into place before the workspace goes, so it hands back the install.
     private func inWorkspace(
-        onProgress: (Progress) -> Void, prepare: (URL) async throws -> URL
+        onProgress: (Progress) -> Void,
+        commitInstall:
+            @Sendable @escaping (ExtensionCatalog.PreparedInstall) async throws ->
+            InstalledExtension = { try ExtensionCatalog.commit($0) },
+        prepare: (URL) async throws -> URL
     ) async throws -> InstalledExtension {
         let workspace = ExtensionCleanup.workspace(in: FileManager.default.temporaryDirectory)
         try FileManager.default.createDirectory(at: workspace, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: workspace) }
 
         let prepared = try await prepare(workspace)
-        onProgress(.installing)
-        return try ExtensionCatalog.install(from: prepared)
+        try Task.checkCancellation()
+        let staged = try ExtensionCatalog.prepare(from: prepared)
+        do {
+            onProgress(.installing)
+            try Task.checkCancellation()
+            return try await commitInstall(staged)
+        } catch {
+            ExtensionCatalog.discard(staged)
+            throw error
+        }
     }
 
     // MARK: - Prebuilt
