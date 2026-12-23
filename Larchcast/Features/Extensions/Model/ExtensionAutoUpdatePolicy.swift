@@ -24,4 +24,13 @@ enum ExtensionAutoUpdatePolicy {
         case .busy: 10 * 60
         }
     }
+
+    /// Both manual and automatic replacements are bound to the installation they started from.
+    static func allowsInstall(
+        automatic: Bool, enabled: Bool, autoUpdatesEnabled: Bool, idle: Bool,
+        hasListing: Bool, isInstalled: Bool
+    ) -> Bool {
+        guard enabled, hasListing, isInstalled else { return false }
+        return !automatic || (autoUpdatesEnabled && idle)
+    }
 }

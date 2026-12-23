@@ -16,6 +16,7 @@ enum ExtensionSessionState: Equatable {
 @Observable
 final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     private typealias UpdateFetch = ([ExtensionListing], Bool)
+    private typealias PreparedInstall = @Sendable (URL) async throws -> InstalledExtension
     private enum UpdateLookup: Sendable {
         case found(ExtensionListing)
         case unavailable
@@ -483,19 +484,16 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
                 run.interrupted = true
                 break
             }
-            if automatic, !allowsAutomaticInstall(named: name) {
+            if automatic, !allowsInstall(named: name, automatic: true) {
                 run.interrupted = true
                 break
             }
             guard let listing = updates[name],
                 installed.contains(where: { $0.manifest.name == name })
             else { continue }
-            var installPrepared: (@Sendable (URL) async throws -> InstalledExtension)?
-            if automatic {
-                installPrepared = { [weak self] prepared in
-                    guard let self else { throw CancellationError() }
-                    return try await self.commitAutomaticInstall(prepared, for: name)
-                }
+            let installPrepared: PreparedInstall = { [weak self] prepared in
+                guard let self else { throw CancellationError() }
+                return try await self.commitInstall(prepared, for: name, automatic: automatic)
             }
             do {
                 try await installFromStore(
@@ -512,16 +510,18 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
         return run
     }
 
-    private func allowsAutomaticInstall(named name: String) -> Bool {
-        isEnabled && autoUpdatesEnabled && automaticActivityIdle
-            && updates[name] != nil && installed.contains { $0.manifest.name == name }
+    private func allowsInstall(named name: String, automatic: Bool) -> Bool {
+        ExtensionAutoUpdatePolicy.allowsInstall(
+            automatic: automatic, enabled: isEnabled, autoUpdatesEnabled: autoUpdatesEnabled,
+            idle: automaticActivityIdle, hasListing: updates[name] != nil,
+            isInstalled: installed.contains { $0.manifest.name == name })
     }
 
-    /// Runs on the main actor with the replacement, so no command can slip in between checks.
-    private func commitAutomaticInstall(
-        _ prepared: URL, for name: String
+    /// Runs on the main actor with the replacement, so events cannot slip in between checks.
+    private func commitInstall(
+        _ prepared: URL, for name: String, automatic: Bool
     ) throws -> InstalledExtension {
-        guard allowsAutomaticInstall(named: name) else { throw CancellationError() }
+        guard allowsInstall(named: name, automatic: automatic) else { throw CancellationError() }
         let replacement = try ExtensionCatalog.install(from: prepared)
         if let index = installed.firstIndex(where: { $0.manifest.name == replacement.manifest.name }) {
             installed[index] = replacement

@@ -634,7 +634,8 @@ A lookup that fails is skipped rather than reported, so a flaky network never in
 Updating is a store install of that listing, which replaces only the extension's directory; its
 preferences, storage and icon carry over. The install stages a complete copy beside the destination
 and swaps it in atomically, so a failed or canceled replacement leaves the previous version in
-place. A check superseded by an install or another check updates nothing.
+place. A replacement revalidates that the extension is still installed and tracked immediately
+before the swap. A check superseded by an install or another check updates nothing.
 
 The preference is `extensionsAutomaticallyUpdate`, `extensions.automaticallyUpdate` in settings.json,
 rides settings backups, and belongs to iCloud Sync's other settings when sync is available (the
