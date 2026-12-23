@@ -24,6 +24,7 @@ settings:
     CODE_SIGN_IDENTITY: "-"
     SWIFT_STRICT_CONCURRENCY: complete
     LARCHCAST_BUNDLE_IDENTIFIER: app.larchcast
+    LARCHCAST_RELEASE_CHANNEL: stable
     LARCHCAST_URL_SCHEME: larchcast
     # CloudSync is disabled in this fork: builds carry no iCloud or push entitlements.
     LARCHCAST_ENTITLEMENTS: Larchcast/Larchcast.entitlements

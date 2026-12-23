@@ -66,15 +66,18 @@ extension UpdatesSuite {
         }
 
         @Test(arguments: [
-        (String?.some("app.larchcast"), ReleaseChannel.stable, true),
-        ("app.larchcast.beta", .beta, true),
-        ("app.larchcast.dev", .development, false),
-            (String?.none, .development, false)
+            (String?.some("app.larchcast"), String?.none, ReleaseChannel.stable, true),
+            ("app.larchcast", "stable", .stable, true),
+            ("app.larchcast", "beta", .beta, true),
+            ("app.larchcast", "unknown", .development, false),
+            ("app.larchcast.beta", nil, .development, false),
+            ("app.larchcast.dev", "beta", .development, false),
+            (String?.none, "stable", .development, false)
         ])
         func bundleIdentitySelectsWhetherAndHowTheAppUpdates(
-            _ bundleID: String?, _ expected: ReleaseChannel, _ updates: Bool
+            _ bundleID: String?, _ releaseChannel: String?, _ expected: ReleaseChannel, _ updates: Bool
         ) {
-            let channel = ReleaseChannel(bundleID: bundleID)
+            let channel = ReleaseChannel(bundleID: bundleID, releaseChannel: releaseChannel)
             #expect(channel == expected)
             #expect(channel.updatesItself == updates)
         }

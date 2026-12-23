@@ -37,13 +37,13 @@ extension SnippetsTests {
         let scratch = try ScratchDirectory("snippet-channels")
         let stable = Repository(
             bundleIdentifier: "app.larchcast", applicationSupportRoot: scratch.url)
-        let beta = Repository(
-            bundleIdentifier: "app.larchcast.beta", applicationSupportRoot: scratch.url)
+        let preview = Repository(
+            bundleIdentifier: "app.larchcast.preview", applicationSupportRoot: scratch.url)
         let dev = Repository(
             bundleIdentifier: "app.larchcast.dev", applicationSupportRoot: scratch.url)
         let first = try stable.load()
 
-        #expect(Set([stable.snippetsDirectory, beta.snippetsDirectory, dev.snippetsDirectory]).count == 3)
+        #expect(Set([stable.snippetsDirectory, preview.snippetsDirectory, dev.snippetsDirectory]).count == 3)
         #expect(first.records.isEmpty)
         #expect(first.issues.isEmpty)
         #expect(FileManager.default.fileExists(atPath: stable.snippetsDirectory.path))

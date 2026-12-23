@@ -14,7 +14,7 @@ This fork is distributed outside the Mac App Store. There is no Mac App Store ta
 
 ## What the fork changes
 
-- New identity: product name, source tree, module, targets, tests, bundle IDs (`app.larchcast`, `.app.beta`, `.app.dev`), URL schemes (`larchcast`, `larchcast-dev`) and config paths (`~/.config/larchcast`). The Raycast URL schemes and runtime stay.
+- New identity: product name, source tree, module, targets, tests, bundle IDs (`app.larchcast` for stable and beta, `app.larchcast.dev` for Dev), URL schemes (`larchcast`, `larchcast-dev`) and config paths (`~/.config/larchcast`). The Raycast URL schemes and runtime stay.
 - Tinycast, Raycast, Alfred and Pipcast data stays where it is; nothing is changed or deleted. `Larchcast/Platform/LegacyDataLocations.swift` lists the read-only source locations. Automatic first-launch migration brings over Tinycast, Raycast, Alfred, Pipcast and legacy backup data; a Raycast export or built extensions can still be imported under Backup or Extensions in Settings. macOS permissions and Keychain items must be granted once in Larchcast because they cannot cross bundle IDs.
 - Services that depended on the upstream author's servers are off until the fork owns them: currency conversion and crypto rates, the flight tracker, and iCloud sync/CloudKit. Weather stays on MET Norway with Larchcast's own User-Agent and MET Norway credit (CC BY 4.0).
 - Links and release metadata point to the fork's own site, GitHub repository and release feed. The upstream provisioning profiles and upstream website are not part of this repository.

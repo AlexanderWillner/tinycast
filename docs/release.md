@@ -66,9 +66,11 @@ The Larchcast maintainers are listed in [MAINTAINERS.md](../MAINTAINERS.md) and
 `.github/workflows/release.yml` builds and publishes the release on GitHub Actions.
 Choose **Actions** → **Release** → **Run workflow** and set the channel and version.
 
-- **channel**: `beta` or `stable`. Each builds a distinct app (`Larchcast Beta.app` / `Larchcast.app`)
-  with its own bundle id, alongside the local `Larchcast Dev.app`. A new beta dispatch adds
-  `-beta.N` using the Actions run number. A retry keeps that number. Stable ships the version as-is.
+- **channel**: `beta` or `stable`. Both build the same `Larchcast.app` with bundle id
+  `app.larchcast`; only the `LarchcastReleaseChannel` Info.plist value and prerelease flag differ,
+  so beta and stable share data and permissions while one replaces the other. The local
+  `Larchcast Dev.app` stays separate. A new beta dispatch adds `-beta.N` using the Actions run
+  number. A retry keeps that number. Stable ships the version as-is.
 - **version**: base semver, e.g. `0.2.0`.
 
 Its first step is `Scripts/check-migrations.sh`: a migration that a stable release already shipped
@@ -97,9 +99,10 @@ CloudSync is disabled in the fork: the workflow installs no provisioning profile
 CloudKit schema and passes no iCloud or push entitlements. Builds sign with the fork's Developer ID
 and `Scripts/verify-signature.sh` asserts that no profile or iCloud entitlement is present.
 
-Channel builds override `LARCHCAST_BUNDLE_IDENTIFIER`, not the target-wide `PRODUCT_BUNDLE_IDENTIFIER`.
-The Dictation helper derives its own identifier with a `.dictation` suffix; signature verification
-checks that its bundle and signing identifiers agree and remain distinct from the main app.
+Channel stable and beta both use `app.larchcast`, so a stable build satisfies the same bundle
+identity as the beta. The Dictation helper derives its own identifier with a `.dictation` suffix;
+signature verification checks that its bundle and signing identifiers agree and remain distinct
+from the main app.
 
 ### Automatic macOS fallback
 

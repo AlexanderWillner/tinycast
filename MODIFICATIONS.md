@@ -269,8 +269,8 @@ The complete path list relative to `v0.22.0` is at the end of this file.
   `Larchcast/larchcast.icon`, `Config/Larchcast.xcconfig`, `Tests/LarchcastTests/` and the
   `Larchcast` scheme. The original app icon, menu-bar mark and Settings previews replace the
   upstream artwork; see “Original brand and static website” below.
-- Replaced bundle IDs with `app.larchcast` (stable), `app.larchcast.beta`
-  (beta), `app.larchcast.dev` (Debug/Dev) and the `.dictation` helper suffix. Replaced URL
+- Replaced bundle IDs with `app.larchcast` (stable and beta, selected by
+  `LarchcastReleaseChannel`), `app.larchcast.dev` (Debug/Dev) and the `.dictation` helper suffix. Replaced URL
   schemes with `larchcast` and `larchcast-dev`; the Raycast URL schemes (`raycast`, `com.raycast`)
   and the Raycast runtime remain. Replaced the backup UTI with `app.larchcast.backup` and the
   backup extension with `.larchcast`.

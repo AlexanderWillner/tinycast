@@ -37,6 +37,8 @@
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>LarchcastReleaseChannel</key>
+	<string>$(LARCHCAST_RELEASE_CHANNEL)</string>
 	<key>LarchcastURLScheme</key>
 	<string>$(LARCHCAST_URL_SCHEME)</string>
 	<key>LarchcastUpdatePublicKey</key>

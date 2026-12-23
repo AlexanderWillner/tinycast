@@ -28,9 +28,11 @@ uninstall` and `brew list` keep working unchanged.
 - **The release key is bundled.** `Larchcast/Info.plist` carries `LarchcastUpdatePublicKey`; only a
   zip carrying a valid Ed25519 signature from that key (or from the running copy's designated
   requirement) is installed. A build with an empty, missing or mismatched key fails closed.
-- **A build only ever updates within its own channel.** The channels are separate bundle ids installed
-  side by side; crossing would mean installing a different app. `app.larchcast.dev` never updates
-  at all, and does not advertise the command.
+- **A build only ever updates within its own channel.** Stable and beta share the bundle id
+  `app.larchcast`, app name and data; the `LarchcastReleaseChannel` Info.plist key selects which
+  release stream a build follows. Installing the other channel replaces the app while keeping its
+  settings and permissions. `app.larchcast.dev` is the separate local channel and never updates at
+  all.
 - **Nothing is installed unless every check passes.** Bundle id, version and signature are all checked
   on the expanded copy, and the running app survives any failure untouched.
 - **The swap waits for quit.** A verified update stays staged until Larchcast quits, by Relaunch or
@@ -88,13 +90,13 @@ the header row. It cannot reuse `ExtensionToastPill`, because extension views st
 
 ## Channel and version
 
-`ReleaseChannel` is derived from the bundle id, and nothing else:
+`ReleaseChannel` reads the bundle id and the `LarchcastReleaseChannel` Info.plist key:
 
-| Bundle id                     | Channel        | Takes       |
-| ----------------------------- | -------------- | ----------- |
-| `app.larchcast`      | `.stable`      | releases    |
-| `app.larchcast.beta` | `.beta`        | prereleases |
-| anything else                 | `.development` | nothing     |
+| Bundle id         | `LarchcastReleaseChannel` | Channel        | Takes       |
+| ----------------- | ------------------------- | -------------- | ----------- |
+| `app.larchcast`   | `stable` or absent        | `.stable`      | releases    |
+| `app.larchcast`   | `beta`                    | `.beta`        | prereleases |
+| anything else     | anything                  | `.development` | nothing     |
 
 `AppVersion` parses `MAJOR.MINOR.PATCH` and `MAJOR.MINOR.PATCH-beta.N` with semver precedence: a
 prerelease sorts below the release it leads to, and `beta.10` above `beta.9`. Everything else parses
@@ -144,8 +146,8 @@ One route, whatever the install came from:
 
 1. Stream the zip into `~/Library/Caches/<bundle-id>/Updates/`, with real byte progress and a Cancel
    that actually aborts the transfer, then fetch its `.sig` and check it against the release key.
-2. `ditto -x -k` it into a staging folder, and take whatever `.app` lands there; the bundle is named
-   for its channel, so it is `Larchcast Beta.app` on beta.
+2. `ditto -x -k` it into a staging folder, and take whatever `.app` lands there; both release
+   channels ship `Larchcast.app`.
 3. Check quarantine natively; clear it if somehow present, and refuse the update if it survives.
 4. Verify the bundle id, the version, and that the code signature is valid and proves the bundle is
    ours (through the release key, or through the running copy's own designated requirement), and

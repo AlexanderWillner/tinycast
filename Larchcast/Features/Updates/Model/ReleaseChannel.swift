@@ -1,16 +1,21 @@
 import Foundation
 
-/// Side-by-side apps with their own bundle ids, so a build updates within its own.
+/// Beta and stable share one app identity and data; a build setting chooses the release stream.
 enum ReleaseChannel: Sendable {
     case stable
     case beta
     /// A local build. It has no release stream, and never updates itself.
     case development
 
-    init(bundleID: String?) {
-        switch bundleID {
-        case "app.larchcast": self = .stable
-        case "app.larchcast.beta": self = .beta
+    init(bundleID: String?, releaseChannel: String? = nil) {
+        guard bundleID == "app.larchcast" else {
+            self = .development
+            return
+        }
+        switch releaseChannel {
+        // Released 0.1.0 predates the Info.plist key and is the stable channel.
+        case nil, "stable": self = .stable
+        case "beta": self = .beta
         default: self = .development
         }
     }

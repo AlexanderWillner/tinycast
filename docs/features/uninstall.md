@@ -70,8 +70,8 @@ Two further guards on that rule:
   product, so `allowsBundleIDPrefixMatch` requires three components. `com.adobe` still matches itself.
 - **An installed sibling owns its own artifacts.** If any _other_ installed app's bundle ID is a
   longer match for the same component, that app owns it. Without this, uninstalling
-  `app.larchcast` would also trash `app.larchcast.beta` and `…​.dev`, separate
-  products that merely share a namespace, which is exactly the channel-isolation invariant in reverse.
+  `org.example.product` would also trash `org.example.product.pro`, a separate product that merely
+  shares a namespace, which is exactly the channel-isolation invariant in reverse.
 
 **`groupContainer`**: strips a leading `group.` and/or a 10-character Team ID (uppercase
 alphanumerics only, which is what stops an arbitrary `something.com.foo.Bar` being read as a

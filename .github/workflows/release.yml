@@ -53,10 +53,10 @@ jobs:
             echo "::error::Expected a base version such as 0.2.0"
             exit 1
           fi
-          # Each channel is a distinct side-by-side app with its own name, bundle id and cask.
+          # Beta and stable share one app identity, data and permissions.
           case "$CHANNEL" in
-            beta)   SUFFIX="-beta.${GITHUB_RUN_NUMBER}";  DISPLAY="Larchcast Beta";  BUNDLE="app.larchcast.beta";  CASK="larchcast@beta";  PRERELEASE=true ;;
-            stable) SUFFIX="";                            DISPLAY="Larchcast";       BUNDLE="app.larchcast";       CASK="larchcast";       PRERELEASE=false ;;
+            beta)   SUFFIX="-beta.${GITHUB_RUN_NUMBER}";  DISPLAY="Larchcast";  BUNDLE="app.larchcast";  CASK="larchcast@beta";  PRERELEASE=true ;;
+            stable) SUFFIX="";                            DISPLAY="Larchcast";  BUNDLE="app.larchcast";  CASK="larchcast";       PRERELEASE=false ;;
             *) echo "::error::Unknown release channel"; exit 1 ;;
           esac
           FULL="${BASE_VERSION}${SUFFIX}"
@@ -94,6 +94,7 @@ jobs:
           VERSION: ${{ steps.meta.outputs.full_version }}
           DISPLAY_NAME: ${{ steps.meta.outputs.display_name }}
           BUNDLE_ID: ${{ steps.meta.outputs.bundle_id }}
+          CHANNEL: ${{ github.event.inputs.channel }}
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
           xcodebuild -project Larchcast.xcodeproj -scheme Larchcast -configuration Release \
@@ -102,6 +103,7 @@ jobs:
             CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$SIGNING_IDENTITY" \
             OTHER_CODE_SIGN_FLAGS="--timestamp" \
             PRODUCT_NAME="$DISPLAY_NAME" LARCHCAST_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
+            LARCHCAST_RELEASE_CHANNEL="$CHANNEL" \
             MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             build
 

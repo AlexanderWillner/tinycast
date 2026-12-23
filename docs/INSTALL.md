@@ -22,7 +22,7 @@ are:
 brew tap larchcast/larchcast
 brew install --cask larchcast
 
-# Beta (side by side with stable)
+# Beta (same app identity and data as stable; replaces it)
 brew install --cask larchcast@beta
 ```
 
