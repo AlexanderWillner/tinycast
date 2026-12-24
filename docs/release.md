@@ -153,8 +153,11 @@ The fork's release notes script writes only the GitHub release body; it has no D
 
 ### Homebrew casks
 
-The fork's casks are named `larchcast` and `larchcast@beta` in its release metadata. They are not
-published in upstream `homebrew/cask`; the fork's own tap `larchcast/homebrew-larchcast` and cask
-setup are separate release work, and no cask is published yet. The install commands and user-facing
-steps are in [install.md](INSTALL.md). Releases publish the signed DMG, updater ZIP, signature and the
-AGPL source archive described in [provenance.md](PROVENANCE.md).
+The fork's casks are named `larchcast` (stable) and, once a beta release is published,
+`larchcast@beta`. They are not published in upstream `homebrew/cask`. The fork's own tap is
+[larchcast/homebrew-larchcast](https://github.com/larchcast/homebrew-larchcast); its `larchcast`
+cask currently points at 0.1.0. Homebrew 6 and later require `brew trust larchcast/larchcast` after
+tapping before the cask is loaded. Each stable release must update `Casks/larchcast.rb` in the tap
+with the new DMG `version` and `sha256`; the beta cask follows the first published beta. Releases
+publish the signed DMG, updater ZIP, signature and the AGPL source archive described in
+provenance.md.
