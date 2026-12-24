@@ -308,6 +308,18 @@ extension QuickActionsSuite {
                 ])
         }
 
+        @Test func providerRefusalFailsInsteadOfBecomingText() async {
+            var deltas: [String] = []
+            let error = await #expect(throws: AIProviderError.self) {
+                _ = try await QuickActionRunner.run(
+                    .builtIn(.fixGrammar), selection: "hi", using: RefusingProvider(),
+                    instructionOverride: nil
+                ) { deltas.append($0) }
+            }
+            #expect(error == .responseFailed("Cannot help"))
+            #expect(deltas.isEmpty)
+        }
+
         // MARK: - Custom actions
 
         static let snarky = CustomQuickAction(name: "Make Snarky", instructions: "Add bite.")
@@ -448,53 +460,54 @@ extension QuickActionsSuite {
             #expect(store.actions.isEmpty)
         }
 
-    @Test func customActionsResolveTheirPlaceholders() {
-        let utc = TimeZone(identifier: "UTC")!
-        let context = SnippetTemplateEngine.ExpansionContext(
-            clipboardHistory: ["copied words", "older words"], selection: "selected secret",
-            now: Date(timeIntervalSince1970: 0), calendar: Calendar(identifier: .gregorian),
-            locale: Locale(identifier: "en_US_POSIX"), timeZone: utc)
-        func resolved(_ instructions: String, _ values: [String: String] = [:]) -> String? {
-            let record = CustomQuickAction(name: "Template", instructions: instructions)
-            guard case .ready(let action) = QuickActionTemplate.resolve(
-                record, context: context, values: values)
-            else { return nil }
-            #expect(action.id == record.id)
-            return action.instructions
+        @Test func customActionsResolveTheirPlaceholders() {
+            let utc = TimeZone(identifier: "UTC")!
+            let context = SnippetTemplateEngine.ExpansionContext(
+                clipboardHistory: ["copied words", "older words"], selection: "selected secret",
+                now: Date(timeIntervalSince1970: 0), calendar: Calendar(identifier: .gregorian),
+                locale: Locale(identifier: "en_US_POSIX"), timeZone: utc)
+            func resolved(_ instructions: String, _ values: [String: String] = [:]) -> String? {
+                let record = CustomQuickAction(name: "Template", instructions: instructions)
+                guard
+                    case .ready(let action) = QuickActionTemplate.resolve(
+                        record, context: context, values: values)
+                else { return nil }
+                #expect(action.id == record.id)
+                return action.instructions
+            }
+
+            #expect(resolved("Plain words, no tokens.") == "Plain words, no tokens.")
+            #expect(resolved("Answer using {clipboard}.") == "Answer using copied words.")
+            #expect(resolved("Compare {clipboard offset=1}.") == "Compare older words.")
+            #expect(resolved("Dated {date format=\"yyyy-MM-dd\"}.") == "Dated 1970-01-01.")
+            let selection = resolved("Translate {selection} into French.")
+            #expect(
+                selection
+                    == "Translate \(QuickActionTemplate.selectionReference) into French.")
+            #expect(selection?.contains("selected secret") == false)
+
+            let toned = "Rewrite in a {argument name=\"Tone\" options=\"formal, casual\"} tone."
+            #expect(resolved(toned) == nil)
+            #expect(resolved(toned, ["Tone": "casual"]) == "Rewrite in a casual tone.")
+            #expect(
+                resolved("Reply in {argument name=\"Language\" default=\"English\"}.")
+                    == "Reply in English.")
+
+            let declared = QuickActionTemplate.arguments(
+                in: CustomQuickAction(name: "Template", instructions: toned + " {argument}"))
+            #expect(declared.map(\.name) == ["Tone", "Argument"])
+            #expect(declared.first?.options == ["formal", "casual"])
         }
 
-        #expect(resolved("Plain words, no tokens.") == "Plain words, no tokens.")
-        #expect(resolved("Answer using {clipboard}.") == "Answer using copied words.")
-        #expect(resolved("Compare {clipboard offset=1}.") == "Compare older words.")
-        #expect(resolved("Dated {date format=\"yyyy-MM-dd\"}.") == "Dated 1970-01-01.")
-        let selection = resolved("Translate {selection} into French.")
-        #expect(
-            selection
-                == "Translate \(QuickActionTemplate.selectionReference) into French.")
-        #expect(selection?.contains("selected secret") == false)
-
-        let toned = "Rewrite in a {argument name=\"Tone\" options=\"formal, casual\"} tone."
-        #expect(resolved(toned) == nil)
-        #expect(resolved(toned, ["Tone": "casual"]) == "Rewrite in a casual tone.")
-        #expect(
-            resolved("Reply in {argument name=\"Language\" default=\"English\"}.")
-                == "Reply in English.")
-
-        let declared = QuickActionTemplate.arguments(
-            in: CustomQuickAction(name: "Template", instructions: toned + " {argument}"))
-        #expect(declared.map(\.name) == ["Tone", "Argument"])
-        #expect(declared.first?.options == ["formal", "casual"])
-    }
-
-    @Test func aResultContinuesAsItsOwnRequest() {
-        let custom = CustomQuickAction(name: "Formal", instructions: "Make it formal.")
-        #expect(
-            QuickActionPrompt.chatPrompt(for: .custom(custom), selection: "hey")
-                == "Make it formal.\n\nhey")
-        let shipped = QuickActionPrompt.chatPrompt(for: .rewrite, selection: "hey")
-        #expect(shipped.hasPrefix(QuickAction.rewrite.title) && shipped.hasSuffix("\n\nhey"))
-        #expect(!shipped.contains(QuickActionPrompt.boundary))
-    }
+        @Test func aResultContinuesAsItsOwnRequest() {
+            let custom = CustomQuickAction(name: "Formal", instructions: "Make it formal.")
+            #expect(
+                QuickActionPrompt.chatPrompt(for: .custom(custom), selection: "hey")
+                    == "Make it formal.\n\nhey")
+            let shipped = QuickActionPrompt.chatPrompt(for: .rewrite, selection: "hey")
+            #expect(shipped.hasPrefix(QuickAction.rewrite.title) && shipped.hasSuffix("\n\nhey"))
+            #expect(!shipped.contains(QuickActionPrompt.boundary))
+        }
 
         // MARK: - Helpers
 
@@ -511,6 +524,16 @@ extension QuickActionsSuite {
             store.setModelOverride(Self.api, for: Self.snark)
             store.setModelOverride(.codex(model: "gpt", effort: nil), for: .translate)
             return store
+        }
+    }
+}
+
+private struct RefusingProvider: AIProvider {
+    func stream(_ request: AIRequest) -> AIProviderStream {
+        AsyncThrowingStream { continuation in
+            continuation.yield(.refusal("Cannot help"))
+            continuation.yield(.finished)
+            continuation.finish()
         }
     }
 }

@@ -85,15 +85,17 @@ final class ExtensionAIGate: ExtensionAIHost {
                 var text = ""
                 for try await event in provider.stream(request) {
                     try Task.checkCancellation()
-                    let delta: String
                     switch event {
-                    case .text(let text), .refusal(let text): delta = text
-                    default: continue
+                    case .text(let delta):
+                        guard !delta.isEmpty else { continue }
+                        answered = true
+                        text += delta
+                        progress(ExtensionRuntime.jsonString(from: delta))
+                    case .refusal(let message):
+                        throw AIProviderError.responseFailed(message)
+                    default:
+                        continue
                     }
-                    guard !delta.isEmpty else { continue }
-                    answered = true
-                    text += delta
-                    progress(ExtensionRuntime.jsonString(from: delta))
                 }
                 try Task.checkCancellation()
                 return text
