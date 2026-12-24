@@ -540,7 +540,8 @@ extension DictationSuite {
             await finish.value
 
             #expect(recording.output.askedAI.isEmpty)
-            #expect(recording.output.copies == ["Hello"])
+            #expect(recording.output.copies.isEmpty)
+            #expect(recording.output.recovered == ["Hello"])
             #expect(
                 recording.output.messages
                     == ["Couldn't transcribe the rest. Recognized text was copied to the clipboard."])
@@ -630,7 +631,8 @@ extension DictationSuite {
                     injector: injector, audioDucker: output, capture: capture, cues: sounds, panel: panel,
                     transcribe: { _, _, _ in try await transcriber.request() },
                     cleanUp: cleanup,
-                    currentTarget: { nil }, copyText: { output.copies.append($0) }, wait: clock.suspend,
+                    currentTarget: { nil }, copyText: { output.copies.append($0) },
+                    recoverText: { output.recovered.append($0) }, wait: clock.suspend,
                     confirmEnable: { false }, showMessage: { message, _ in output.messages.append(message) },
                     askAI: { output.askedAI.append($0) })
             }
@@ -712,6 +714,7 @@ extension DictationSuite {
 
             var audio: [Audio] = []
             var copies: [String] = []
+            var recovered: [String] = []
             var messages: [String] = []
             var askedAI: [String] = []
 

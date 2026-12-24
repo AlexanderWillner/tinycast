@@ -27,8 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - AI cleanup no longer runs while Insert while recording is enabled, and falls back to the raw
-  transcript when a cleanup response is cut off or refused, or the final transcription fails after
-  live preview.
+  transcript when a cleanup response is cut off, filtered or refused, or the final transcription
+  fails after live preview.
 - Debug builds do not consume the release updater's one-time install report, and `settings.json`
   imports cannot enable dictation cleanup.
 - A streamed AI Chat refusal stays visible as a failed reply and is not sent back as assistant

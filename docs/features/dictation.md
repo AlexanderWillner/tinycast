@@ -47,7 +47,9 @@ compilation of its 2-bit weights; Ultra's encoder and both variants' decoder/joi
   Medium also tightens wording; both keep the speaker's language and formatting, return only the
   cleaned text, and stream into the panel preview. A failed, refused or truncated cleanup falls back
   to the raw transcript with a message. A failed final tail keeps recognized preview text; with Ask
-  AI it goes to the clipboard instead of submitting automatically. Apple Intelligence cleanup omits
+  AI it is placed on the clipboard with Larchcast's internal marker, excluded from Clipboard History
+  and sync, instead of submitting automatically. Incomplete provider outcomes, including filter and
+  refusal stop reasons, fall back to raw text. Apple Intelligence cleanup omits
   `maximumResponseTokens` because that route ends at a cap without throwing.
 - Carbon or the shared modifier monitor reports release to stop a held recording. Return finishes,
   Escape cancels. Opening a shortcut recorder cancels a held recording before pausing its shortcuts.

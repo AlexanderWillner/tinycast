@@ -182,7 +182,9 @@ struct AIStreamDecoder: Sendable {
             }
             for fragment in choice.delta?.toolCalls ?? [] { try absorb(fragment) }
             if choice.finishReason == "tool_calls" { events.append(contentsOf: flushToolCalls()) }
-            if choice.finishReason == "length" || choice.finishReason == "max_tokens" {
+            if choice.finishReason == "length" || choice.finishReason == "max_tokens"
+                || choice.finishReason == "content_filter"
+            {
                 events.append(.truncated)
             }
         }
@@ -287,7 +289,11 @@ struct AIStreamDecoder: Sendable {
             return [.usage(usage)]
         case "message_delta":
             var events: [AIStreamEvent] = []
-            if event.delta?.stopReason == "max_tokens" { events.append(.truncated) }
+            if let reason = event.delta?.stopReason,
+                ["max_tokens", "refusal", "model_context_window_exceeded"].contains(reason)
+            {
+                events.append(.truncated)
+            }
             usage.outputTokens = event.usage?.outputTokens ?? usage.outputTokens
             events.append(.usage(usage))
             // The calls are complete here, and `message_stop` may never arrive on a tool turn.

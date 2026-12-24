@@ -25,6 +25,7 @@ final class DictationCoordinator {
     private let cleanUp: CleanUp
     private let currentTarget: @MainActor () -> InjectionTarget?
     private let copyText: @MainActor (String) -> Void
+    private let recoverText: @MainActor (String) -> Void
     private let wait: @MainActor (Duration) async throws -> Void
     private let showMessage: (String, DialogTone) -> Void
     private let confirmEnable: () async -> Bool
@@ -61,6 +62,7 @@ final class DictationCoordinator {
         cleanUp: @escaping CleanUp = { text, _, _ in text },
         currentTarget: @escaping @MainActor () -> InjectionTarget? = InjectionTarget.current,
         copyText: @escaping @MainActor (String) -> Void = { _ = Paster.copyPlainText($0) },
+        recoverText: @escaping @MainActor (String) -> Void = { Paster.copyString($0) },
         wait: @escaping @MainActor (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
         confirmEnable: @escaping () async -> Bool,
         showMessage: @escaping (String, DialogTone) -> Void,
@@ -78,6 +80,7 @@ final class DictationCoordinator {
         self.cleanUp = cleanUp
         self.currentTarget = currentTarget
         self.copyText = copyText
+        self.recoverText = recoverText
         self.wait = wait
         self.confirmEnable = confirmEnable
         self.showMessage = showMessage
@@ -284,7 +287,7 @@ final class DictationCoordinator {
                     guard token == current else { return }
                     let recovered = liveText.trimmingCharacters(in: .whitespacesAndNewlines)
                     if destination == .askAI, !recovered.isEmpty {
-                        copyText(recovered)
+                        recoverText(recovered)
                         reset(cancelTranscription: false)
                         showMessage(
                             String(
