@@ -398,6 +398,27 @@ extension DictationSuite {
             #expect(recording.output.messages == ["Couldn't clean up the dictation: Nope"])
         }
 
+        @Test func liveInsertionStillCopiesTheAssembledTextWithPasteAndCopy() async throws {
+            let recording = try Recording(destination: .both)
+            defer { recording.shutdown() }
+            recording.settings.dictationLiveInsertion = true
+            recording.capture.stageLiveChunk()
+
+            recording.coordinator.pressed()
+            let start = try #require(recording.coordinator.startTask)
+            await start.value
+            let poll = try await recording.clock.next()
+            poll.release()
+            try await recording.nextTranscript().finish("Spoken words")
+            _ = try await recording.clock.next()
+            recording.coordinator.accept()
+            let finish = try #require(recording.coordinator.transcriptionTask)
+            await finish.value
+            await recording.queue.drain()
+
+            #expect(recording.output.copies == ["Spoken words"])
+        }
+
         @Test func livePreviewShowsChunksWithoutPastingUntilFinish() async throws {
             let recording = try Recording()
             defer { recording.shutdown() }

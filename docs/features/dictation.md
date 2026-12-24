@@ -101,9 +101,10 @@ compilation of its 2-bit weights; Ultra's encoder and both variants' decoder/joi
   they finish and updates the panel without pasting; every destination can preview. Live insertion
   is also off by default and pastes each chunk through `TextInjector` in order when the destination
   pastes and the field is not copy-only; finishing lets queued chunks land, then transcribes only
-  the remainder. The live loop starts when either preview or a pasting live insertion is active. A
-  cancelled chunk keeps its audio behind for that final pass, and a copy destination receives the
-  assembled text. Chunk cuts fall near a quiet passage, like long recordings do.
+  the remainder. Preview and live insertion choices apply from the next dictation, not mid-session.
+  The live loop starts when either preview or a pasting live insertion is active. A cancelled chunk
+  keeps its audio behind for that final pass, and a copy destination receives the assembled text.
+  Chunk cuts fall near a quiet passage, like long recordings do.
 - Every flush re-transcribes from a pause-anchored overlap start and drops the repeated head
   word-wise, tolerating fragment words and case or punctuation variants, so word splits at
   chunk cuts rarely duplicate. When the app exposes no caret, spacing and casing fall back to the

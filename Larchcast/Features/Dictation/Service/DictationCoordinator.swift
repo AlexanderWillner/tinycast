@@ -280,8 +280,14 @@ final class DictationCoordinator {
                         adaptCapitalization: settings.dictationAdaptsCapitalization)
                 } catch {
                     guard token == current else { return }
-                    reset(cancelTranscription: false)
                     showMessage(error.localizedDescription, .danger)
+                    if livePasted {
+                        await finish(
+                            assembled: liveText, tail: "", destination: destination,
+                            target: target, token: current)
+                    } else {
+                        reset(cancelTranscription: false)
+                    }
                     return
                 }
             }
