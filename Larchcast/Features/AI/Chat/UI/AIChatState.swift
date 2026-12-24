@@ -24,6 +24,7 @@ final class AIChatState {
     /// Deltas buffered between flushes, so the transcript re-renders per cadence, not per token.
     @ObservationIgnored private var pendingText = ""
     @ObservationIgnored private var pendingReasoning = ""
+    @ObservationIgnored private var receivedRefusal = false
     /// When the reply's latest stretch of thinking began, so its fold can say for how long.
     @ObservationIgnored private var reasoningStartedAt: Date?
     /// Told when a reply ends whole, which is when a chat has something to be named by.
@@ -122,6 +123,7 @@ final class AIChatState {
         history.save(session)
 
         replyGeneration += 1
+        receivedRefusal = false
         let generation = replyGeneration
         replyTask = Task { [weak self, provider] in
             do {
@@ -135,7 +137,9 @@ final class AIChatState {
                     self.isStreaming
                 else { return }
                 self.finishLast(
-                    state: .failed, fallback: String(localized: "The response ended unexpectedly."))
+                    state: .failed,
+                    fallback: self.receivedRefusal
+                        ? "" : String(localized: "The response ended unexpectedly."))
             } catch {
                 guard let self, !Task.isCancelled, self.replyGeneration == generation,
                     self.isStreaming
@@ -251,12 +255,11 @@ final class AIChatState {
 
     private func receive(_ event: AIStreamEvent) {
         switch event {
-        case .text(let text), .refusal(let text):
-            guard let last = session.messages.last, last.role == .assistant else { return }
-            if isThinking { isThinking = false }
-            // Buffered in order: thinking before this text must land before it, not after.
-            if !pendingReasoning.isEmpty { flushPendingText() }
-            queueDelta(text)
+        case .refusal(let text):
+            receivedRefusal = true
+            appendAnswerText(text)
+        case .text(let text):
+            appendAnswerText(text)
         case .thinking:
             isThinking = true
         case .reasoning(let text):
@@ -303,8 +306,18 @@ final class AIChatState {
             message.usage = usage
             session.replaceLast(with: message)
         case .finished:
-            finishLast(state: .complete, fallback: String(localized: "No response"))
+            finishLast(
+                state: receivedRefusal ? .failed : .complete,
+                fallback: receivedRefusal ? "" : String(localized: "No response"))
         }
+    }
+
+    private func appendAnswerText(_ text: String) {
+        guard let last = session.messages.last, last.role == .assistant else { return }
+        if isThinking { isThinking = false }
+        // Buffered in order: thinking before this text must land before it, not after.
+        if !pendingReasoning.isEmpty { flushPendingText() }
+        queueDelta(text)
     }
 
     /// A due leading flush keeps the first token instant; the trailing task coalesces the rest.
@@ -357,7 +370,7 @@ final class AIChatState {
         discardPendingText()
         guard var message = session.messages.last, message.role == .assistant else { return }
         if state == .failed, !message.text.isEmpty {
-            message.text += "\n\n\(fallback)"
+            if !fallback.isEmpty { message.text += "\n\n\(fallback)" }
         } else if message.text.isEmpty {
             message.text = fallback
         }
@@ -370,6 +383,7 @@ final class AIChatState {
         history.save(session)
         isStreaming = false
         isThinking = false
+        receivedRefusal = false
         replyTask = nil
         if state == .complete { onReplyFinished?(self) }
     }

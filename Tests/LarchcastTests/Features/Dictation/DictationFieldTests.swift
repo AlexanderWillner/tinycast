@@ -419,6 +419,37 @@ extension DictationSuite {
             #expect(recording.output.copies == ["Spoken words"])
         }
 
+        @Test func tailFailureWithLiveInsertionCopiesPastedText() async throws {
+            let recording = try Recording(destination: .both)
+            defer { recording.shutdown() }
+            recording.settings.dictationLiveInsertion = true
+            recording.settings.dictationCleanup = .light
+            recording.capture.stageLiveChunk()
+            recording.capture.stopSamples = [Float](repeating: 0.5, count: 50_000)
+
+            recording.coordinator.pressed()
+            let start = try #require(recording.coordinator.startTask)
+            await start.value
+            let poll = try await recording.clock.next()
+            poll.release()
+            try await recording.nextTranscript().finish("Hello")
+            _ = try await recording.clock.next()
+
+            recording.coordinator.accept()
+            let finish = try #require(recording.coordinator.transcriptionTask)
+            try await recording.nextTranscript().fail(TranscriptionFailure())
+            await finish.value
+            await recording.queue.drain()
+
+            #expect(recording.output.copies == ["Hello"])
+            #expect(
+                recording.output.messages
+                    == [
+                        "Speech could not be transcribed.",
+                        "Couldn't paste some dictation into this app"
+                    ])
+        }
+
         @Test func liveInsertionOnSkipsCleanupEvenBeforeAChunkPastes() async throws {
             let recording = try Recording(aiEnabled: true) { _, _, _ in "SHOULD NOT RUN" }
             defer { recording.shutdown() }

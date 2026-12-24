@@ -643,7 +643,8 @@ and the Actions menu's own chords, and dies with the window.
   is rebound or torn down; a queued transcript cannot land in another chat or a closed editor.
 
 `AIChatState` turns provider-neutral stream events into one live assistant message. Thinking state is
-shown without entering the transcript, partial text is preserved on failure, cancellation invalidates
+shown without entering the transcript, partial text is preserved on failure, a streamed provider
+refusal stays visible as a failed reply and never replayed as context, cancellation invalidates
 the active generation, and only completed assistant messages become context for the next request.
 Assistant replies render Markdown and LaTeX math; user messages remain literal. A reply keeps streaming while the
 palette is hidden, the window is closed or showing another chat (the state is `AppCore`'s, not the
