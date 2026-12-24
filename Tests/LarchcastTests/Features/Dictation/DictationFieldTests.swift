@@ -419,6 +419,79 @@ extension DictationSuite {
             #expect(recording.output.copies == ["Spoken words"])
         }
 
+        @Test func liveInsertionOnSkipsCleanupEvenBeforeAChunkPastes() async throws {
+            let recording = try Recording(aiEnabled: true) { _, _, _ in "SHOULD NOT RUN" }
+            defer { recording.shutdown() }
+            recording.settings.dictationCleanup = .light
+            recording.settings.dictationLiveInsertion = true
+
+            recording.coordinator.pressed()
+            let start = try #require(recording.coordinator.startTask)
+            await start.value
+            recording.coordinator.accept()
+            try await recording.finishTranscript("Raw words")
+
+            #expect(recording.output.copies == ["Raw words"])
+            #expect(recording.output.messages.isEmpty)
+        }
+
+        @Test func livePreviewCopiesTailWithSpacing() async throws {
+            let recording = try Recording()
+            defer { recording.shutdown() }
+            recording.settings.dictationLivePreview = true
+            recording.capture.stageLiveChunk()
+            recording.capture.stopSamples = [Float](repeating: 0.5, count: 50_000)
+
+            recording.coordinator.pressed()
+            let start = try #require(recording.coordinator.startTask)
+            await start.value
+            let poll = try await recording.clock.next()
+            poll.release()
+            try await recording.nextTranscript().finish("Hello")
+            _ = try await recording.clock.next()
+            #expect(recording.panel.state.preview == "Hello")
+
+            recording.coordinator.accept()
+            let finish = try #require(recording.coordinator.transcriptionTask)
+            try await recording.nextTranscript().finish("world")
+            await finish.value
+            await recording.queue.drain()
+
+            #expect(recording.output.copies == ["Hello world"])
+        }
+
+        @Test func tailFailurePreservesPreviewWithoutCleanup() async throws {
+            let recording = try Recording(aiEnabled: true) { _, _, _ in "SHOULD NOT RUN" }
+            defer { recording.shutdown() }
+            recording.settings.dictationLivePreview = true
+            recording.settings.dictationCleanup = .light
+            recording.capture.stageLiveChunk()
+            recording.capture.stopSamples = [Float](repeating: 0.5, count: 50_000)
+
+            recording.coordinator.pressed()
+            let start = try #require(recording.coordinator.startTask)
+            await start.value
+            let poll = try await recording.clock.next()
+            poll.release()
+            try await recording.nextTranscript().finish("Hello")
+            _ = try await recording.clock.next()
+            #expect(recording.panel.state.preview == "Hello")
+
+            recording.coordinator.accept()
+            let finish = try #require(recording.coordinator.transcriptionTask)
+            try await recording.nextTranscript().fail(TranscriptionFailure())
+            await finish.value
+            await recording.queue.drain()
+
+            #expect(recording.output.copies == ["Hello"])
+            #expect(recording.output.messages == ["Speech could not be transcribed."])
+            #expect(recording.panel.state.preview.isEmpty)
+        }
+
+        private struct TranscriptionFailure: LocalizedError {
+            var errorDescription: String? { "Speech could not be transcribed." }
+        }
+
         @Test func livePreviewShowsChunksWithoutPastingUntilFinish() async throws {
             let recording = try Recording()
             defer { recording.shutdown() }
@@ -496,7 +569,7 @@ extension DictationSuite {
                     hotKeys: HotKeyManager(defaults: prefs.defaults, center: FakeHotKeyCenter()),
                     models: models,
                     injector: injector, audioDucker: output, capture: capture, cues: sounds, panel: panel,
-                    transcribe: { _, _, _ in await transcriber.request() },
+                    transcribe: { _, _, _ in try await transcriber.request() },
                     cleanUp: cleanup,
                     currentTarget: { nil }, copyText: { output.copies.append($0) }, wait: clock.suspend,
                     confirmEnable: { false }, showMessage: { message, _ in output.messages.append(message) },
@@ -547,13 +620,14 @@ extension DictationSuite {
             var isBluetooth = false
             private(set) var isRecording = false
             private(set) var stopCount = 0
+            var stopSamples = [Float](repeating: 0, count: 1_600)
             private var liveSamples: [Float] = []
 
             func start(microphoneID: String?) async throws { isRecording = true }
             func stop() async -> [Float] {
                 isRecording = false
                 stopCount += 1
-                return [Float](repeating: 0, count: 1_600)
+                return stopSamples
             }
 
             func snapshot() -> [Float] { liveSamples }
@@ -605,9 +679,9 @@ extension DictationSuite {
 
             init(requests: AsyncStream<Transcript>.Continuation) { self.requests = requests }
 
-            func request() async -> String {
+            func request() async throws -> String {
                 guard !closed else { return "" }
-                return await withCheckedContinuation { response in
+                return try await withCheckedThrowingContinuation { response in
                     let request = Transcript(response)
                     pending = request
                     requests.yield(request)
@@ -623,14 +697,20 @@ extension DictationSuite {
 
         @MainActor
         private final class Transcript {
-            private var response: CheckedContinuation<String, Never>?
+            private var response: CheckedContinuation<String, any Error>?
 
-            init(_ response: CheckedContinuation<String, Never>) { self.response = response }
+            init(_ response: CheckedContinuation<String, any Error>) { self.response = response }
 
             func finish(_ text: String) {
                 let response = self.response
                 self.response = nil
                 response?.resume(returning: text)
+            }
+
+            func fail(_ error: any Error) {
+                let response = self.response
+                self.response = nil
+                response?.resume(throwing: error)
             }
         }
 

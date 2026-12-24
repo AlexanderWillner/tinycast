@@ -135,6 +135,16 @@ extension UpdatesSuite {
             #expect(store.update?.version == AppVersion("1.1.0"))
         }
 
+        @Test func aDevelopmentBuildDoesNotConsumeTheReleaseInstallReport() throws {
+            let scenario = try Scenario()
+            let installed = try #require(AppVersion("1.1.0"))
+            scenario.store().recordInstall(of: installed)
+
+            let development = scenario.store(channel: .development, running: installed)
+            #expect(development.takeInstallReport() == nil)
+            #expect(scenario.store(running: installed).takeInstallReport() == .installed(installed))
+        }
+
         @Test(arguments: [
             ("1.1.0", InstallOutcome.installed),
             ("1.0.0", .notInstalled),
@@ -196,9 +206,11 @@ extension UpdatesSuite {
                 file = scratch.url.appending(path: "update-check.json")
             }
 
-            func store(running: AppVersion? = AppVersion("1.0.0")) -> UpdateCheckStore {
+            func store(
+                channel: ReleaseChannel = .stable, running: AppVersion? = AppVersion("1.0.0")
+            ) -> UpdateCheckStore {
                 UpdateCheckStore(
-                    channel: .stable, runningVersion: running, fileURL: file,
+                    channel: channel, runningVersion: running, fileURL: file,
                     fetch: { [fetches] in await fetches.fetch() },
                     wait: { [waits] delay, tolerance in
                         try Task.checkCancellation()

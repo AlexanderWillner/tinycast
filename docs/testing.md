@@ -478,9 +478,10 @@ There is no UI test suite, so this is it. Run the core sweep for any change that
 run the scoped section for whatever feature you touched. Budget about five minutes plus three per
 section.
 
-Run against the **Debug build** (`Larchcast Dev.app`, `app.larchcast`). It shares prefs, caches,
-TCC grants and the login item with installed copies, so quit the installed app first and expect
-the sweep to change its live state.
+Run against the **Debug build** (`Larchcast Dev.app`, `app.larchcast`). It shares prefs, caches and
+the login item with installed copies, so quit the installed app first and expect the sweep to
+change its live state. TCC grants follow the signing identity, so grant Accessibility and other
+permissions to the Debug build explicitly; an installed release's grants do not carry over.
 
 ### Core
 
@@ -1180,7 +1181,9 @@ steps return only when Larchcast has its own container and profile.
 ### Clean install
 
 The realistic storage failure is a store that crashes on an absent file rather than starting empty.
-Wipe the app's shared state and check that path directly:
+These commands permanently remove the installed app's Application Support, caches and preferences,
+including notes and snippets. Back up those paths first or use a disposable macOS account, then
+restore the backup after the test. Wipe the app's shared state and check that path directly:
 
 ```sh
 rm -rf ~/Library/Caches/app.larchcast

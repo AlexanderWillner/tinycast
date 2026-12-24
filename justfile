@@ -44,11 +44,24 @@ e2e: project
         -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath build/DerivedData \
         -parallel-testing-enabled NO test
 
-# Debug and release share app.larchcast, so only one can run at a time.
+# Quit running apps normally, then bound the wait before launching Debug.
 _stop:
-    @pkill -x "Larchcast Dev" 2>/dev/null || true
-    @pkill -x "Larchcast" 2>/dev/null || true
-    @while pgrep -x "Larchcast Dev" >/dev/null || pgrep -x "Larchcast" >/dev/null; do sleep 0.1; done
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if pgrep -x "Larchcast" >/dev/null; then
+        osascript -e 'tell application "Larchcast" to quit' >/dev/null 2>&1 || true
+    fi
+    if pgrep -x "Larchcast Dev" >/dev/null; then
+        osascript -e 'tell application "Larchcast Dev" to quit' >/dev/null 2>&1 || true
+    fi
+    for _ in {1..150}; do
+        if ! pgrep -x "Larchcast Dev" >/dev/null && ! pgrep -x "Larchcast" >/dev/null; then
+            exit 0
+        fi
+        sleep 0.1
+    done
+    echo "Larchcast did not quit within 15 seconds; quit it before running just run." >&2
+    exit 1
 
 # Lint Swift, settings search, localizations and migrations
 lint:

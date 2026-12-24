@@ -24,8 +24,9 @@ any `.application` entry; it opens the `.uninstall` palette sub-screen scoped to
 - **Discovery never waits on sizing.** `UninstallScanner.discover` publishes the list; the directory
   walks stream in behind it. Anything that makes the screen wait for a size (a spinner, a completeness
   gate on ↵) puts the slow half back in front of the fast half.
-- Larchcast refuses to plan its own uninstall, compared against the **running** identity. All Larchcast
-  builds share `app.larchcast`, so another copy of the app is refused too.
+- Larchcast refuses to plan its own uninstall, compared against the **running** identity. Debug, beta
+  and stable builds share `app.larchcast`, so another copy of those is refused too; EndToEnd UI tests
+  use their own `app.larchcast.dev.e2e` identity.
 
 ## Layers
 
@@ -100,8 +101,9 @@ Homebrew has made it user-owned it is removable, and the classifier reaches that
 without a special case.
 
 `UninstallIdentity.make` returns `nil` (refusing the whole uninstall) when the target is Larchcast
-itself, by bundle ID _or_ bundle URL, compared against the **running** identity; every build shares
-`app.larchcast`, so another copy is refused too.
+itself, by bundle ID _or_ bundle URL, compared against the **running** identity; Debug, beta and
+stable builds share `app.larchcast`, so another copy of those is refused too. EndToEnd keeps its own
+`app.larchcast.dev.e2e` identity and is outside that shared-ID check.
 
 ### Roots
 

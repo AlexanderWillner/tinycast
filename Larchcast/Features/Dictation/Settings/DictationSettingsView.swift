@@ -4,6 +4,7 @@ import DictationCore
 import SwiftUI
 
 struct DictationSettingsView: View {
+    @Environment(AppCore.self) private var core
     @Environment(DictationCoordinator.self) private var coordinator
     @Environment(MainAppLink.self) private var mainApp
     @Environment(AppSettings.self) private var settings
@@ -246,9 +247,13 @@ struct DictationSettingsView: View {
         .formStyle(.grouped)
         .settingsScrollTarget(.dictation)
         .onAppear {
+            core.applyInstalledAILifecycle()
             microphoneAccess = Permissions.microphoneAccess()
             if settings.dictationEnabled { microphones = DictationCapture.microphones }
             repairCleanupModel()
+        }
+        .onChange(of: settings.aiEnabled) { _, enabled in
+            if enabled { core.applyInstalledAILifecycle() }
         }
         .onChange(of: settings.dictationEnabled) { _, enabled in
             if enabled { microphones = DictationCapture.microphones }
@@ -283,11 +288,24 @@ struct DictationSettingsView: View {
     /// A removed connection or disabled route follows the default model again, like Quick Actions.
     private func repairCleanupModel() {
         guard let selection = settings.dictationCleanupModel else { return }
+        if discoveryIsPending(for: selection.source) { return }
         let options = AIModelOption.availableGroups(
             settings: aiSettings, subscription: subscription, installedAI: installedAI
         ).flatMap(\.options)
         if !options.contains(where: { $0.matches(selection) }) {
             settings.dictationCleanupModel = nil
+        }
+    }
+
+    private func discoveryIsPending(for source: AIModelSource) -> Bool {
+        switch source {
+        case .codex:
+            return subscription.phase == .idle || subscription.phase == .starting
+        case .claude, .grok, .openCode, .cursor:
+            guard let kind = source.installedKind else { return false }
+            let phase = installedAI.status(for: kind).phase
+            return phase == .idle || phase == .checking
+        case .appleIntelligence, .api: return false
         }
     }
 

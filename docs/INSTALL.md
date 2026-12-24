@@ -50,9 +50,12 @@ xcodebuild -project Larchcast.xcodeproj -scheme Larchcast -configuration Debug \
 ```
 
 The Debug build produces `Larchcast Dev.app` with the shared `app.larchcast` bundle id, so it uses
-the same preferences, caches and permissions as an installed release; `just run` stops running
-instances first. Fresh clones build with ad-hoc signing; `./Scripts/setup-signing.sh` selects the stable
-`Larchcast Self-Signed` identity so macOS keeps your permissions across rebuilds. Open
+the same preferences, caches and login item as an installed release; `just run` quits running
+instances first. Keychain service names match, but a differently signed build may need approval or
+be denied access; macOS permissions follow the signing identity, so grant them to the build you run.
+Fresh clones build with ad-hoc signing; `./Scripts/setup-signing.sh` selects the stable
+`Larchcast Self-Signed` identity so macOS keeps permissions across rebuilds of that same identity.
+Open
 `Larchcast.xcodeproj` and press ⌘R if you prefer the IDE.
 
 ## First launch

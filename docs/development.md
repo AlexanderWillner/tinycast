@@ -67,13 +67,17 @@ Debug builds keep the product name **`Larchcast Dev.app`** and the `larchcast-de
 share the release bundle id `app.larchcast`. Every persisted thing is keyed by that id, so a Debug
 run uses the same state as an installed copy: `~/Library/Preferences/app.larchcast.plist`,
 `~/Library/Application Support/app.larchcast/`, `~/Library/Caches/app.larchcast/`,
-`~/.config/larchcast/settings.json`, the same Keychain items, `SMAppService` login item and TCC
-grants. Only one of Debug and installed releases can run at a time; `just run` stops running
-instances first. Debug sets `LarchcastReleaseChannel` to `development`, which keeps it from checking
-for updates; EndToEnd keeps its own `app.larchcast.dev.e2e` identity for UI tests.
+`~/.config/larchcast/settings.json`; the same Keychain service names; the `SMAppService` login item;
+and TCC decisions per signing identity. Only one of Debug and installed releases can run at a time;
+`just run` quits running instances first. Debug sets `LarchcastReleaseChannel` to `development`,
+which keeps it from checking for updates; EndToEnd keeps its own `app.larchcast.dev.e2e` identity
+for UI tests. TCC grants follow the code signature's designated requirement, so Debug (ad-hoc or
+`Larchcast Self-Signed`) does not inherit a release's permissions; grant them to the build you run.
 
 The Debug build starts with whatever state the installed app has; its Accessibility grant and
-hotkeys survive rebuilds because the bundle identity and `Larchcast Self-Signed` stay the same.
+hotkeys survive rebuilds while the bundle identity and `Larchcast Self-Signed` signing identity stay
+the same. Keychain items use the same service names, but a differently signed build may require
+approval or be denied access.
 
 **What earns a place in Caches is refetchable, and nothing else.** Anything the user would notice the
 loss of goes in Application Support: `~/Library/Caches` is excluded from Time Machine and the system

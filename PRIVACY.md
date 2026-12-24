@@ -24,7 +24,8 @@ Larchcast stores what it needs to work locally:
   requested only when a feature needs them. Larchcast never widens a permission on its own.
 
 The Debug build (`Larchcast Dev.app`) shares the `app.larchcast` bundle id, preferences, Application
-Support, caches, login item and permissions with an installed copy.
+Support, caches, Keychain service names and login item with an installed copy. Keychain access may
+need approval for a differently signed build, and macOS permissions are granted per signing identity.
 
 ## Network features
 
@@ -95,6 +96,7 @@ locations (or use the app's own uninstall feature, which moves files to the Tras
 - `~/Library/Application Support/app.larchcast*`
 - `~/Library/Caches/app.larchcast*`
 - `~/.config/larchcast`
+- `~/.config/larchcast-dev` (old Debug settings)
 - the Larchcast items in your login Keychain
 
 Tinycast, Raycast, Alfred and Pipcast data is untouched.
@@ -104,4 +106,4 @@ Tinycast, Raycast, Alfred and Pipcast data is untouched.
 This policy is versioned in the repository at [`PRIVACY.md`](PRIVACY.md). Material changes are made
 by pull request and noted in the release changes. Questions can go to <https://github.com/larchcast/larchcast/discussions>.
 
-Last updated: 2026-12-20.
+Last updated: 2026-12-24.

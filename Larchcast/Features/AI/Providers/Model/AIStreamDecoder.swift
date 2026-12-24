@@ -182,6 +182,9 @@ struct AIStreamDecoder: Sendable {
             }
             for fragment in choice.delta?.toolCalls ?? [] { try absorb(fragment) }
             if choice.finishReason == "tool_calls" { events.append(contentsOf: flushToolCalls()) }
+            if choice.finishReason == "length" || choice.finishReason == "max_tokens" {
+                events.append(.truncated)
+            }
         }
         if let reported = chunk.usage {
             usage.inputTokens = reported.promptTokens ?? usage.inputTokens
@@ -283,10 +286,13 @@ struct AIStreamDecoder: Sendable {
             if !cached.isEmpty { usage.cachedInputTokens = cached.reduce(0, +) }
             return [.usage(usage)]
         case "message_delta":
+            var events: [AIStreamEvent] = []
+            if event.delta?.stopReason == "max_tokens" { events.append(.truncated) }
             usage.outputTokens = event.usage?.outputTokens ?? usage.outputTokens
+            events.append(.usage(usage))
             // The calls are complete here, and `message_stop` may never arrive on a tool turn.
-            guard event.delta?.stopReason == "tool_use" else { return [.usage(usage)] }
-            return [.usage(usage)] + flushToolCalls()
+            if event.delta?.stopReason == "tool_use" { events += flushToolCalls() }
+            return events
         case "message_stop":
             isTerminal = true
             return flushToolCalls() + [.finished]

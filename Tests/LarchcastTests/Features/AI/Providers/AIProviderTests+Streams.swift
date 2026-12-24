@@ -37,6 +37,22 @@ extension AISuite.AIProviderTests {
         #expect(events.last == .finished)
     }
 
+    @Test func streamTruncationIsReportedForOpenAICompatibleAndAnthropic() throws {
+        var openAI = AIStreamDecoder(shape: .openAICompatible)
+        let openAIEvents = try openAI.feed(
+            Data(
+                "data: {\"choices\":[{\"delta\":{\"content\":\"Hi\"},\"finish_reason\":\"length\"}]}\n\ndata: [DONE]\n\n"
+                    .utf8))
+        #expect(openAIEvents == [.text("Hi"), .truncated, .finished])
+
+        var anthropic = AIStreamDecoder(shape: .anthropic)
+        let anthropicEvent =
+            "data: {\"type\":\"message_delta\",\"delta\":"
+            + "{\"stop_reason\":\"max_tokens\"},\"usage\":{\"output_tokens\":1}}\n\n"
+        let anthropicEvents = try anthropic.feed(Data(anthropicEvent.utf8))
+        #expect(anthropicEvents == [.truncated, .usage(AIUsage(outputTokens: 1))])
+    }
+
     @Test func anthropicStreamsDecodeThinkingTextAccumulatedUsageAndStop() throws {
         var decoder = AIStreamDecoder(shape: .anthropic)
         let data = Data(

@@ -168,6 +168,8 @@ enum AIStreamEvent: Equatable, Sendable {
     case toolCall(id: String, origin: String, title: String)
     case toolResult(id: String, isError: Bool)
     case usage(AIUsage)
+    /// The model hit its output limit; any text beside it is only a prefix.
+    case truncated
     case finished
 }
 

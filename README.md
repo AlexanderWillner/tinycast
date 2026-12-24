@@ -41,7 +41,7 @@ just run
 
 `just build` regenerates `Larchcast.xcodeproj` from `project.yml` and builds `Larchcast Dev.app` into `build/DerivedData`; `just run` builds and opens it. `just --list` shows lint, test, check and format targets.
 
-The Debug build shares the `app.larchcast` bundle ID with releases, so it uses the same preferences, caches, permissions and Keychain; `just run` stops running instances first. It is ad-hoc signed by default; `./Scripts/setup-signing.sh` selects the stable `Larchcast Self-Signed` identity (see [docs/signing.md](docs/signing.md)). Official releases, Homebrew casks and notarization are set up by the fork's own release pipeline.
+The Debug build shares the `app.larchcast` bundle ID with releases, so it uses the same preferences, caches and login item; `just run` quits running instances first. Keychain service names match, but a differently signed build may prompt for approval or be denied access. Permission grants follow the signing identity, so grant each permission to the build you run. Debug is ad-hoc signed by default; `./Scripts/setup-signing.sh` selects the stable `Larchcast Self-Signed` identity (see [docs/signing.md](docs/signing.md)). Official releases, Homebrew casks and notarization are set up by the fork's own release pipeline.
 
 ## Tests and checks
 

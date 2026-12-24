@@ -10,8 +10,8 @@ enum DictationCleanup: String, CaseIterable, Identifiable, Sendable {
     var title: String {
         switch self {
         case .off: String(localized: "Off")
-        case .light: String(localized: "Light")
-        case .medium: String(localized: "Medium")
+        case .light: String(localized: "Light cleanup")
+        case .medium: String(localized: "Medium cleanup")
         }
     }
 }

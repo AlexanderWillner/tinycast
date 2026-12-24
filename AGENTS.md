@@ -182,9 +182,11 @@ feature's doc, under its own `## Invariants`.
   you just made. Nothing lints this; get it right the first time.
   Full rules: [standards.md#comments](docs/standards.md#comments).
 - **Debug builds share the installed app's identity** (`app.larchcast`): Debug, beta and stable
-  use the same prefs, caches, Keychain, TCC grants and login item, and only one can run at a time.
-  Debug sets `LarchcastReleaseChannel` to `development` so it never updates; `just run` stops
-  running instances first. EndToEnd UI tests keep their own `app.larchcast.dev.e2e` bundle id.
+  use the same preferences, caches, Keychain service names and login item, and only one can run at a
+  time. TCC grants follow the signing identity, so Debug must be granted its own permissions rather
+  than inheriting the release's grants. Debug sets `LarchcastReleaseChannel` to `development` so it
+  never updates; `just run` quits running instances first. EndToEnd UI tests keep their own
+  `app.larchcast.dev.e2e` bundle id.
   Anything newly persisted must stay keyed by `Bundle.main.bundleIdentifier`.
 - **Tests are Swift Testing suites** (`@Suite`, `@Test`, `#expect`). Xcode hosts `LarchcastTests` in the
   Debug app. SwiftPM runs them against the same sources as a library. Each package owns its tests,

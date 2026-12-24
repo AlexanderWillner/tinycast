@@ -40,6 +40,7 @@ final class DictationCoordinator {
     @ObservationIgnored private var livePasted = false
     @ObservationIgnored private var livePastes = false
     @ObservationIgnored private var livePreviews = false
+    @ObservationIgnored private var liveInsertion = false
     @ObservationIgnored private var sessionPastes = false
     @ObservationIgnored private var liveDeliveryFailed = false
     @ObservationIgnored private(set) var stopTask: Task<Void, Never>?
@@ -193,7 +194,8 @@ final class DictationCoordinator {
         livePasted = false
         liveDeliveryFailed = false
         sessionPastes = field == nil ? settings.dictationDestination.pastes : true
-        livePastes = sessionPastes && settings.dictationLiveInsertion
+        liveInsertion = settings.dictationLiveInsertion
+        livePastes = sessionPastes && liveInsertion
         livePreviews = settings.dictationLivePreview
         panel.state.preview = ""
         self.target = target
@@ -274,17 +276,17 @@ final class DictationCoordinator {
                 do {
                     let transcript = try await transcribe(tail, model, language)
                     guard token == current else { return }
-                    let context = destination.pastes ? tailContext(target: target) : nil
+                    let context = tailContext(target: target, destination: destination)
                     tailText = DictationTextFormatter.format(
                         transcript, context: context,
                         adaptCapitalization: settings.dictationAdaptsCapitalization)
                 } catch {
                     guard token == current else { return }
                     showMessage(error.localizedDescription, .danger)
-                    if livePasted {
+                    if livePasted || !liveText.isEmpty {
                         await finish(
                             assembled: liveText, tail: "", destination: destination,
-                            target: target, token: current)
+                            target: target, token: current, allowCleanup: false)
                     } else {
                         reset(cancelTranscription: false)
                     }
@@ -307,7 +309,7 @@ final class DictationCoordinator {
 
     private func finish(
         assembled: String, tail: String, destination: DictationDestination,
-        target: InjectionTarget?, token current: UUID
+        target: InjectionTarget?, token current: UUID, allowCleanup: Bool = true
     ) async {
         let livePasted = self.livePasted
         if destination == .askAI {
@@ -326,8 +328,8 @@ final class DictationCoordinator {
             reset(cancelTranscription: false)
             return
         }
-        var finalText = livePasted ? tail : formatted(assembled, destination: destination, target: target)
-        if !livePasted, settings.dictationCleanup != .off {
+        var cleanedText: String?
+        if !livePasted, allowCleanup, !liveInsertion, settings.dictationCleanup != .off {
             let raw = assembled.trimmingCharacters(in: .whitespacesAndNewlines)
             if !settings.aiEnabled {
                 showMessage(
@@ -341,8 +343,8 @@ final class DictationCoordinator {
                     }
                     try Task.checkCancellation()
                     guard token == current else { return }
-                    let cleanedText = formatted(cleaned, destination: destination, target: target)
-                    if !cleanedText.isEmpty { finalText = cleanedText }
+                    let formattedCleaned = formatted(cleaned, destination: destination, target: target)
+                    if !formattedCleaned.isEmpty { cleanedText = formattedCleaned }
                 } catch is CancellationError {
                     return
                 } catch {
@@ -354,6 +356,10 @@ final class DictationCoordinator {
             }
         }
         guard token == current, !Task.isCancelled else { return }
+        let finalText =
+            livePasted
+            ? tail
+            : (cleanedText ?? formatted(assembled, destination: destination, target: target))
         let copyValue = livePasted ? assembled : finalText
         if livePasted, tail.isEmpty {
             let lost = liveDeliveryFailed
@@ -410,10 +416,13 @@ final class DictationCoordinator {
         return insertionContext(for: target)
     }
 
-    private func tailContext(target: InjectionTarget?) -> DictationTextFormatter.Context? {
+    private func tailContext(
+        target: InjectionTarget?, destination: DictationDestination
+    ) -> DictationTextFormatter.Context? {
         if !livePasted, !liveText.isEmpty {
             return DictationTextFormatter.Context(before: liveText.suffix(512), after: Substring())
         }
+        guard destination.pastes else { return nil }
         return insertionContext(for: target)
     }
 
@@ -531,6 +540,7 @@ final class DictationCoordinator {
         livePasted = false
         livePastes = false
         livePreviews = false
+        liveInsertion = false
         sessionPastes = false
         liveDeliveryFailed = false
         startTask = nil

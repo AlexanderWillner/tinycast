@@ -24,11 +24,22 @@ extension AppCore {
             maxOutputTokens: provider is AppleIntelligenceProvider
                 ? max(transcript.count / 3, 64) : AIRequest.defaultMaxOutputTokens)
         var cleaned = ""
+        var truncated = false
         for try await event in provider.stream(request) {
             try Task.checkCancellation()
-            guard case .text(let delta) = event else { continue }
-            cleaned += delta
-            onDelta(cleaned)
+            switch event {
+            case .text(let delta):
+                cleaned += delta
+                onDelta(cleaned)
+            case .truncated:
+                truncated = true
+            default:
+                continue
+            }
+        }
+        if truncated {
+            throw AIProviderError.responseFailed(
+                String(localized: "The cleanup response was cut off."))
         }
         let trimmed = cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {

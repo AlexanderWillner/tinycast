@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Debug builds share the installed app's `app.larchcast` bundle ID, data, permissions and login
-  item, and carry `LarchcastReleaseChannel=development` so they never update; EndToEnd UI tests keep
-  their own isolated `app.larchcast.dev.e2e` identity.
+- Debug builds share the installed app's `app.larchcast` bundle ID, data and login item, and carry
+  `LarchcastReleaseChannel=development` so they never update; EndToEnd UI tests keep their own isolated
+  `app.larchcast.dev.e2e` identity.
+
+### Fixed
+
+- AI cleanup no longer runs while Insert while recording is enabled, and falls back to the raw
+  transcript when a cleanup response is cut off or the final transcription fails after live preview.
+- Debug builds do not consume the release updater's one-time install report, and `settings.json`
+  imports cannot enable dictation cleanup.
