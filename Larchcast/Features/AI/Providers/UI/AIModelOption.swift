@@ -11,16 +11,18 @@ struct AIModelOption: Identifiable {
     @MainActor
     static func availableGroups(
         settings: AISettingsStore, subscription: ChatGPTSubscriptionManager,
-        installedAI: InstalledAIManager
+        installedAI: InstalledAIManager, including selection: AIModelSelection? = nil
     ) -> [AIModelOptionGroup] {
         let enabled = settings.enabledInstalledProviders
         let claude = installedAI.status(for: .claude)
         let grok = installedAI.status(for: .grok)
         let openCode = installedAI.status(for: .openCode)
         let cursor = installedAI.status(for: .cursor)
+        let included = selection.map { ($0.source, $0.model) }
         // The default stays listed even when unticked, or the picker could not show what it holds.
         func shown(_ model: String, _ source: AIModelSource) -> Bool {
-            settings.isModelShown(model, in: source)
+            if let included, included.0 == source, included.1 == model { return true }
+            return settings.isModelShown(model, in: source)
                 || (settings.defaultModel?.source == source && settings.defaultModel?.model == model)
         }
         func shown(_ models: [InstalledAIModel], _ source: AIModelSource) -> [InstalledAIModel] {

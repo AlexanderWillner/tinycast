@@ -400,7 +400,16 @@ enum SettingsSearchCatalog {
         .init(.dictationOutput, "Microphone"),
         .init(.dictationOutput, "When finished", keywords: ["ask ai", "destination", "paste", "copy"]),
         .init(.dictationOutput, "Adapt capitalization", keywords: ["uppercase", "lowercase", "sentence"]),
-        .init(.dictationOutput, "Insert while recording", keywords: ["live", "streaming", "chunk", "pause"])
+        .init(
+            .dictationOutput, "Show live preview",
+            keywords: ["live", "preview", "transcript", "as you speak"]),
+        .init(.dictationOutput, "Insert while recording", keywords: ["live", "streaming", "chunk", "pause"]),
+        .init(
+            .dictationOutput, "Clean up with AI",
+            keywords: ["ai", "cleanup", "polish", "grammar", "filler", "smooth"]),
+        .init(
+            .dictationOutput, "Clean up model",
+            keywords: ["ai", "model", "provider", "cleanup", "polish"])
     ]
 
     private static let fullDiskAccessKeywords = ["privacy", "grant", "fda", "Доступ ко всему диску"]

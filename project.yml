@@ -31,8 +31,8 @@ settings:
     LARCHCAST_PROVISIONING_PROFILE: ""
   configs:
     Debug:
-      LARCHCAST_BUNDLE_IDENTIFIER: app.larchcast.dev
-      # Its own scheme too, so a link never lands in whichever channel macOS happens to pick.
+      # Shares app.larchcast; the development channel keeps local builds out of updates.
+      LARCHCAST_RELEASE_CHANNEL: development
       LARCHCAST_URL_SCHEME: larchcast-dev
       DICTATION_EXECUTABLE_NAME: Larchcast Dev Dictation
     EndToEnd:
@@ -151,7 +151,7 @@ targets:
         # Pinned: Debug's product name and release.yml's PRODUCT_NAME would rename the module.
         PRODUCT_MODULE_NAME: Larchcast
       configs:
-        # Debug is its own channel, so a local build never corrupts the installed app's state.
+        # Debug keeps its product name and link scheme while sharing the installed app's identity.
         Debug:
           PRODUCT_NAME: Larchcast Dev
         EndToEnd:

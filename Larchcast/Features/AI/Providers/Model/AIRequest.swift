@@ -101,6 +101,8 @@ struct AIRequest: Equatable, Sendable {
     let instructions: String?
     let messages: [AIMessage]
     let maxOutputTokens: Int
+    /// False lets a provider without a reported limit omit its own silent output cap.
+    let appliesOutputTokenLimit: Bool
     /// Lets the model search the web; each route has its own switch for that, all off by default.
     let webSearch: Bool
     /// Empty for every route that cannot call one, so a transport need not ask whether it may.
@@ -111,6 +113,7 @@ struct AIRequest: Equatable, Sendable {
     init(
         instructions: String? = nil, messages: [AIMessage],
         maxOutputTokens: Int = defaultMaxOutputTokens,
+        appliesOutputTokenLimit: Bool = true,
         webSearch: Bool = false, tools: [AITool] = [], conversationID: UUID? = nil,
         temperature: Double? = nil
     ) {
@@ -118,6 +121,7 @@ struct AIRequest: Equatable, Sendable {
         self.instructions = instructions
         self.messages = messages
         self.maxOutputTokens = maxOutputTokens
+        self.appliesOutputTokenLimit = appliesOutputTokenLimit
         self.webSearch = webSearch
         self.tools = tools
         self.temperature = temperature
@@ -127,6 +131,7 @@ struct AIRequest: Equatable, Sendable {
     func continuing(with messages: [AIMessage], tools: [AITool]) -> AIRequest {
         AIRequest(
             instructions: instructions, messages: messages, maxOutputTokens: maxOutputTokens,
+            appliesOutputTokenLimit: appliesOutputTokenLimit,
             webSearch: webSearch, tools: tools, conversationID: conversationID,
             temperature: temperature)
     }
@@ -156,6 +161,8 @@ struct AIUsage: Codable, Equatable, Sendable {
 
 enum AIStreamEvent: Equatable, Sendable {
     case text(String)
+    /// Provider refusal text, kept apart so a transform can reject it instead of accepting it as output.
+    case refusal(String)
     case thinking
     /// Reasoning text, where a route shares it; never answer text, and never sent back as context.
     case reasoning(String)
@@ -168,6 +175,8 @@ enum AIStreamEvent: Equatable, Sendable {
     case toolCall(id: String, origin: String, title: String)
     case toolResult(id: String, isError: Bool)
     case usage(AIUsage)
+    /// The stream ended incomplete (limit, filter or refusal); any text beside it is only a prefix.
+    case truncated
     case finished
 }
 

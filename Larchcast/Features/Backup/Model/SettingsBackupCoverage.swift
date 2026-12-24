@@ -100,6 +100,12 @@ enum SettingsBackupCoverage {
             "Dictation preferences stay local until backup supports them.",
         AppSettingsKey.dictationLiveInsertion.rawValue:
             "Dictation preferences stay local until backup supports them.",
+        AppSettingsKey.dictationLivePreview.rawValue:
+            "Dictation preferences stay local until backup supports them.",
+        AppSettingsKey.dictationCleanup.rawValue:
+            "Sends transcripts to an AI model; a backup must not turn that on.",
+        AppSettingsKey.dictationCleanupModel.rawValue:
+            "Names an AI destination for dictated transcripts; an import must not choose one.",
         AppSettingsKey.dictationPlaysSounds.rawValue:
             "Dictation preferences stay local until backup supports them.",
         AppSettingsKey.dictationIdleRelease.rawValue:

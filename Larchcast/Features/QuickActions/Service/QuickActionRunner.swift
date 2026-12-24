@@ -63,9 +63,15 @@ final class QuickActionRunner {
             maxOutputTokens: maxOutputTokens(for: action, selection: selection, on: provider))
         var text = ""
         for try await event in provider.stream(request) {
-            guard case .text(let delta) = event else { continue }
-            text += delta
-            onDelta(delta)
+            switch event {
+            case .text(let delta):
+                text += delta
+                onDelta(delta)
+            case .refusal(let message):
+                throw AIProviderError.responseFailed(message)
+            default:
+                continue
+            }
         }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {

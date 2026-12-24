@@ -31,8 +31,9 @@ uninstall` and `brew list` keep working unchanged.
 - **A build only ever updates within its own channel.** Stable and beta share the bundle id
   `app.larchcast`, app name and data; the `LarchcastReleaseChannel` Info.plist key selects which
   release stream a build follows. Installing the other channel replaces the app while keeping its
-  settings and permissions. `app.larchcast.dev` is the separate local channel and never updates at
-  all.
+  settings and permissions. Debug shares the same bundle id and data with
+  `LarchcastReleaseChannel=development`, so it never updates; EndToEnd keeps its own
+  `app.larchcast.dev.e2e` test identity.
 - **Nothing is installed unless every check passes.** Bundle id, version and signature are all checked
   on the expanded copy, and the running app survives any failure untouched.
 - **The swap waits for quit.** A verified update stays staged until Larchcast quits, by Relaunch or
@@ -96,6 +97,7 @@ the header row. It cannot reuse `ExtensionToastPill`, because extension views st
 | ----------------- | ------------------------- | -------------- | ----------- |
 | `app.larchcast`   | `stable` or absent        | `.stable`      | releases    |
 | `app.larchcast`   | `beta`                    | `.beta`        | prereleases |
+| `app.larchcast`   | `development` or other    | `.development` | nothing     |
 | anything else     | anything                  | `.development` | nothing     |
 
 `AppVersion` parses `MAJOR.MINOR.PATCH` and `MAJOR.MINOR.PATCH-beta.N` with semver precedence: a

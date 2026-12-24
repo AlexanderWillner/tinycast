@@ -1,8 +1,10 @@
 # Dictation (experimental)
 
 Dictation is off by default. A user-selected global shortcut records from the chosen microphone,
-transcribes locally and sends the result through `TextInjector`. Parakeet Ultra (quality) and Redux
-(lightweight) support 25 languages. Qwen3-ASR 0.6B and 1.7B support 30 languages and 22 Chinese dialects.
+transcribes locally and sends the result through `TextInjector`. An optional floating preview shows
+the recognized text while speaking, and an optional AI cleanup can smooth the finished transcript
+through the default or a chosen AI model. Parakeet Ultra (quality) and Redux (lightweight) support 25
+languages. Qwen3-ASR 0.6B and 1.7B support 30 languages and 22 Chinese dialects.
 No model is bundled. The Settings pane downloads a pinned Core ML conversion on request.
 
 Recognition uses Apple's Core ML and Accelerate. Each model family has an adapter in
@@ -32,6 +34,23 @@ compilation of its 2-bit weights; Ultra's encoder and both variants' decoder/joi
 - The "Ask AI" destination sends the transcript to Quick AI instead of pasting it. The option
   appears only while AI is enabled, and a stored choice from before still refuses with a message
   rather than sending it silently.
+- AI cleanup is off by default and sends the assembled transcript only to the default or chosen AI
+  model from Settings → AI. The picker appears only while AI is enabled; a stored level then inserts
+  the raw transcript with a message and never sends it. `dictation.cleanup` is not a `settings.json`
+  key and stays out of backups, so an import cannot enable transcript disclosure. A chosen cleanup
+  model is stored per Mac, excluded from backups, follows the default model when unset, and is kept
+  even if its route is disabled or removed. An unavailable choice falls back to raw text with a
+  message until the user picks a replacement or Same as default model; the pane starts provider
+  discovery when it opens and keeps a hidden active choice in its picker.
+  Cleanup never runs while Insert while recording is on for the session, whether or not a chunk was
+  pasted; once live text was inserted it is never revised. Light removes fillers and fixes grammar,
+  Medium also tightens wording; both keep the speaker's language and formatting, return only the
+  cleaned text, and stream into the panel preview. A failed, refused or truncated cleanup falls back
+  to the raw transcript with a message. A failed final tail keeps recognized preview text; with Ask
+  AI it is placed on the clipboard with Larchcast's internal marker, excluded from Clipboard History
+  and sync, instead of submitting automatically. Incomplete provider outcomes, including filter and
+  refusal stop reasons, fall back to raw text. Apple Intelligence cleanup omits
+  `maximumResponseTokens` because that route ends at a cap without throwing.
 - Carbon or the shared modifier monitor reports release to stop a held recording. Return finishes,
   Escape cancels. Opening a shortcut recorder cancels a held recording before pausing its shortcuts.
   A session token
@@ -50,7 +69,9 @@ compilation of its 2-bit weights; Ultra's encoder and both variants' decoder/joi
   Logarithmic bands span 32–5000 Hz so speech sits nearer the middle. Smoothed levels taper and
   fade only toward the edges, without a center peak or mirroring.
   Transcription replaces them with a smaller wave whose white center fades to gray, moving left to
-  right at up to 30 frames per second.
+  right at up to 30 frames per second. When live preview text exists, the capsule widens into a
+  two-line pill with the waveform beside the head-truncated transcript; cleanup output updates the
+  same preview while it streams.
   Reduce Motion pauses the processing timeline; closing the panel releases its hosting view so no
   animation continues while hidden.
 - Dictation fades the default output's software volume down by about 90% from shortcut press, or from
@@ -84,19 +105,22 @@ compilation of its 2-bit weights; Ultra's encoder and both variants' decoder/joi
 - Audio stays in memory, bounded to five minutes of mono 16 kHz Float32 samples. Pipes carry
   bounded JSON control messages and binary audio; recordings are never written to disk or sent
   over the network. Long recordings split near a quiet passage without overlapping samples.
-- Live insertion is off by default and flushes at speech pauses, or after eight seconds of
-  unpaused speech at the latest. While recording, the coordinator transcribes the audio since the
-  last flush and pastes each chunk through `TextInjector` in order; finishing lets queued chunks
-  land, then transcribes only the remainder. A cancelled chunk keeps its audio behind for that
-  final pass, and a copy destination receives the assembled text. Chunk cuts fall near a
-  quiet passage, like long recordings do, and copy-only sessions never start the live loop.
+- Live preview is off by default. With it on, the pause-anchored live loop transcribes chunks as
+  they finish and updates the panel without pasting; every destination can preview. Live insertion
+  is also off by default and pastes each chunk through `TextInjector` in order when the destination
+  pastes and the field is not copy-only; finishing lets queued chunks land, then transcribes only
+  the remainder. Preview and live insertion choices apply from the next dictation, not mid-session.
+  The live loop starts when either preview or a pasting live insertion is active. A cancelled chunk
+  keeps its audio behind for that final pass, and a copy destination receives the assembled text.
+  Chunk cuts fall near a quiet passage, like long recordings do.
 - Every flush re-transcribes from a pause-anchored overlap start and drops the repeated head
   word-wise, tolerating fragment words and case or punctuation variants, so word splits at
-  chunk cuts rarely duplicate. When the app exposes no caret, spacing and casing fall back to
-  the already pasted text instead of gluing chunks together. A chunk that fails to paste is
-  reported once at finish, never silently lost. Pasted text is never revised: matching Siri-style
-  correction would mean deleting and retyping inside foreign apps, which is fragile next to a
-  moving cursor and the user's own edits.
+  chunk cuts rarely duplicate. When the app exposes no caret, spacing and casing fall back to the
+  earlier live text instead of gluing chunks together, and the finished transcript is reformatted
+  against the final caret before delivery. A chunk that fails to paste is reported once at finish,
+  never silently lost. Pasted text is never revised: matching Siri-style correction would mean
+  deleting and retyping inside foreign apps, which is fragile next to a moving cursor and the user's
+  own edits.
 - Model files download through a feature-private ephemeral session without a disk URL cache.
   Repositories and revisions are explicit in `DictationModel`; each download is staged and
   published only when all required files arrive, their sizes agree with the manifest and large-file
@@ -122,9 +146,10 @@ compilation of its 2-bit weights; Ultra's encoder and both variants' decoder/joi
 
 `DictationCueTests` checks system resource paths, playback ordering and missing sounds without audio output.
 `DictationFieldTests` exercises the coordinator with real AppKit editors and synthetic capture and
-transcription. It checks composer switching and teardown, scoped cancellation, queued insertion,
-live delivery failure, and cue timing and order against ducking.
-`DictationTests` checks formatting and model options; `DictationInferenceTests` checks score selection,
+cleanup. It checks composer switching and teardown, scoped cancellation, queued insertion,
+live delivery failure, live preview without pasting, cleanup streaming and fallbacks, and cue timing
+and order against ducking.
+`DictationTests` checks formatting, cleanup prompts and model options; `DictationInferenceTests` checks score selection,
 byte BPE, Fourier/mel features, listening bands and audio partitioning without downloading a model. `DictationWorkerTests`
 exercises framed IPC, worker reuse/switching, removal, cancellation and broken pipes against a Node
 stub worker (`Fixtures/Dictation/dictation-worker-stub.js`).
@@ -137,7 +162,8 @@ before and after fade steps, user volume changes, output switching, failed write
 without changing the system volume or downloading a model.
 
 Also exercise all four real models, short and long recordings, downloads/removal, initial microphone
-grant and denial, hold/toggle shortcuts, Return/Escape, output destinations, live insertion on and off, surrounding text with
+grant and denial, hold/toggle shortcuts, Return/Escape, output destinations, live preview and
+insertion on and off, AI cleanup on and off against a real model, surrounding text with
 capitalization adaptation on and off,
 model switching and idle release/reload. Check both processes in Activity Monitor, and validate
 Debug and Release helper names, signatures and architecture slices. Model conversions and their

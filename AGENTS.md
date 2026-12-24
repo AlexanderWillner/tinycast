@@ -181,9 +181,13 @@ feature's doc, under its own `## Invariants`.
   constant or type instead. Cap 100 characters, delete rather than update, and never comment a change
   you just made. Nothing lints this; get it right the first time.
   Full rules: [standards.md#comments](docs/standards.md#comments).
-- **Debug builds are their own channel** (`Larchcast Dev.app` / `app.larchcast.dev`), so a
-  local run never shares prefs, caches, TCC grants or the login item with an installed copy. Anything
-  newly persisted must stay keyed by `Bundle.main.bundleIdentifier`.
+- **Debug builds share the installed app's identity** (`app.larchcast`): Debug, beta and stable
+  use the same preferences, caches, Keychain service names and login item, and only one can run at a
+  time. TCC grants follow the signing identity, so Debug must be granted its own permissions rather
+  than inheriting the release's grants. Debug sets `LarchcastReleaseChannel` to `development` so it
+  never updates; `just run` quits running instances first. EndToEnd UI tests keep their own
+  `app.larchcast.dev.e2e` bundle id.
+  Anything newly persisted must stay keyed by `Bundle.main.bundleIdentifier`.
 - **Tests are Swift Testing suites** (`@Suite`, `@Test`, `#expect`). Xcode hosts `LarchcastTests` in the
   Debug app. SwiftPM runs them against the same sources as a library. Each package owns its tests,
   which also run in the shared Xcode scheme. A suite never touches state the machine

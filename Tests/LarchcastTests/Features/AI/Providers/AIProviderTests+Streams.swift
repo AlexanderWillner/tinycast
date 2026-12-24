@@ -37,6 +37,36 @@ extension AISuite.AIProviderTests {
         #expect(events.last == .finished)
     }
 
+    @Test func streamTruncationIsReportedForOpenAICompatibleAndAnthropic() throws {
+        var openAI = AIStreamDecoder(shape: .openAICompatible)
+        let openAIEvents = try openAI.feed(
+            Data(
+                "data: {\"choices\":[{\"delta\":{\"content\":\"Hi\"},\"finish_reason\":\"length\"}]}\n\ndata: [DONE]\n\n"
+                    .utf8))
+        #expect(openAIEvents == [.text("Hi"), .truncated, .finished])
+
+        var filtered = AIStreamDecoder(shape: .openAICompatible)
+        let filteredData =
+            "data: {\"choices\":[{\"delta\":{\"content\":\"Partial\"},\"finish_reason\":"
+            + "\"content_filter\"}]}\n\ndata: [DONE]\n\n"
+        let filteredEvents = try filtered.feed(Data(filteredData.utf8))
+        #expect(filteredEvents == [.text("Partial"), .truncated, .finished])
+
+        var anthropic = AIStreamDecoder(shape: .anthropic)
+        let anthropicEvent =
+            "data: {\"type\":\"message_delta\",\"delta\":"
+            + "{\"stop_reason\":\"max_tokens\"},\"usage\":{\"output_tokens\":1}}\n\n"
+        let anthropicEvents = try anthropic.feed(Data(anthropicEvent.utf8))
+        #expect(anthropicEvents == [.truncated, .usage(AIUsage(outputTokens: 1))])
+
+        var refused = AIStreamDecoder(shape: .anthropic)
+        let refusalEvent =
+            "data: {\"type\":\"message_delta\",\"delta\":"
+            + "{\"stop_reason\":\"refusal\"},\"usage\":{\"output_tokens\":2}}\n\n"
+        let refusalEvents = try refused.feed(Data(refusalEvent.utf8))
+        #expect(refusalEvents == [.truncated, .usage(AIUsage(outputTokens: 2))])
+    }
+
     @Test func anthropicStreamsDecodeThinkingTextAccumulatedUsageAndStop() throws {
         var decoder = AIStreamDecoder(shape: .anthropic)
         let data = Data(

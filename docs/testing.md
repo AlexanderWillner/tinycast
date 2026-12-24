@@ -94,12 +94,11 @@ xcodebuild test -project Larchcast.xcodeproj -scheme LarchcastEndToEnd -configur
     -parallel-testing-enabled NO -quiet
 ```
 
-The `EndToEnd` configuration builds the app with a dedicated
-`app.larchcast.dev.e2e` bundle id and `larchcast-dev-e2e://` URL scheme. The tests live in
-`Tests/LarchcastEndToEndTests/` as nested suites under `DesktopTests`, use `@Test(arguments:
-Launch.palettes)` with `EndToEnd.run`, and are skipped by default in an unfiltered SwiftPM run. Each
-case gets a temporary home and a fresh exchange-rate cache; the runner clears the dedicated E2E
-defaults domain before and after the run.
+The `EndToEnd` configuration builds with a dedicated `app.larchcast.dev.e2e` bundle id and
+`larchcast-dev-e2e://` URL scheme. The tests live in `Tests/LarchcastEndToEndTests/` as nested
+suites under `DesktopTests`, use `@Test(arguments: Launch.palettes)` with `EndToEnd.run`, and are
+skipped by default in an unfiltered SwiftPM run. Each case gets a temporary home and a fresh
+exchange-rate cache; the runner clears the dedicated E2E defaults domain before and after the run.
 
 Opt-in checks use `LARCHCAST_TEST_*` environment variables; under `xcodebuild` prefix them with
 `TEST_RUNNER_`. For example set `TEST_RUNNER_LARCHCAST_TEST_CLIPBOARD=1` for live clipboard capture
@@ -201,9 +200,9 @@ with the reason in the message.
 
 ### Isolation
 
-Under Xcode, `Bundle.main` in `LarchcastTests` is `Larchcast Dev.app`, with access to the dev channel's
-real state. Under SwiftPM the runner supplies `Bundle.main`. Both have access to your login session.
-Keep test state separate from the apps you use.
+Under Xcode, `Bundle.main` in `LarchcastTests` is `Larchcast Dev.app`, with access to the shared
+app's real state. Under SwiftPM the runner supplies `Bundle.main`. Both have access to your login
+session. Keep test state separate from the apps you use.
 
 - **Preferences:** a `UserDefaults(suiteName:)` unique to the test, removed afterwards: a
   `ScratchDefaults` from `Support/`, held for as long as the test uses it. Never `UserDefaults.standard`.
@@ -294,7 +293,7 @@ If a change touches anything in the right column, the suite on the left is manda
 | `HotKeyDispatchTests`       | `HotKeys/Service/HotKeyManager.swift`, `ModifierTapMonitor.swift`. Secure Input side isolation, shared Control registrations, press and release routing, action allowance, binding reload, Settings recording and onboarding conflicts. Uses scratch preferences, fake Carbon registrations and a private Mach port.                                                                                                                                                                                                                                                                         |
 | `DeepLinkTests`             | `DeepLinks/Model/`, `HotKeys/Model/HotKeyAction+EntryID.swift`, `Settings/SettingsTab.swift`: every bindable command, window command and system action round-trips through its link and its entry ID, stored rows by UUID, snippet paths through percent-encoding, case folding, the channel's scheme, the links that must not resolve (Raycast schemes, the `extensions` host), input decoding, encoding and its refusals (bytes, not characters), batches, field filling, consent classes and keys, the quicklink loop rule, note, chat and window-size links, and every Settings tab slug |
 | `DictationTests`            | `Sources/DictationCore/DictationModel.swift`, `DictationTextFormatter.swift`: model paths and text formatting                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `DictationFieldTests`       | Composer rebinding and teardown, cancellation, queued and failed live insertion, cue order and Bluetooth delay using real editors and synthetic audio                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `DictationFieldTests`       | Composer rebinding and teardown, cancellation, queued and failed live insertion, tail-failure copy and cleanup fallback, cue order and Bluetooth delay using real editors and synthetic audio                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `DictationCueTests`         | System dictation sound paths, stop-before-play ordering and missing resources, without playing audio                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `DictationVolumeTests`      | Volume recovery across fade steps, user changes, output switching, failed writes and cancellation; injected audio controls only                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `DictationInferenceTests`   | Dictation byte BPE, Fourier/mel features and non-overlapping audio chunks; no downloaded models                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -349,7 +348,7 @@ If a change touches anything in the right column, the suite on the left is manda
 | `OpenCodeMCPTests`          | OpenCode's per-turn MCP bridge and installed CLI launch, authentication, scoped catalog, consent dispatch, serial calls, result budgets and cancellation                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `AppleIntelligenceTests`    | On-device status, snapshot deltas, transcript assembly and error mapping; real generation is opt-in                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `SyntaxHighlightTests`      | the `SyntaxHighlighting` package: every grammar's tokens, language aliases, the size limit and streaming prefixes                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `AIChatTests`               | `ChatSession` requests and budgets, attachments, `ChatHistoryStore` saves, repair, retention, renames and pins, Markdown blocks and math, choices, citations, find, the tool loop and the chat surfaces                                                                                                                                                                                                                                                                                                                                                                                      |
+| `AIChatTests`               | `ChatSession` requests and budgets, attachments, `ChatHistoryStore` saves, repair, retention, renames and pins, Markdown blocks and math, choices, citations, find, streamed refusals, the tool loop and the chat surfaces                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `ChatMarkdownTests`         | Selectable Markdown rendering, find highlights, link filtering and display and inline math                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `MCPTests`                  | `MCP/Model/` and `MCPSettingsStore`: JSON-RPC framing, negotiated versions and cursors, handles and wire-name lookup, named SSE events, clipboard import, output flattening, trust, `@server` addressing, the shape a vendor CLI is handed, and which servers Larchcast leaves to that CLI                                                                                                                                                                                                                                                                                                                                                                                  |
 | `MCPStdioTests`             | `MCP/Service/` against a stub server: handshake, ping, paged listing, slow first launch, calling, and every way one can go away
@@ -475,12 +474,16 @@ so any of them can be taken from `main` whenever a change makes it worth knowing
 
 ## Manual regression sweep
 
-There is no UI test suite, so this is it. Run the core sweep for any change that touches the palette;
-run the scoped section for whatever feature you touched. Budget about five minutes plus three per
-section.
+There is no UI test suite, so this is it. Use a disposable macOS account for the sweep: Debug
+shares app data, and bulk-clear steps (such as ⌃⇧X on clipboard or calculator history) delete all
+existing entries, not just fixtures. Use disposable fixtures for individually targeted deletions,
+such as a quicklink or note. Run the core sweep for any change that touches the palette; run the
+scoped section for whatever feature you touched. Budget about five minutes plus three per section.
 
-Run against the **Debug channel** (`Larchcast Dev.app`, `app.larchcast.dev`). It has its own
-prefs, caches, TCC grants and login item, so this cannot disturb an installed copy.
+Run against the **Debug build** (`Larchcast Dev.app`, `app.larchcast`). It shares prefs, caches and
+the login item with installed copies, so quit the installed app first and expect the sweep to
+change its live state. TCC grants follow the signing identity, so grant Accessibility and other
+permissions to the Debug build explicitly; an installed release's grants do not carry over.
 
 ### Core
 
@@ -570,7 +573,8 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 - ⌘. pins and the highlight follows the row into Pinned; ⌘⌫ deletes; ⌘↵ copies without pasting
 - With enough pins to fill the list, opening it (the first show after launch too) highlights the
   newest clip, centred with pins above; clearing a query or the filter lands there again
-- ⌃X deletes the selected entry and ⌃⇧X clears the history, from the list and from an open ⌘K menu
+- ⌃X deletes the selected entry and ⌃⇧X clears the history, from the list and from an open ⌘K menu.
+  Run clear steps only in a disposable account or with a backup of the affected stores.
 - ⌃⇧X asks first, through Larchcast's own dialog; Cancel and Esc both leave every entry in place
 - ↵ pastes into the previous app; ⌥↵ pastes without closing the palette
 - Focus a Larchcast note over a browser text field. Check Paste, Paste as Plain Text, ⌥↵ and
@@ -911,7 +915,8 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 ### Calculator and currency
 
 - `2+2` shows a card; ↵ copies and records to history; unit and date conversions work
-- In Calculator History, ⌃X deletes a row and ⌃⇧X clears the history behind a confirmation
+- In Calculator History, ⌃X deletes a row and ⌃⇧X clears the history behind a confirmation.
+  Run clear steps only in a disposable account or with a backup of the affected stores.
 - Exchange-rate conversion is disabled in the fork: a currency-target query reports no rate and
   the app sends no rate request; unit and date conversions still work
 
@@ -1142,7 +1147,7 @@ Debug answers `larchcast-dev://`; use that scheme for every link below.
 - Untick a category on **import** and confirm it did not arrive, while the ticked ones did
 - An image clip round-trips and still renders; the archive can then be deleted without breaking it
 - A file whose `manifest.json` `format` was hand-edited is refused **with a message naming it**
-- Cancelling the save panel leaves nothing in `~/Library/Caches/app.larchcast.dev/backup-staging/`
+- Cancelling the save panel leaves nothing in `~/Library/Caches/app.larchcast/backup-staging/`
 - **`snippetsEnabled` is not in the exported file**, and importing does not enable snippets
 - Nothing in the extracted tree names a Keychain item, an extension, or an AI conversation
 - Export only Quicklinks: the file holds `quicklinks.json` with their shortcuts, and importing it
@@ -1180,14 +1185,16 @@ steps return only when Larchcast has its own container and profile.
 ### Clean install
 
 The realistic storage failure is a store that crashes on an absent file rather than starting empty.
-Wipe the Dev channel and check that path directly:
+These commands permanently remove the installed app's Application Support, caches and preferences,
+including notes and snippets. Back up those paths first or use a disposable macOS account, then
+restore the backup after the test. Wipe the app's shared state and check that path directly:
 
 ```sh
-rm -rf ~/Library/Caches/app.larchcast.dev
-rm -rf "$HOME/Library/Application Support/app.larchcast.dev"
-rm -rf ~/.config/larchcast-dev
-defaults delete app.larchcast.dev 2>/dev/null || true
-tccutil reset Accessibility app.larchcast.dev 2>/dev/null || true
+rm -rf ~/Library/Caches/app.larchcast
+rm -rf "$HOME/Library/Application Support/app.larchcast"
+rm -rf ~/.config/larchcast
+defaults delete app.larchcast 2>/dev/null || true
+tccutil reset Accessibility app.larchcast 2>/dev/null || true
 ```
 
 - Launches with every store directory absent: no crash, no hang; onboarding runs
@@ -1236,5 +1243,6 @@ tccutil reset Accessibility app.larchcast.dev 2>/dev/null || true
 - **Every setting shows its intended default.** Walk the panes: this is what catches a broken
   absence-versus-`false` read
 - Quit and relaunch: everything created above persisted
-- Nothing was written outside `app.larchcast.dev/`. Channel isolation is not negotiable: a
-  Dev build writing into the stable app's directory is a defect even though the data is disposable
+- Nothing was written outside the app's `app.larchcast` directories and `~/.config/larchcast/`.
+  Debug and installed releases share that identity (EndToEnd keeps `app.larchcast.dev.e2e`), so
+  never point a test build at another app's data.

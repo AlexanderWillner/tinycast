@@ -69,8 +69,7 @@ enum Paster {
     }
 
     @MainActor
-    static func copyString(_ text: String) {
-        let pb = NSPasteboard.general
+    static func copyString(_ text: String, to pb: NSPasteboard = .general) {
         pb.clearContents()
         pb.declareTypes([.string, ClipboardManager.internalType], owner: nil)
         pb.setString(text, forType: .string)

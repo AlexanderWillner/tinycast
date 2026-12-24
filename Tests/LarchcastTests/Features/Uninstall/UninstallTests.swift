@@ -228,14 +228,14 @@ extension UninstallSuite {
         #expect(Self.make(target) == nil)
     }
 
-    @Test func theDevChannelRefusesItselfToo() {
+    @Test func theDevAppRefusesItselfBySharedBundleID() {
         let devURL = URL(fileURLWithPath: "/Applications/Larchcast Dev.app")
         #expect(
-            Self.make(Self.devTarget, ownBundleID: "app.larchcast.dev", ownBundleURL: devURL) == nil)
+            Self.make(Self.devTarget, ownBundleID: "app.larchcast", ownBundleURL: devURL) == nil)
     }
 
-    @Test func aStableBuildCanUninstallADevBuild() {
-        #expect(Self.make(Self.devTarget) != nil)
+    @Test func aCopySharingTheBundleIDIsNotUninstalled() {
+        #expect(Self.make(Self.devTarget) == nil)
     }
 
     @Test func theRunningBundleURLIsRefusedUnderAnyID() {
@@ -521,7 +521,7 @@ extension UninstallSuite {
     // MARK: - Fixtures
 
     private static let devTarget = target(
-        "/Applications/Larchcast Dev.app", bundleID: "app.larchcast.dev", name: "Larchcast Dev")
+        "/Applications/Larchcast Dev.app", bundleID: "app.larchcast", name: "Larchcast Dev")
     private static let planTarget = target(
         "/Applications/Test App.app", bundleID: "com.foo.Bar", name: "Test App")
 

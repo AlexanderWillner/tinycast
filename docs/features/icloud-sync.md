@@ -125,8 +125,8 @@ servers.
 
 One zone, `Larchcast`, and one record type, `SyncItem`, for everything, so a new kind of data never
 changes `Config/CloudKit/schema.ckdb`. A record's name is its source plus a hash of its key; the key
-and payload are encrypted fields. Each channel has its own container, `iCloud.<bundle id>`, so
-stable, beta and Dev never share data.
+and payload are encrypted fields. Each bundle id has its own container, `iCloud.<bundle id>`, so
+builds sharing `app.larchcast` use the same namespace.
 
 Pushes deliver changes within seconds. A 15-minute poll, waking from sleep and opening the pane
 fetch as well, because pushes on macOS can be late.

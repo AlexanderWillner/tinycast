@@ -230,6 +230,15 @@ extension AISuite.AIChatTests {
         }
     }
 
+    struct RefusingThenFailingProvider: AIProvider {
+        func stream(_ request: AIRequest) -> AIProviderStream {
+            AIProviderStream { continuation in
+                continuation.yield(.refusal("I can't help with that."))
+                continuation.finish(throwing: AIProviderError.unavailable("Offline"))
+            }
+        }
+    }
+
     final class StalledProvider: AIProvider {
         private let state = Mutex<(open: [AIProviderStream.Continuation], released: Bool)>(([], false))
 

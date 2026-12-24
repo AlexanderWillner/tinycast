@@ -36,7 +36,7 @@ extension SettingsSuite {
     @Test(arguments: [
         "snippets.enabled", "extensions.enabled", "calendar.enabled", "calendar.autoJoinMeetings",
         "calendar.cameraPreview", "quickActions.enabled", "ai.mcpEnabled", "mcp.enabled",
-        "clipboard.textSearchEnabled", "dictation.enabled"
+        "clipboard.textSearchEnabled", "dictation.enabled", "dictation.cleanup"
     ])
     func capabilityGrantsHaveNoFileKey(_ path: String) {
         #expect(SettingsFileKey(rawValue: path) == nil)

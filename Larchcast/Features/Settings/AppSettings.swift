@@ -421,6 +421,26 @@ final class AppSettings {
         didSet { defaults.set(dictationLiveInsertion, forKey: Key.dictationLiveInsertion.rawValue) }
     }
 
+    var dictationLivePreview: Bool {
+        didSet { defaults.set(dictationLivePreview, forKey: Key.dictationLivePreview.rawValue) }
+    }
+
+    var dictationCleanup: DictationCleanup {
+        didSet { defaults.set(dictationCleanup.rawValue, forKey: Key.dictationCleanup.rawValue) }
+    }
+
+    var dictationCleanupModel: AIModelSelection? {
+        didSet {
+            guard let dictationCleanupModel,
+                let data = try? JSONEncoder().encode(dictationCleanupModel)
+            else {
+                defaults.removeObject(forKey: Key.dictationCleanupModel.rawValue)
+                return
+            }
+            defaults.set(data, forKey: Key.dictationCleanupModel.rawValue)
+        }
+    }
+
     var dictationPlaysSounds: Bool {
         didSet { defaults.set(dictationPlaysSounds, forKey: Key.dictationPlaysSounds.rawValue) }
     }
@@ -881,6 +901,9 @@ final class AppSettings {
         case .dictationDestination: adopt(\.dictationDestination, from: stored)
         case .dictationAdaptsCapitalization: adopt(\.dictationAdaptsCapitalization, from: stored)
         case .dictationLiveInsertion: adopt(\.dictationLiveInsertion, from: stored)
+        case .dictationLivePreview: adopt(\.dictationLivePreview, from: stored)
+        case .dictationCleanup: adopt(\.dictationCleanup, from: stored)
+        case .dictationCleanupModel: adopt(\.dictationCleanupModel, from: stored)
         case .dictationPlaysSounds: adopt(\.dictationPlaysSounds, from: stored)
         case .dictationIdleRelease: adopt(\.dictationIdleRelease, from: stored)
         case .dictationLanguage: adopt(\.dictationLanguage, from: stored)
@@ -1058,6 +1081,13 @@ final class AppSettings {
             defaults.object(forKey: Key.dictationAdaptsCapitalization.rawValue) == nil
             || defaults.bool(forKey: Key.dictationAdaptsCapitalization.rawValue)
         dictationLiveInsertion = defaults.bool(forKey: Key.dictationLiveInsertion.rawValue)
+        dictationLivePreview = defaults.bool(forKey: Key.dictationLivePreview.rawValue)
+        dictationCleanup =
+            defaults.string(forKey: Key.dictationCleanup.rawValue)
+            .flatMap(DictationCleanup.init) ?? .off
+        dictationCleanupModel =
+            defaults.data(forKey: Key.dictationCleanupModel.rawValue)
+            .flatMap { try? JSONDecoder().decode(AIModelSelection.self, from: $0) }
         dictationPlaysSounds =
             defaults.object(forKey: Key.dictationPlaysSounds.rawValue) == nil
             || defaults.bool(forKey: Key.dictationPlaysSounds.rawValue)

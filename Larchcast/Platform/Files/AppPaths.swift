@@ -3,7 +3,7 @@
 // Based on Tinycast, Copyright (C) 2026 Abue Ammar, AGPL-3.0-or-later.
 import Foundation
 
-/// The per-channel storage roots. Keyed by bundle id so a Dev build never shares a stable's dirs.
+/// Storage roots keyed by bundle id so another app or a suffixed bundle id stays separate.
 enum AppPaths {
     static func caches(
         bundleID: String = Bundle.main.bundleIdentifier ?? "app.larchcast"
@@ -17,7 +17,7 @@ enum AppPaths {
         root(.applicationSupportDirectory, bundleID: bundleID)
     }
 
-    /// `~/.config/larchcast/settings.json`; another channel suffixes the folder, as `larchcast-dev`.
+    /// `~/.config/larchcast/settings.json`; a suffixed bundle id gets `larchcast-<suffix>`.
     static func settingsFile(
         bundleID: String = Bundle.main.bundleIdentifier ?? "app.larchcast"
     ) -> URL {

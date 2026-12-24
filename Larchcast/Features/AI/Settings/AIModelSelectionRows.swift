@@ -10,6 +10,8 @@ struct AIModelSelectionRows<ModelLabel: View, EffortLabel: View>: View {
     var inheritedTitle: String?
     /// For a caller whose instructions the on-device model would never receive.
     var excludesOnDevice = false
+    /// Keeps a saved choice in the list even when it is hidden from the default picker.
+    var including: AIModelSelection?
     let select: (AIModelSelection?) -> Void
     @ViewBuilder let modelLabel: () -> ModelLabel
     @ViewBuilder let effortLabel: () -> EffortLabel
@@ -48,7 +50,8 @@ struct AIModelSelectionRows<ModelLabel: View, EffortLabel: View>: View {
 
     private var modelGroups: [AIModelOptionGroup] {
         let groups = AIModelOption.availableGroups(
-            settings: settings, subscription: subscription, installedAI: installedAI)
+            settings: settings, subscription: subscription, installedAI: installedAI,
+            including: including)
         return excludesOnDevice ? groups.filter { $0.source != .appleIntelligence } : groups
     }
 

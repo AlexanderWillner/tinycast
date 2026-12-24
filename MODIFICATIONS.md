@@ -269,13 +269,14 @@ The complete path list relative to `v0.22.0` is at the end of this file.
   `Larchcast/larchcast.icon`, `Config/Larchcast.xcconfig`, `Tests/LarchcastTests/` and the
   `Larchcast` scheme. The original app icon, menu-bar mark and Settings previews replace the
   upstream artwork; see “Original brand and static website” below.
-- Replaced bundle IDs with `app.larchcast` (stable and beta, selected by
-  `LarchcastReleaseChannel`), `app.larchcast.dev` (Debug/Dev) and the `.dictation` helper suffix. Replaced URL
+- Replaced bundle IDs with `app.larchcast` for stable, beta and Debug (stable and beta selected by
+  `LarchcastReleaseChannel`, Debug using `development`), `app.larchcast.dev.e2e` for the isolated
+  EndToEnd tests, and the `.dictation` helper suffix. Replaced URL
   schemes with `larchcast` and `larchcast-dev`; the Raycast URL schemes (`raycast`, `com.raycast`)
   and the Raycast runtime remain. Replaced the backup UTI with `app.larchcast.backup` and the
   backup extension with `.larchcast`.
 - Replaced `TINYCAST_*` build settings with `LARCHCAST_*` and the `Tinycast` Xcode scheme with
-  `Larchcast`. Config paths now use `~/.config/larchcast` and `~/.config/larchcast-dev`.
+  `Larchcast`. Config paths now use `~/.config/larchcast` (and `larchcast-dev.e2e` for EndToEnd).
 - Updated visible copy, Localizable.xcstrings, Info.plist strings, docs, scripts and workflows to
   Larchcast and `www.larchcast.app`. The fork's links are
   <https://www.larchcast.app>, <https://github.com/larchcast/larchcast>,

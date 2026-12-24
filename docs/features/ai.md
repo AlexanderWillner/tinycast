@@ -3,8 +3,9 @@
 Larchcast has one app-wide provider layer for features that need text generation. Chat chooses its
 model from Quick AI's header or the AI Chat composer, and `AIChatCoordinator.provider(for:)`
 builds that chat's route through `AIProviderFactory` to stream an `AIRequest`.
-Chat is the first consumer and [Quick Actions](quick-actions.md) the second; the provider layer
-depends on neither, and Quick Actions carries its own route rather than borrowing this one.
+Chat is the first consumer and [Quick Actions](quick-actions.md) the second; dictation's optional
+cleanup is the third and uses the default model. The provider layer depends on none of them, and
+Quick Actions carries its own route rather than borrowing this one.
 
 Chat has two surfaces over one history. **Quick AI** is the palette screen: Tab from the launcher
 asks what you typed, and the answer appears in place. **AI Chat** is a window: saved conversations
@@ -642,7 +643,8 @@ and the Actions menu's own chords, and dies with the window.
   is rebound or torn down; a queued transcript cannot land in another chat or a closed editor.
 
 `AIChatState` turns provider-neutral stream events into one live assistant message. Thinking state is
-shown without entering the transcript, partial text is preserved on failure, cancellation invalidates
+shown without entering the transcript, partial text is preserved on failure, a streamed provider
+refusal stays visible as a failed reply and never replayed as context, cancellation invalidates
 the active generation, and only completed assistant messages become context for the next request.
 Assistant replies render Markdown and LaTeX math; user messages remain literal. A reply keeps streaming while the
 palette is hidden, the window is closed or showing another chat (the state is `AppCore`'s, not the

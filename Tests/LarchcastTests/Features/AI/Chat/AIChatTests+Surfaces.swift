@@ -20,6 +20,28 @@ extension AISuite.AIChatTests {
         #expect(scratch.store.session(id: chat.session.id)?.messages.map(\.text) == ["Why?", "Second"])
     }
 
+    @Test func aRefusalMarksTheReplyFailedAndStaysOutOfContext() async throws {
+        let scratch = try ChatScratch()
+        let chat = AIChatState(history: scratch.store)
+        let provider = ScriptedProvider(rounds: [[.refusal("I can't help with that."), .finished]])
+        chat.send("Question", using: provider)
+        await Self.settled(chat)
+        let reply = try #require(chat.session.messages.last)
+        #expect(reply.state == .failed)
+        #expect(reply.text == "I can't help with that.")
+        #expect(chat.session.historyMessages.map(\.role) == [.user])
+    }
+
+    @Test func aRefusalFollowedByStreamErrorKeepsTheRefusalText() async throws {
+        let scratch = try ChatScratch()
+        let chat = AIChatState(history: scratch.store)
+        chat.send("Question", using: RefusingThenFailingProvider())
+        await Self.settled(chat)
+        let reply = try #require(chat.session.messages.last)
+        #expect(reply.state == .failed)
+        #expect(reply.text == "I can't help with that.")
+    }
+
     @Test func followUpsAndToolRoundsIdentifyTheirConversationButANewChatDoesNot() async throws {
         let scratch = try ChatScratch()
         let chat = AIChatState(history: scratch.store)

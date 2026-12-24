@@ -34,8 +34,8 @@ published on the fork's GitHub Releases page:
 The `larchcast@beta` cask will be added with the first published beta release. Beta and stable
 share the same app identity and data, so installing a beta replaces stable rather than running side
 by side. Casks declare `auto_updates true`: the app updates itself from its own GitHub release feed,
-and Homebrew does not fight or roll back that update. The Dev channel (`app.larchcast.dev`) never
-updates itself.
+and Homebrew does not fight or roll back that update. The local Debug build shares the `app.larchcast`
+identity and data but carries `LarchcastReleaseChannel=development`, so it never updates itself.
 
 ## Build from source
 
@@ -52,9 +52,13 @@ xcodebuild -project Larchcast.xcodeproj -scheme Larchcast -configuration Debug \
   -derivedDataPath build/DerivedData build
 ```
 
-The Debug build produces `Larchcast Dev.app` with bundle id `app.larchcast.dev`. Fresh
-clones build with ad-hoc signing; `./Scripts/setup-signing.sh` selects the stable
-`Larchcast Self-Signed` identity so macOS keeps your permissions across rebuilds. Open
+The Debug build produces `Larchcast Dev.app` with the shared `app.larchcast` bundle id, so it uses
+the same preferences, caches and login item as an installed release; `just run` quits running
+instances first. Keychain service names match, but a differently signed build may need approval or
+be denied access; macOS permissions follow the signing identity, so grant them to the build you run.
+Fresh clones build with ad-hoc signing; `./Scripts/setup-signing.sh` selects the stable
+`Larchcast Self-Signed` identity so macOS keeps permissions across rebuilds of that same identity.
+Open
 `Larchcast.xcodeproj` and press ⌘R if you prefer the IDE.
 
 ## First launch
@@ -88,6 +92,6 @@ clones build with ad-hoc signing; `./Scripts/setup-signing.sh` selects the stabl
 - **Signing:** see [`docs/signing.md`](signing.md). Releases are signed with a Developer ID and
   notarized; local builds are not notarized.
 - **Updates fail closed:** release downloads must have a valid update signature or match the
-  running copy's Developer ID requirement, and the Dev channel never updates. That is expected, not
-  a bug.
+  running copy's Developer ID requirement, and the development channel never updates. That is
+  expected, not a bug.
 - More help: [`SUPPORT.md`](../SUPPORT.md).

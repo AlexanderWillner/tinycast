@@ -4,6 +4,7 @@ import DictationCore
 import SwiftUI
 
 struct DictationSettingsView: View {
+    @Environment(AppCore.self) private var core
     @Environment(DictationCoordinator.self) private var coordinator
     @Environment(MainAppLink.self) private var mainApp
     @Environment(AppSettings.self) private var settings
@@ -181,9 +182,42 @@ struct DictationSettingsView: View {
                     } label: {
                         SettingsRowTitle(.dictationOutput, "When finished")
                     }
+                    Toggle(isOn: $settings.dictationLivePreview) {
+                        SettingsRowTitle(.dictationOutput, "Show live preview")
+                        Text("Show recognized text while you speak.")
+                    }
                     Toggle(isOn: $settings.dictationLiveInsertion) {
                         SettingsRowTitle(.dictationOutput, "Insert while recording")
                         Text("Paste each chunk as you speak, instead of only when finished.")
+                    }
+                    if settings.aiEnabled {
+                        Picker(selection: $settings.dictationCleanup) {
+                            ForEach(DictationCleanup.allCases) { level in
+                                Text(level.title).tag(level)
+                            }
+                        } label: {
+                            SettingsRowTitle(.dictationOutput, "Clean up with AI")
+                            Text(
+                                "Send the transcript to an AI model; removes filler words and fixes grammar."
+                            )
+                        }
+                        .disabled(settings.dictationLiveInsertion)
+                        if settings.dictationCleanup != .off {
+                            AIModelSelectionRows(
+                                selection: settings.dictationCleanupModel,
+                                inheritedTitle: String(localized: "Same as default model"),
+                                including: settings.dictationCleanupModel,
+                                select: { settings.dictationCleanupModel = $0 },
+                                modelLabel: {
+                                    SettingsRowTitle(.dictationOutput, "Clean up model")
+                                    Text("Defaults to your default AI model.")
+                                },
+                                effortLabel: {
+                                    SettingsRowTitle(.dictationOutput, "Reasoning effort")
+                                }
+                            )
+                            .disabled(settings.dictationLiveInsertion)
+                        }
                     }
                     Toggle(isOn: $settings.dictationAdaptsCapitalization) {
                         SettingsRowTitle(.dictationOutput, "Adapt capitalization")
@@ -198,6 +232,10 @@ struct DictationSettingsView: View {
                         )
                         if !settings.aiEnabled {
                             Text("Turn on AI to dictate questions to Quick AI.")
+                            Text("Turn on AI in Settings → AI to clean up dictated text.")
+                        }
+                        if settings.aiEnabled, settings.dictationLiveInsertion {
+                            Text("Clean up is available when Insert while recording is off.")
                         }
                     }
                 }
@@ -207,8 +245,12 @@ struct DictationSettingsView: View {
         .formStyle(.grouped)
         .settingsScrollTarget(.dictation)
         .onAppear {
+            core.applyInstalledAILifecycle()
             microphoneAccess = Permissions.microphoneAccess()
             if settings.dictationEnabled { microphones = DictationCapture.microphones }
+        }
+        .onChange(of: settings.aiEnabled) { _, enabled in
+            if enabled { core.applyInstalledAILifecycle() }
         }
         .onChange(of: settings.dictationEnabled) { _, enabled in
             if enabled { microphones = DictationCapture.microphones }

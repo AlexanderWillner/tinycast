@@ -17,13 +17,19 @@ struct AIResponsesDecoder: Sendable {
             throw AIProviderError.malformedResponse
         }
         switch type {
-        case "response.output_text.delta", "response.refusal.delta":
+        case "response.output_text.delta":
             guard let delta = event["delta"] as? String else {
                 throw AIProviderError.malformedResponse
             }
             guard !delta.isEmpty else { return [] }
             citations.record(delta)
             return [.text(delta)]
+        case "response.refusal.delta":
+            guard let delta = event["delta"] as? String else {
+                throw AIProviderError.malformedResponse
+            }
+            guard !delta.isEmpty else { return [] }
+            return [.refusal(delta)]
         case "response.output_item.added":
             let item = event["item"] as? [String: Any]
             switch item?["type"] as? String {

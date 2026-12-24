@@ -6,7 +6,7 @@ another app.
 
 ## Invariants
 
-- **Snippets are channel-isolated and path-identified.** They persist under
+- **Snippets are path-identified and keyed by bundle id.** They persist under
   `~/Library/Application Support/<bundle-id>/Snippets/` unless the user chooses a folder;
   `StoredSnippet.ID` is the standardized source path, and an external rename is a delete plus a create.
   Across Macs, [iCloud Sync](icloud-sync.md) knows a snippet by its file name alone, since each Mac's
@@ -33,7 +33,7 @@ another app.
 
 ## Storage and identity
 
-Each app channel owns a separate library:
+Each bundle id owns one library:
 
 ```text
 ~/Library/Application Support/<bundle-id>/Snippets/
@@ -45,8 +45,10 @@ points the library at another folder, absolute or under `~/`, as it is: nothing 
 `SnippetsStore.relocate` stops, swaps and reloads. The folder is excluded from backups, since it names
 a place on this Mac.
 
-Debug (`app.larchcast.dev`), beta, and stable therefore never share snippet files. The storage
-root and bundle identifier are injectable, so `SnippetsTests` uses its own temporary libraries.
+Debug (`Larchcast Dev.app`), beta and stable all share `app.larchcast`, so they share snippet files
+unless a separate folder is chosen; EndToEnd keeps its own `app.larchcast.dev.e2e` library. The
+storage root and bundle identifier are injectable, so `SnippetsTests` uses its own temporary
+libraries.
 
 A stored snippet's identity is the standardized path of its Markdown file. Changing `name` or other
 frontmatter keeps the same identity. Renaming a file outside Larchcast appears as deletion of the old
@@ -445,7 +447,7 @@ stale load generations, and rearms after the directory is renamed, replaced, or 
 
 The editor keeps its draft in memory and writes only on **Save**; **New** creates no file until that
 first save. Saves and deletes include the loaded source revision. All repository instances
-for one channel share a serialized owner, and each mutation uses `NSFileCoordinator` before
+for one bundle id share a serialized owner, and each mutation uses `NSFileCoordinator` before
 revalidating the path and source revision immediately beside the atomic write or removal. Cooperative
 writers therefore produce a conflict instead of being overwritten. macOS path-based APIs cannot
 provide a true compare-and-swap against an uncooperative process that writes in the final interval

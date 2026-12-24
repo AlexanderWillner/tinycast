@@ -117,6 +117,7 @@ enum SettingsFileSchema {
         case .dictationDestination: return bind(settings, \.dictationDestination)
         case .dictationAdaptsCapitalization: return bind(settings, \.dictationAdaptsCapitalization)
         case .dictationLiveInsertion: return bind(settings, \.dictationLiveInsertion)
+        case .dictationLivePreview: return bind(settings, \.dictationLivePreview)
         case .dictationIdleRelease: return bind(settings, \.dictationIdleRelease)
         case .dictationLanguage:
             return bind(settings, \.dictationLanguage) { language in

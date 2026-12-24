@@ -100,6 +100,7 @@ final class UpdateCheckStore {
     }
 
     func recordInstall(of version: AppVersion) {
+        guard channel.updatesItself else { return }
         installedVersion = version
         persist()
     }
@@ -111,7 +112,7 @@ final class UpdateCheckStore {
 
     /// Taken once. A newer version running came from elsewhere, so it reports nothing.
     func takeInstallReport() -> InstallReport? {
-        guard let installed = installedVersion else { return nil }
+        guard channel.updatesItself, let installed = installedVersion else { return nil }
         installedVersion = nil
         persist()
         guard let runningVersion else { return nil }

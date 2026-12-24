@@ -31,8 +31,8 @@ enum SyncSettingScope {
         case .aiSystemPrompt, .aiSystemPromptEnabled: .aiCommands
         case .aiRetention: .aiChats
         case .dictationMode, .dictationPlaysSounds, .dictationDestination,
-            .dictationAdaptsCapitalization, .dictationLiveInsertion, .dictationIdleRelease,
-            .dictationLanguage:
+            .dictationAdaptsCapitalization, .dictationLiveInsertion, .dictationLivePreview,
+            .dictationIdleRelease, .dictationLanguage:
             .dictation
         case .customWindowSizes, .windowLayouts, .windowRooms: .windowLayouts
         case .launcherShortcut, .hyperKey, .hyperKeyIncludesShift, .hyperKeyQuickPress,

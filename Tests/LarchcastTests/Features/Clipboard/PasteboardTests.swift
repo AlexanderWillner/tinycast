@@ -360,6 +360,13 @@ extension ClipboardSuite {
             #expect(ClipboardManager.plainText(fromRichTextOn: boards.make()) == nil)
         }
 
+        @Test func aMarkedStringCopySkipsClipboardHistory() {
+            let board = boards.make()
+            Paster.copyString("recovered", to: board)
+            #expect(board.string(forType: .string) == "recovered")
+            #expect(board.types?.contains(ClipboardManager.internalType) == true)
+        }
+
         // MARK: Writing entries back
 
         @Test func aFileEntryWritesBackAsTheFileAndItsPath() throws {

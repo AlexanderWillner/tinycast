@@ -35,9 +35,12 @@ struct AppleIntelligenceProvider: AIProvider {
                     let session = LanguageModelSession(
                         model: SystemLanguageModel(guardrails: guardrails),
                         transcript: turn.transcript)
-                    let options = GenerationOptions(
-                        maximumResponseTokens: min(
-                            request.maxOutputTokens, AppleIntelligence.maxOutputTokens))
+                    let options =
+                        request.appliesOutputTokenLimit
+                        ? GenerationOptions(
+                            maximumResponseTokens: min(
+                                request.maxOutputTokens, AppleIntelligence.maxOutputTokens))
+                        : GenerationOptions()
                     var delta = AppleIntelligenceDelta()
                     for try await snapshot in session.streamResponse(to: prompt, options: options) {
                         try Task.checkCancellation()

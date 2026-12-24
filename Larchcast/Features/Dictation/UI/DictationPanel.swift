@@ -8,6 +8,7 @@ final class DictationDisplayState {
     enum Phase { case listening, transcribing }
     var phase: Phase = .listening
     var levels = [Float](repeating: 0, count: DictationSpectrum.barCount)
+    var preview = ""
 }
 
 private struct DictationWaveform: View {
@@ -32,6 +33,19 @@ private struct DictationWaveform: View {
     }
 }
 
+private struct DictationListeningWave: View {
+    let levels: [Float]
+
+    var body: some View {
+        DictationWaveform(
+            levels: levels.enumerated().map { index, level in
+                let edge = min(1, Float(min(index, levels.count - 1 - index)) / 4)
+                let taper = edge * edge * (3 - 2 * edge)
+                return level * (0.2 + 0.8 * taper)
+            }, processing: false)
+    }
+}
+
 private struct DictationProcessingWave: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var startedAt = Date()
@@ -50,27 +64,67 @@ private struct DictationProcessingWave: View {
     }
 }
 
-private struct DictationPanelView: View {
+private struct DictationCompactView: View {
     let state: DictationDisplayState
 
     var body: some View {
         Group {
             if state.phase == .listening {
-                DictationWaveform(
-                    levels: state.levels.enumerated().map { index, level in
-                        let edge = min(1, Float(min(index, state.levels.count - 1 - index)) / 4)
-                        let taper = edge * edge * (3 - 2 * edge)
-                        return level * (0.2 + 0.8 * taper)
-                    }, processing: false
-                )
-                .accessibilityLabel("Dictation listening")
+                DictationListeningWave(levels: state.levels)
+                    .accessibilityLabel("Dictation listening")
             } else {
                 DictationProcessingWave()
                     .accessibilityLabel("Transcribing dictation")
             }
         }
         .frame(width: Theme.Size.dictationPanel.width, height: Theme.Size.dictationPanel.height)
+    }
+}
+
+private struct DictationPreviewView: View {
+    let state: DictationDisplayState
+
+    var body: some View {
+        HStack(alignment: .center, spacing: Theme.Spacing.lg) {
+            Group {
+                if state.phase == .listening {
+                    DictationListeningWave(levels: state.levels)
+                } else {
+                    DictationProcessingWave()
+                }
+            }
+            .fixedSize()
+            .accessibilityHidden(true)
+            Text(state.preview)
+                .font(Theme.Typography.rowTitle)
+                .foregroundStyle(Theme.Colors.textPrimary)
+                .lineLimit(2)
+                .truncationMode(.head)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, Theme.Spacing.xxl)
+        .frame(width: Theme.Size.dictationPreview.width, height: Theme.Size.dictationPreview.height)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct DictationPanelView: View {
+    let state: DictationDisplayState
+    let onPreviewVisibility: (Bool) -> Void
+
+    var body: some View {
+        Group {
+            if state.preview.isEmpty {
+                DictationCompactView(state: state)
+            } else {
+                DictationPreviewView(state: state)
+            }
+        }
         .glassEffect(.regular, in: .capsule)
+        .onChange(of: state.preview.isEmpty, initial: true) { _, empty in
+            onPreviewVisibility(!empty)
+        }
     }
 }
 
@@ -128,25 +182,43 @@ final class DictationPanelController: DictationPanelPresenting {
     func show() {
         let screen = NSScreen.main ?? NSScreen.screens.first
         guard let frame = screen?.visibleFrame else { return }
+        state.phase = .listening
+        state.levels = [Float](repeating: 0, count: DictationSpectrum.barCount)
+        state.preview = ""
         let panel =
             panel
             ?? DictationPanel(
-                content: NSHostingView(rootView: DictationPanelView(state: state).motionScope()))
+                content: NSHostingView(
+                    rootView: DictationPanelView(state: state) { [weak self] visible in
+                        self?.resize(previewVisible: visible)
+                    }.motionScope()))
         panel.onAccept = onAccept
         panel.onCancel = onCancel
         self.panel = panel
         let size = Theme.Size.dictationPanel
-        panel.setFrameOrigin(
-            NSPoint(
+        panel.setFrame(
+            NSRect(
                 x: frame.midX - size.width / 2,
-                y: frame.minY + frame.height * 0.1 - size.height / 2))
-        state.phase = .listening
-        state.levels = [Float](repeating: 0, count: DictationSpectrum.barCount)
+                y: frame.minY + frame.height * 0.1 - size.height / 2,
+                width: size.width, height: size.height),
+            display: true)
         panel.makeKeyAndOrderFront(nil)
     }
 
     func close() {
         panel?.orderOut(nil)
         panel = nil
+        state.preview = ""
+    }
+
+    private func resize(previewVisible: Bool) {
+        guard let panel else { return }
+        let size = previewVisible ? Theme.Size.dictationPreview : Theme.Size.dictationPanel
+        guard panel.frame.size != size else { return }
+        let frame = panel.frame
+        panel.setFrame(
+            NSRect(
+                x: frame.midX - size.width / 2, y: frame.minY, width: size.width, height: size.height),
+            display: true)
     }
 }

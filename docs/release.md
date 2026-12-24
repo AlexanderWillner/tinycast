@@ -69,7 +69,8 @@ Choose **Actions** → **Release** → **Run workflow** and set the channel and 
 - **channel**: `beta` or `stable`. Both build the same `Larchcast.app` with bundle id
   `app.larchcast`; only the `LarchcastReleaseChannel` Info.plist value and prerelease flag differ,
   so beta and stable share data and permissions while one replaces the other. The local
-  `Larchcast Dev.app` stays separate. A new beta dispatch adds `-beta.N` using the Actions run
+  `Larchcast Dev.app` shares the same identity and data, but sets `LarchcastReleaseChannel` to
+  `development`, so it never updates; the isolated EndToEnd test build keeps its own identity. A new beta dispatch adds `-beta.N` using the Actions run
   number. A retry keeps that number. Stable ships the version as-is.
 - **version**: base semver, e.g. `0.2.0`.
 
@@ -100,9 +101,10 @@ CloudKit schema and passes no iCloud or push entitlements. Builds sign with the 
 and `Scripts/verify-signature.sh` asserts that no profile or iCloud entitlement is present.
 
 Channel stable and beta both use `app.larchcast`, so a stable build satisfies the same bundle
-identity as the beta. The Dictation helper derives its own identifier with a `.dictation` suffix;
-signature verification checks that its bundle and signing identifiers agree and remain distinct
-from the main app.
+identity as the beta. Debug uses the same bundle id with `LarchcastReleaseChannel=development`;
+EndToEnd keeps `app.larchcast.dev.e2e`. The Dictation helper derives its own identifier with a
+`.dictation` suffix; signature verification checks that its bundle and signing identifiers agree
+and remain distinct from the main app.
 
 ### Automatic macOS fallback
 
