@@ -144,7 +144,9 @@ final class AIChatState {
                 guard let self, !Task.isCancelled, self.replyGeneration == generation,
                     self.isStreaming
                 else { return }
-                self.finishLast(state: .failed, fallback: error.localizedDescription)
+                self.finishLast(
+                    state: .failed,
+                    fallback: self.receivedRefusal ? "" : error.localizedDescription)
             }
         }
     }

@@ -32,6 +32,16 @@ extension AISuite.AIChatTests {
         #expect(chat.session.historyMessages.map(\.role) == [.user])
     }
 
+    @Test func aRefusalFollowedByStreamErrorKeepsTheRefusalText() async throws {
+        let scratch = try ChatScratch()
+        let chat = AIChatState(history: scratch.store)
+        chat.send("Question", using: RefusingThenFailingProvider())
+        await Self.settled(chat)
+        let reply = try #require(chat.session.messages.last)
+        #expect(reply.state == .failed)
+        #expect(reply.text == "I can't help with that.")
+    }
+
     @Test func followUpsAndToolRoundsIdentifyTheirConversationButANewChatDoesNot() async throws {
         let scratch = try ChatScratch()
         let chat = AIChatState(history: scratch.store)
