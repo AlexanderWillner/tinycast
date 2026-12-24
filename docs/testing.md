@@ -94,12 +94,11 @@ xcodebuild test -project Larchcast.xcodeproj -scheme LarchcastEndToEnd -configur
     -parallel-testing-enabled NO -quiet
 ```
 
-The `EndToEnd` configuration builds the app with a dedicated
-`app.larchcast.dev.e2e` bundle id and `larchcast-dev-e2e://` URL scheme. The tests live in
-`Tests/LarchcastEndToEndTests/` as nested suites under `DesktopTests`, use `@Test(arguments:
-Launch.palettes)` with `EndToEnd.run`, and are skipped by default in an unfiltered SwiftPM run. Each
-case gets a temporary home and a fresh exchange-rate cache; the runner clears the dedicated E2E
-defaults domain before and after the run.
+The `EndToEnd` configuration builds with a dedicated `app.larchcast.dev.e2e` bundle id and
+`larchcast-dev-e2e://` URL scheme. The tests live in `Tests/LarchcastEndToEndTests/` as nested
+suites under `DesktopTests`, use `@Test(arguments: Launch.palettes)` with `EndToEnd.run`, and are
+skipped by default in an unfiltered SwiftPM run. Each case gets a temporary home and a fresh
+exchange-rate cache; the runner clears the dedicated E2E defaults domain before and after the run.
 
 Opt-in checks use `LARCHCAST_TEST_*` environment variables; under `xcodebuild` prefix them with
 `TEST_RUNNER_`. For example set `TEST_RUNNER_LARCHCAST_TEST_CLIPBOARD=1` for live clipboard capture
@@ -201,9 +200,9 @@ with the reason in the message.
 
 ### Isolation
 
-Under Xcode, `Bundle.main` in `LarchcastTests` is `Larchcast Dev.app`, with access to the dev channel's
-real state. Under SwiftPM the runner supplies `Bundle.main`. Both have access to your login session.
-Keep test state separate from the apps you use.
+Under Xcode, `Bundle.main` in `LarchcastTests` is `Larchcast Dev.app`, with access to the shared
+app's real state. Under SwiftPM the runner supplies `Bundle.main`. Both have access to your login
+session. Keep test state separate from the apps you use.
 
 - **Preferences:** a `UserDefaults(suiteName:)` unique to the test, removed afterwards: a
   `ScratchDefaults` from `Support/`, held for as long as the test uses it. Never `UserDefaults.standard`.
@@ -479,8 +478,9 @@ There is no UI test suite, so this is it. Run the core sweep for any change that
 run the scoped section for whatever feature you touched. Budget about five minutes plus three per
 section.
 
-Run against the **Debug channel** (`Larchcast Dev.app`, `app.larchcast.dev`). It has its own
-prefs, caches, TCC grants and login item, so this cannot disturb an installed copy.
+Run against the **Debug build** (`Larchcast Dev.app`, `app.larchcast`). It shares prefs, caches,
+TCC grants and the login item with installed copies, so quit the installed app first and expect
+the sweep to change its live state.
 
 ### Core
 
@@ -1142,7 +1142,7 @@ Debug answers `larchcast-dev://`; use that scheme for every link below.
 - Untick a category on **import** and confirm it did not arrive, while the ticked ones did
 - An image clip round-trips and still renders; the archive can then be deleted without breaking it
 - A file whose `manifest.json` `format` was hand-edited is refused **with a message naming it**
-- Cancelling the save panel leaves nothing in `~/Library/Caches/app.larchcast.dev/backup-staging/`
+- Cancelling the save panel leaves nothing in `~/Library/Caches/app.larchcast/backup-staging/`
 - **`snippetsEnabled` is not in the exported file**, and importing does not enable snippets
 - Nothing in the extracted tree names a Keychain item, an extension, or an AI conversation
 - Export only Quicklinks: the file holds `quicklinks.json` with their shortcuts, and importing it
@@ -1180,14 +1180,14 @@ steps return only when Larchcast has its own container and profile.
 ### Clean install
 
 The realistic storage failure is a store that crashes on an absent file rather than starting empty.
-Wipe the Dev channel and check that path directly:
+Wipe the app's shared state and check that path directly:
 
 ```sh
-rm -rf ~/Library/Caches/app.larchcast.dev
-rm -rf "$HOME/Library/Application Support/app.larchcast.dev"
-rm -rf ~/.config/larchcast-dev
-defaults delete app.larchcast.dev 2>/dev/null || true
-tccutil reset Accessibility app.larchcast.dev 2>/dev/null || true
+rm -rf ~/Library/Caches/app.larchcast
+rm -rf "$HOME/Library/Application Support/app.larchcast"
+rm -rf ~/.config/larchcast
+defaults delete app.larchcast 2>/dev/null || true
+tccutil reset Accessibility app.larchcast 2>/dev/null || true
 ```
 
 - Launches with every store directory absent: no crash, no hang; onboarding runs
@@ -1236,5 +1236,5 @@ tccutil reset Accessibility app.larchcast.dev 2>/dev/null || true
 - **Every setting shows its intended default.** Walk the panes: this is what catches a broken
   absence-versus-`false` read
 - Quit and relaunch: everything created above persisted
-- Nothing was written outside `app.larchcast.dev/`. Channel isolation is not negotiable: a
-  Dev build writing into the stable app's directory is a defect even though the data is disposable
+- Nothing was written outside the app's `app.larchcast` directories and `~/.config/larchcast/`.
+  All builds share that identity, so never point a test build at another app's data.

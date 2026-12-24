@@ -61,18 +61,19 @@ Dictation similarly embeds its Swift/Core ML helper, named `Larchcast Dev Dictat
 `Larchcast Dictation` in Release, in an accessory `.app` bundle without a bundled icon. Model weights
 download on demand; none are app resources.
 
-### The dev channel
+### The dev build
 
-Debug builds are a separate channel: **`Larchcast Dev.app`**, bundle id `app.larchcast.dev`.
-Every persisted thing is keyed by bundle id: `~/Library/Preferences/<id>.plist` (settings and hotkey
-bindings), `~/Library/Application Support/<id>/` (the onboarding marker, Notes, snippets, quicklinks,
-clipboard history, calculator history, launch ranking and frequent emoji; Notes and snippets unless
-a folder is chosen),
-`~/Library/Caches/<id>/` (the update check, staged downloads and dormant exchange-rate cache), the
-opt-in `~/.config/larchcast-dev/settings.json` (`larchcast` on stable), the `larchcast-dev://` link scheme
-(`larchcast://` on stable), the `SMAppService`
-login item, and the Accessibility / Input Monitoring (TCC) grants, so a local build can neither read
-nor clobber an installed app's state, and both run side by side.
+Debug builds keep the product name **`Larchcast Dev.app`** and the `larchcast-dev://` link scheme, but
+share the release bundle id `app.larchcast`. Every persisted thing is keyed by that id, so a Debug
+run uses the same state as an installed copy: `~/Library/Preferences/app.larchcast.plist`,
+`~/Library/Application Support/app.larchcast/`, `~/Library/Caches/app.larchcast/`,
+`~/.config/larchcast/settings.json`, the same Keychain items, `SMAppService` login item and TCC
+grants. Only one of Debug and installed releases can run at a time; `just run` stops running
+instances first. Debug sets `LarchcastReleaseChannel` to `development`, which keeps it from checking
+for updates; EndToEnd keeps its own `app.larchcast.dev.e2e` identity for UI tests.
+
+The Debug build starts with whatever state the installed app has; its Accessibility grant and
+hotkeys survive rebuilds because the bundle identity and `Larchcast Self-Signed` stay the same.
 
 **What earns a place in Caches is refetchable, and nothing else.** Anything the user would notice the
 loss of goes in Application Support: `~/Library/Caches` is excluded from Time Machine and the system
@@ -80,10 +81,8 @@ reclaims it under disk pressure without saying so.
 
 Consequences worth knowing:
 
-- The dev build asks for Accessibility on its own the first time, and starts with **no** hotkeys bound
-  and onboarding unseen. Grant and bind once; it persists across rebuilds, because the fixed build path
-  and the `Larchcast Self-Signed` identity keep the TCC grant alive.
-- Don't bind the same global hotkey in both; whichever registered first wins.
+- Don't bind a global hotkey while another build is running; whichever registered first wins until
+  it quits.
 - The Hyper Key's Caps Lock remap lives on the keyboards, which are **shared, not per-bundle**:
   enable Hyper in one build at a time so their keyboard owners do not compete. An identical mapping
   already installed by another build is left unowned.

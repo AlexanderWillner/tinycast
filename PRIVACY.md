@@ -23,8 +23,8 @@ Larchcast stores what it needs to work locally:
   Recording, Microphone, Camera, Contacts, Calendars, Reminders, Full Disk Access and Automation are
   requested only when a feature needs them. Larchcast never widens a permission on its own.
 
-The Debug channel (`Larchcast Dev.app`, bundle id `app.larchcast.dev`) keeps its own
-preferences, Application Support, caches, login item and permissions, separate from a release install.
+The Debug build (`Larchcast Dev.app`) shares the `app.larchcast` bundle id, preferences, Application
+Support, caches, login item and permissions with an installed copy.
 
 ## Network features
 
@@ -94,7 +94,7 @@ locations (or use the app's own uninstall feature, which moves files to the Tras
 - `~/Library/Preferences/app.larchcast*.plist`
 - `~/Library/Application Support/app.larchcast*`
 - `~/Library/Caches/app.larchcast*`
-- `~/.config/larchcast` and `~/.config/larchcast-dev`
+- `~/.config/larchcast`
 - the Larchcast items in your login Keychain
 
 Tinycast, Raycast, Alfred and Pipcast data is untouched.

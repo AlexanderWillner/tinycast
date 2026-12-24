@@ -28,8 +28,8 @@ build: project
     xcodebuild -project Larchcast.xcodeproj -scheme Larchcast -configuration Debug \
         -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath build/DerivedData build
 
-# Build and open the Debug app
-run: build
+# Build, stop running instances and open the Debug app
+run: build _stop
     open "build/DerivedData/Build/Products/Debug/Larchcast Dev.app"
 
 # Run the full test suite (app tests plus both local packages)
@@ -43,6 +43,12 @@ e2e: project
     xcodebuild -project Larchcast.xcodeproj -scheme LarchcastEndToEnd -configuration EndToEnd \
         -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath build/DerivedData \
         -parallel-testing-enabled NO test
+
+# Debug and release share app.larchcast, so only one can run at a time.
+_stop:
+    @pkill -x "Larchcast Dev" 2>/dev/null || true
+    @pkill -x "Larchcast" 2>/dev/null || true
+    @while pgrep -x "Larchcast Dev" >/dev/null || pgrep -x "Larchcast" >/dev/null; do sleep 0.1; done
 
 # Lint Swift, settings search, localizations and migrations
 lint:

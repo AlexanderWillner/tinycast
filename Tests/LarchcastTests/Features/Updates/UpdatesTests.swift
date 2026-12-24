@@ -69,6 +69,7 @@ extension UpdatesSuite {
             (String?.some("app.larchcast"), String?.none, ReleaseChannel.stable, true),
             ("app.larchcast", "stable", .stable, true),
             ("app.larchcast", "beta", .beta, true),
+            ("app.larchcast", "development", .development, false),
             ("app.larchcast", "unknown", .development, false),
             ("app.larchcast.beta", nil, .development, false),
             ("app.larchcast.dev", "beta", .development, false),

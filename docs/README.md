@@ -11,7 +11,7 @@ contradicts the code is a defect, so fix it in the commit that made it wrong.
 | [architecture.md](architecture.md) | How the app is wired: the layers, who owns what, the windows, the Observation model, the folder tree    | a layer boundary, an owner, or the tree changes |
 | [standards.md](standards.md)       | How code here is written: posture, naming, style, concurrency, performance budgets, comments            | a convention changes, or a check is added       |
 | [testing.md](testing.md)           | How to verify a change: the definition of done, the test suite, purity checks, budgets, the manual sweep | a suite moves, or a budget changes             |
-| [development.md](development.md)   | The local loop: setup, build, dev channel, editor, format/lint, generated data                          | the local toolchain changes                     |
+| [development.md](development.md)   | The local loop: setup, build, dev build, editor, format/lint, generated data                            | the local toolchain changes                     |
 | [install.md](INSTALL.md)           | How a user installs Larchcast: requirements, release and Homebrew paths, source build, first launch  | an install path changes                          |
 | [migration.md](MIGRATION.md)       | Automatic and manual migration from Tinycast, Raycast, Alfred and Pipcast; merge rules and limits       | migration sources or behavior change             |
 | [compatibility.md](COMPATIBILITY.md) | Raycast extension compatibility: measured matrix status, targets, known unsupported APIs, test layers | a compatibility wave or measurement changes      |

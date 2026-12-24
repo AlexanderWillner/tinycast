@@ -513,7 +513,7 @@ sits behind the same calls, with no change to the pane.
 ## Installing extensions
 
 Extensions live in `~/Library/Application Support/<bundle id>/extensions/<name>/`, keyed by bundle id
-like everything else, so a Debug build never shares installs with a release channel. A directory holds
+like everything else, so all builds sharing `app.larchcast` use one install store. A directory holds
 `package.json`, `assets/`, one `<command>.js` per command and, when the build externalised
 dependencies, a `node_modules/` of pre-built packages: byte-for-byte the layout Raycast's own
 build produces.
@@ -1023,8 +1023,8 @@ contains frames only (V8 repeats the message, so the headline has to be prepende
 
 ## Where things are stored, and what uninstall removes
 
-Everything is under `~/Library/Application Support/<bundle id>/`, keyed by bundle id so a Debug run
-never shares with an installed copy.
+Everything is under `~/Library/Application Support/<bundle id>/`, keyed by bundle id; Debug and
+releases share `app.larchcast`, while EndToEnd keeps its own test directory.
 
 | What                                               | Where                                                 | Gone on uninstall |
 | -------------------------------------------------- | ----------------------------------------------------- | ----------------- |

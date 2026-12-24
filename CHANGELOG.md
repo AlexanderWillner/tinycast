@@ -14,3 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dictation can show a live transcript preview in its floating panel while recording.
 - Dictation can clean up transcripts with the default or a chosen AI model at Light or Medium
   strength, streaming the result into the panel preview.
+
+### Changed
+
+- Debug builds share the installed app's `app.larchcast` bundle ID, data, permissions and login
+  item, and carry `LarchcastReleaseChannel=development` so they never update; EndToEnd UI tests keep
+  their own isolated `app.larchcast.dev.e2e` identity.

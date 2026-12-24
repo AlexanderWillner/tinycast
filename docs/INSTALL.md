@@ -31,8 +31,8 @@ published on the fork's GitHub Releases page:
 <https://github.com/larchcast/larchcast/releases>.
 
 Casks declare `auto_updates true`: the app updates itself from its own GitHub release feed, and
-Homebrew does not fight or roll back that update. The Dev channel (`app.larchcast.dev`)
-never updates itself.
+Homebrew does not fight or roll back that update. The local Debug build shares the `app.larchcast`
+identity and data but carries `LarchcastReleaseChannel=development`, so it never updates itself.
 
 ## Build from source
 
@@ -49,8 +49,9 @@ xcodebuild -project Larchcast.xcodeproj -scheme Larchcast -configuration Debug \
   -derivedDataPath build/DerivedData build
 ```
 
-The Debug build produces `Larchcast Dev.app` with bundle id `app.larchcast.dev`. Fresh
-clones build with ad-hoc signing; `./Scripts/setup-signing.sh` selects the stable
+The Debug build produces `Larchcast Dev.app` with the shared `app.larchcast` bundle id, so it uses
+the same preferences, caches and permissions as an installed release; `just run` stops running
+instances first. Fresh clones build with ad-hoc signing; `./Scripts/setup-signing.sh` selects the stable
 `Larchcast Self-Signed` identity so macOS keeps your permissions across rebuilds. Open
 `Larchcast.xcodeproj` and press ⌘R if you prefer the IDE.
 
@@ -85,6 +86,6 @@ clones build with ad-hoc signing; `./Scripts/setup-signing.sh` selects the stabl
 - **Signing:** see [`docs/signing.md`](signing.md). Releases are signed with a Developer ID and
   notarized; local builds are not notarized.
 - **Updates fail closed:** release downloads must have a valid update signature or match the
-  running copy's Developer ID requirement, and the Dev channel never updates. That is expected, not
-  a bug.
+  running copy's Developer ID requirement, and the development channel never updates. That is
+  expected, not a bug.
 - More help: [`SUPPORT.md`](../SUPPORT.md).
