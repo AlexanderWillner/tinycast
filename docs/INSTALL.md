@@ -13,30 +13,33 @@ App Store. There is no App Store target, no StoreKit, no in-app purchase and no 
 
 ## Install from a release
 
-The fork's own signed, notarized releases and Homebrew tap are set up by the release pipeline; no
-Homebrew cask has been published yet. When the first beta is published, the intended install paths
-are:
+Version 0.1.0 is published on the fork's GitHub Releases page. The stable cask is available from
+the fork's own tap; Homebrew 6 and later require trusting the non-official tap before loading the
+cask:
 
 ```sh
 # Stable
 brew tap larchcast/larchcast
+brew trust larchcast/larchcast
 brew install --cask larchcast
 
-# Beta (same app identity and data as stable; replaces it)
+# Beta, once the first beta cask is published
 brew install --cask larchcast@beta
 ```
 
-Direct downloads (signed and notarized DMG, updater ZIP, signature and AGPL source archive) will be
+Direct downloads (signed and notarized DMG, updater ZIP, signature and AGPL source archive) are
 published on the fork's GitHub Releases page:
 <https://github.com/larchcast/larchcast/releases>.
 
-Casks declare `auto_updates true`: the app updates itself from its own GitHub release feed, and
-Homebrew does not fight or roll back that update. The local Debug build shares the `app.larchcast`
+The `larchcast@beta` cask will be added with the first published beta release. Beta and stable
+share the same app identity and data, so installing a beta replaces stable rather than running side
+by side. Casks declare `auto_updates true`: the app updates itself from its own GitHub release feed,
+and Homebrew does not fight or roll back that update. The local Debug build shares the `app.larchcast`
 identity and data but carries `LarchcastReleaseChannel=development`, so it never updates itself.
 
 ## Build from source
 
-This is the working install path until the release pipeline and cask are published.
+You can also build the fork locally from source.
 
 ```sh
 git clone https://github.com/larchcast/larchcast.git

@@ -22,10 +22,15 @@ This fork is distributed outside the Mac App Store. There is no Mac App Store ta
 
 ## Install
 
-Install steps, requirements and release channels are in [`docs/INSTALL.md`](docs/INSTALL.md). Signed releases
-and the Homebrew tap (`larchcast` and `larchcast@beta`) are planned in the release part and are not
-published yet; the source build below is the current path. There is no Mac App Store version,
-StoreKit or in-app purchase.
+Install steps, requirements and release channels are in [`docs/INSTALL.md`](docs/INSTALL.md). Release 0.1.0 is available as a [signed and notarized DMG](https://github.com/larchcast/larchcast/releases/download/v0.1.0/Larchcast-0.1.0.dmg) and through the fork's Homebrew tap:
+
+```sh
+brew tap larchcast/larchcast
+brew trust larchcast/larchcast
+brew install --cask larchcast
+```
+
+Homebrew 6 and later require the `brew trust` step for a non-official tap. There is no Mac App Store version, StoreKit or in-app purchase.
 
 ## Requirements
 
