@@ -8,9 +8,6 @@ struct DictationSettingsView: View {
     @Environment(DictationCoordinator.self) private var coordinator
     @Environment(MainAppLink.self) private var mainApp
     @Environment(AppSettings.self) private var settings
-    @Environment(AISettingsStore.self) private var aiSettings
-    @Environment(ChatGPTSubscriptionManager.self) private var subscription
-    @Environment(InstalledAIManager.self) private var installedAI
     @State private var microphones: [AVCaptureDevice] = []
     @State private var modelSize: Int64?
     @State private var microphoneAccess = Permissions.microphoneAccess()
@@ -209,6 +206,7 @@ struct DictationSettingsView: View {
                             AIModelSelectionRows(
                                 selection: settings.dictationCleanupModel,
                                 inheritedTitle: String(localized: "Same as default model"),
+                                including: settings.dictationCleanupModel,
                                 select: { settings.dictationCleanupModel = $0 },
                                 modelLabel: {
                                     SettingsRowTitle(.dictationOutput, "Clean up model")
@@ -250,7 +248,6 @@ struct DictationSettingsView: View {
             core.applyInstalledAILifecycle()
             microphoneAccess = Permissions.microphoneAccess()
             if settings.dictationEnabled { microphones = DictationCapture.microphones }
-            repairCleanupModel()
         }
         .onChange(of: settings.aiEnabled) { _, enabled in
             if enabled { core.applyInstalledAILifecycle() }
@@ -258,11 +255,6 @@ struct DictationSettingsView: View {
         .onChange(of: settings.dictationEnabled) { _, enabled in
             if enabled { microphones = DictationCapture.microphones }
         }
-        .onChange(of: aiSettings.enabledInstalledProviders) { repairCleanupModel() }
-        .onChange(of: aiSettings.connections) { repairCleanupModel() }
-        .onChange(of: subscription.models) { repairCleanupModel() }
-        .onChange(of: subscription.phase) { repairCleanupModel() }
-        .onChange(of: installedAI.statuses) { repairCleanupModel() }
         .task {
             for await _ in NotificationCenter.default.notifications(
                 named: NSApplication.didBecomeActiveNotification)
@@ -284,30 +276,6 @@ struct DictationSettingsView: View {
 
     /// Downloads, removals and the helper run in the main app, which reports their state here.
     private var models: MainAppStatus.DictationModels { mainApp.status.dictationModels }
-
-    /// A removed connection or disabled route follows the default model again, like Quick Actions.
-    private func repairCleanupModel() {
-        guard let selection = settings.dictationCleanupModel else { return }
-        if discoveryIsPending(for: selection.source) { return }
-        let options = AIModelOption.availableGroups(
-            settings: aiSettings, subscription: subscription, installedAI: installedAI
-        ).flatMap(\.options)
-        if !options.contains(where: { $0.matches(selection) }) {
-            settings.dictationCleanupModel = nil
-        }
-    }
-
-    private func discoveryIsPending(for source: AIModelSource) -> Bool {
-        switch source {
-        case .codex:
-            return subscription.phase == .idle || subscription.phase == .starting
-        case .claude, .grok, .openCode, .cursor:
-            guard let kind = source.installedKind else { return false }
-            let phase = installedAI.status(for: kind).phase
-            return phase == .idle || phase == .checking
-        case .appleIntelligence, .api: return false
-        }
-    }
 
     private var enabledBinding: Binding<Bool> {
         Binding(

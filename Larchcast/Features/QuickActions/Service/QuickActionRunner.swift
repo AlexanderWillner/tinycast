@@ -63,7 +63,11 @@ final class QuickActionRunner {
             maxOutputTokens: maxOutputTokens(for: action, selection: selection, on: provider))
         var text = ""
         for try await event in provider.stream(request) {
-            guard case .text(let delta) = event else { continue }
+            let delta: String
+            switch event {
+            case .text(let text), .refusal(let text): delta = text
+            default: continue
+            }
             text += delta
             onDelta(delta)
         }

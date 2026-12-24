@@ -251,7 +251,7 @@ final class AIChatState {
 
     private func receive(_ event: AIStreamEvent) {
         switch event {
-        case .text(let text):
+        case .text(let text), .refusal(let text):
             guard let last = session.messages.last, last.role == .assistant else { return }
             if isThinking { isThinking = false }
             // Buffered in order: thinking before this text must land before it, not after.

@@ -69,7 +69,8 @@ run uses the same state as an installed copy: `~/Library/Preferences/app.larchca
 `~/Library/Application Support/app.larchcast/`, `~/Library/Caches/app.larchcast/`,
 `~/.config/larchcast/settings.json`; the same Keychain service names; the `SMAppService` login item;
 and TCC decisions per signing identity. Only one of Debug and installed releases can run at a time;
-`just run` quits running instances first. Debug sets `LarchcastReleaseChannel` to `development`,
+`just run` quits running instances first (finish any active dictation before running it, since
+quitting cancels an in-flight session). Debug sets `LarchcastReleaseChannel` to `development`,
 which keeps it from checking for updates; EndToEnd keeps its own `app.larchcast.dev.e2e` identity
 for UI tests. TCC grants follow the code signature's designated requirement, so Debug (ad-hoc or
 `Larchcast Self-Signed`) does not inherit a release's permissions; grant them to the build you run.

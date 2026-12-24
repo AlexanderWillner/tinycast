@@ -44,24 +44,30 @@ e2e: project
         -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath build/DerivedData \
         -parallel-testing-enabled NO test
 
-# Quit running apps normally, then bound the wait before launching Debug.
+# Ask running apps to quit normally, then bound the wait before launching Debug.
 _stop:
     #!/usr/bin/env bash
     set -euo pipefail
+    quit_pids=""
     if pgrep -x "Larchcast" >/dev/null; then
-        osascript -e 'tell application "Larchcast" to quit' >/dev/null 2>&1 || true
+        osascript -e 'tell application "Larchcast" to quit' >/dev/null 2>&1 &
+        quit_pids="$quit_pids $!"
     fi
     if pgrep -x "Larchcast Dev" >/dev/null; then
-        osascript -e 'tell application "Larchcast Dev" to quit' >/dev/null 2>&1 || true
+        osascript -e 'tell application "Larchcast Dev" to quit' >/dev/null 2>&1 &
+        quit_pids="$quit_pids $!"
     fi
     for _ in {1..150}; do
         if ! pgrep -x "Larchcast Dev" >/dev/null && ! pgrep -x "Larchcast" >/dev/null; then
-            exit 0
+            break
         fi
         sleep 0.1
     done
-    echo "Larchcast did not quit within 15 seconds; quit it before running just run." >&2
-    exit 1
+    for pid in $quit_pids; do kill "$pid" 2>/dev/null || true; done
+    if pgrep -x "Larchcast Dev" >/dev/null || pgrep -x "Larchcast" >/dev/null; then
+        echo "Larchcast did not quit within 15 seconds; quit it before running just run." >&2
+        exit 1
+    fi
 
 # Lint Swift, settings search, localizations and migrations
 lint:

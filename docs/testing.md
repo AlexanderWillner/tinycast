@@ -474,7 +474,9 @@ so any of them can be taken from `main` whenever a change makes it worth knowing
 
 ## Manual regression sweep
 
-There is no UI test suite, so this is it. Run the core sweep for any change that touches the palette;
+There is no UI test suite, so this is it. Use a disposable macOS account or disposable fixtures:
+destructive sweep steps (such as deleting a quicklink or note) change the shared app data and can
+remove real items in your normal account. Run the core sweep for any change that touches the palette;
 run the scoped section for whatever feature you touched. Budget about five minutes plus three per
 section.
 
@@ -1240,4 +1242,5 @@ tccutil reset Accessibility app.larchcast 2>/dev/null || true
   absence-versus-`false` read
 - Quit and relaunch: everything created above persisted
 - Nothing was written outside the app's `app.larchcast` directories and `~/.config/larchcast/`.
-  All builds share that identity, so never point a test build at another app's data.
+  Debug and installed releases share that identity (EndToEnd keeps `app.larchcast.dev.e2e`), so
+  never point a test build at another app's data.

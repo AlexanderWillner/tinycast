@@ -21,10 +21,10 @@ extension AppCore {
             messages: [
                 AIMessage(role: .user, text: DictationCleanupPrompt.message(for: transcript))
             ],
-            maxOutputTokens: provider is AppleIntelligenceProvider
-                ? max(transcript.count / 3, 64) : AIRequest.defaultMaxOutputTokens)
+            appliesOutputTokenLimit: !(provider is AppleIntelligenceProvider))
         var cleaned = ""
         var truncated = false
+        var refused = false
         for try await event in provider.stream(request) {
             try Task.checkCancellation()
             switch event {
@@ -33,6 +33,8 @@ extension AppCore {
                 onDelta(cleaned)
             case .truncated:
                 truncated = true
+            case .refusal:
+                refused = true
             default:
                 continue
             }
@@ -40,6 +42,10 @@ extension AppCore {
         if truncated {
             throw AIProviderError.responseFailed(
                 String(localized: "The cleanup response was cut off."))
+        }
+        if refused {
+            throw AIProviderError.responseFailed(
+                String(localized: "The model refused to clean up the dictation."))
         }
         let trimmed = cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {

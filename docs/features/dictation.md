@@ -38,13 +38,16 @@ compilation of its 2-bit weights; Ultra's encoder and both variants' decoder/joi
   model from Settings → AI. The picker appears only while AI is enabled; a stored level then inserts
   the raw transcript with a message and never sends it. `dictation.cleanup` is not a `settings.json`
   key and stays out of backups, so an import cannot enable transcript disclosure. A chosen cleanup
-  model is stored per Mac, excluded from backups, follows the default model when unset, and is
-  cleared only after its route is confirmed removed or disabled (not while discovery is pending).
+  model is stored per Mac, excluded from backups, follows the default model when unset, and is kept
+  even if its route is disabled or removed. An unavailable choice falls back to raw text with a
+  message until the user picks a replacement or Same as default model; the pane starts provider
+  discovery when it opens and keeps a hidden active choice in its picker.
   Cleanup never runs while Insert while recording is on for the session, whether or not a chunk was
   pasted; once live text was inserted it is never revised. Light removes fillers and fixes grammar,
   Medium also tightens wording; both keep the speaker's language and formatting, return only the
-  cleaned text, and stream into the panel preview. A failed or truncated cleanup falls back to the
-  raw transcript with a message.
+  cleaned text, and stream into the panel preview. A failed, refused or truncated cleanup falls back
+  to the raw transcript with a message. Apple Intelligence cleanup omits `maximumResponseTokens`
+  because that route ends at a cap without throwing.
 - Carbon or the shared modifier monitor reports release to stop a held recording. Return finishes,
   Escape cancels. Opening a shortcut recorder cancels a held recording before pausing its shortcuts.
   A session token

@@ -165,10 +165,11 @@ extension AISuite {
             #expect(duplicate.isEmpty)
         }
 
-        @Test func refusalsStreamAsAnswerText() throws {
+        @Test func refusalsStreamAsRefusalEvents() throws {
             var decoder = AIStreamDecoder(shape: .openAIResponses)
-            let events = try decoder.feed(sse([["type": "response.refusal.delta", "delta": "Cannot help"]]))
-            #expect(events == [.text("Cannot help")])
+            let events = try decoder.feed(
+                sse([["type": "response.refusal.delta", "delta": "Cannot help"]]))
+            #expect(events == [.refusal("Cannot help")])
         }
 
         @Test(arguments: ["response.failed", "response.incomplete", "error"])
