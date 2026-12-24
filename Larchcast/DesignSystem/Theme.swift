@@ -300,6 +300,7 @@ enum Theme {
         static let hudWidth: CGFloat = 200
         static let hudHeight: CGFloat = 100
         static let dictationPanel = CGSize(width: 144, height: 44)
+        static let dictationPreview = CGSize(width: 460, height: 72)
         static let dictationWaveBar: CGFloat = 2
         /// Read-only volume bar geometry used by the HUD.
         static let volumeTrackHeight: CGFloat = 6

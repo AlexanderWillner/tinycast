@@ -11,3 +11,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Store-installed Raycast extensions can update automatically in the background when
   "Automatically update extensions" is enabled in Settings › Extensions.
+- Dictation can show a live transcript preview in its floating panel while recording.
+- Dictation can clean up transcripts with the default or a chosen AI model at Light or Medium
+  strength, streaming the result into the panel preview.

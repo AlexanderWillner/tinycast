@@ -105,6 +105,9 @@ final class AppCore {
     @ObservationIgnored private(set) lazy var dictationCoordinator = DictationCoordinator(
         settings: settings, hotKeys: hotKeys, models: dictationModels, injector: textInjector,
         audioDucker: dictationAudioDucker,
+        cleanUp: { [unowned self] transcript, level, onDelta in
+            try await self.cleanUpDictation(transcript, level: level, onDelta: onDelta)
+        },
         confirmEnable: { [unowned self] in
             await self.confirm(
                 title: String(localized: "Enable Dictation?"),

@@ -6,6 +6,10 @@ import DictationCore
 @Observable
 final class DictationCoordinator {
     typealias Transcribe = @MainActor ([Float], DictationModel, String?) async throws -> String
+    typealias CleanUp =
+        @MainActor (
+            _ transcript: String, _ level: DictationCleanup, _ onDelta: @MainActor (String) -> Void
+        ) async throws -> String
 
     private enum Phase { case idle, starting, listening, transcribing, stopping }
 
@@ -18,6 +22,7 @@ final class DictationCoordinator {
     private let panel: any DictationPanelPresenting
     private let injector: TextInjector
     private let transcribe: Transcribe
+    private let cleanUp: CleanUp
     private let currentTarget: @MainActor () -> InjectionTarget?
     private let copyText: @MainActor (String) -> Void
     private let wait: @MainActor (Duration) async throws -> Void
@@ -32,6 +37,10 @@ final class DictationCoordinator {
     @ObservationIgnored private var liveTask: Task<Void, Never>?
     @ObservationIgnored private var liveOffset = 0
     @ObservationIgnored private var liveText = ""
+    @ObservationIgnored private var livePasted = false
+    @ObservationIgnored private var livePastes = false
+    @ObservationIgnored private var livePreviews = false
+    @ObservationIgnored private var sessionPastes = false
     @ObservationIgnored private var liveDeliveryFailed = false
     @ObservationIgnored private(set) var stopTask: Task<Void, Never>?
     @ObservationIgnored private(set) var cueTask: Task<Void, Never>?
@@ -48,6 +57,7 @@ final class DictationCoordinator {
         cues: DictationCueRunner = DictationCueRunner(),
         panel: any DictationPanelPresenting = DictationPanelController(),
         transcribe: Transcribe? = nil,
+        cleanUp: @escaping CleanUp = { text, _, _ in text },
         currentTarget: @escaping @MainActor () -> InjectionTarget? = InjectionTarget.current,
         copyText: @escaping @MainActor (String) -> Void = { _ = Paster.copyPlainText($0) },
         wait: @escaping @MainActor (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
@@ -64,6 +74,7 @@ final class DictationCoordinator {
         self.cues = cues
         self.panel = panel
         self.transcribe = transcribe ?? models.transcribe
+        self.cleanUp = cleanUp
         self.currentTarget = currentTarget
         self.copyText = copyText
         self.wait = wait
@@ -179,6 +190,12 @@ final class DictationCoordinator {
         finishWhenStarted = false
         liveOffset = 0
         liveText = ""
+        livePasted = false
+        liveDeliveryFailed = false
+        sessionPastes = field == nil ? settings.dictationDestination.pastes : true
+        livePastes = sessionPastes && settings.dictationLiveInsertion
+        livePreviews = settings.dictationLivePreview
+        panel.state.preview = ""
         self.target = target
         pendingStartCue = settings.dictationPlaysSounds ? current : nil
         if pendingStartCue == nil { audioDucker.begin() }
@@ -192,7 +209,7 @@ final class DictationCoordinator {
                 }
                 phase = .listening
                 panel.show()
-                startLiveInsertion(token: current)
+                startLiveTranscription(token: current)
                 if finishWhenStarted { accept() }
             } catch {
                 guard token == current else { return }
@@ -241,6 +258,8 @@ final class DictationCoordinator {
         let current = token
         let model = settings.dictationModel
         let language = settings.dictationLanguage
+        let destination = field == nil ? settings.dictationDestination : .paste
+        let target = self.target
         transcriptionTask = Task { [weak self] in
             guard let self else { return }
             await pendingLive?.value
@@ -249,103 +268,172 @@ final class DictationCoordinator {
             if !liveText.isEmpty { await injector.drain() }
             guard token == current else { return }
             let tail = liveOffset < samples.count ? Array(samples[liveOffset...]) : []
-            let destination = field == nil ? settings.dictationDestination : .paste
-            if tail.count < 1_600 {
-                if liveText.isEmpty {
+            let short = tail.count < 1_600
+            var tailText = ""
+            if !short {
+                do {
+                    let transcript = try await transcribe(tail, model, language)
+                    guard token == current else { return }
+                    let context = destination.pastes ? tailContext(target: target) : nil
+                    tailText = DictationTextFormatter.format(
+                        transcript, context: context,
+                        adaptCapitalization: settings.dictationAdaptsCapitalization)
+                } catch {
+                    guard token == current else { return }
                     reset(cancelTranscription: false)
+                    showMessage(error.localizedDescription, .danger)
+                    return
+                }
+            }
+            guard token == current else { return }
+            if liveText.isEmpty, tailText.isEmpty {
+                reset(cancelTranscription: false)
+                if short {
                     showMessage(String(localized: "No speech was recorded"), .danger)
-                } else {
-                    finishWithoutRemainder(destination)
                 }
                 return
             }
-            do {
-                let transcript = try await transcribe(tail, model, language)
-                guard token == current else { return }
-                // A mic belongs to its field: the text goes in there, never to the clipboard.
-                let context = destination.pastes ? insertionContext() : nil
-                let text = DictationTextFormatter.format(
-                    transcript, context: context,
-                    adaptCapitalization: settings.dictationAdaptsCapitalization)
-                let target = self.target
-                let assembled = liveText + text
-                guard !text.isEmpty else { finishWithoutRemainder(destination); return }
-                if destination == .askAI {
-                    guard settings.aiEnabled else {
-                        reset(cancelTranscription: false)
-                        showMessage(String(localized: "Turn on AI to dictate questions"), .danger)
-                        return
-                    }
-                    panel.close()
-                    askAI(assembled)
-                    reset(cancelTranscription: false)
-                    return
-                }
-                panel.close()
-                if destination.pastes {
-                    injector.deliver(
-                        InjectedText(text), target: target, expectedKeyword: nil,
-                        keywordLength: 0, automaticGeneration: nil,
-                        isValid: { [weak self] in self?.token == current },
-                        onDelivered: { [weak self] in
-                            guard let self, token == current else { return }
-                            let lost = liveDeliveryFailed
-                            if destination.copies { copyText(assembled) }
-                            reset(cancelTranscription: false)
-                            if lost, destination.pastes {
-                                showMessage(
-                                    String(localized: "Couldn't paste some dictation into this app"),
-                                    .danger)
-                            }
-                        },
-                        onFailed: { [weak self] in
-                            guard let self, token == current else { return }
-                            reset(cancelTranscription: false)
-                            if destination.copies { copyText(assembled) }
-                            showMessage(String(localized: "Couldn't paste dictation into this app"), .danger)
-                        })
-                } else {
-                    copyText(text)
-                    reset(cancelTranscription: false)
-                }
-            } catch {
-                guard token == current else { return }
+            await finish(
+                assembled: liveText + tailText, tail: tailText, destination: destination,
+                target: target, token: current)
+        }
+    }
+
+    private func finish(
+        assembled: String, tail: String, destination: DictationDestination,
+        target: InjectionTarget?, token current: UUID
+    ) async {
+        let livePasted = self.livePasted
+        if destination == .askAI {
+            let question = assembled.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard settings.aiEnabled else {
                 reset(cancelTranscription: false)
-                showMessage(error.localizedDescription, .danger)
+                showMessage(String(localized: "Turn on AI to dictate questions"), .danger)
+                return
+            }
+            guard !question.isEmpty else {
+                reset(cancelTranscription: false)
+                return
+            }
+            panel.close()
+            askAI(question)
+            reset(cancelTranscription: false)
+            return
+        }
+        var finalText = livePasted ? tail : formatted(assembled, destination: destination, target: target)
+        if !livePasted, settings.dictationCleanup != .off {
+            let raw = assembled.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !settings.aiEnabled {
+                showMessage(
+                    String(localized: "Turn on AI in Settings → AI to clean up dictated text."), .danger)
+            } else {
+                panel.state.preview = raw
+                do {
+                    let cleaned = try await cleanUp(raw, settings.dictationCleanup) { [weak self] partial in
+                        guard let self, token == current, phase == .transcribing else { return }
+                        panel.state.preview = partial.trimmingCharacters(in: .whitespacesAndNewlines)
+                    }
+                    try Task.checkCancellation()
+                    guard token == current else { return }
+                    let cleanedText = formatted(cleaned, destination: destination, target: target)
+                    if !cleanedText.isEmpty { finalText = cleanedText }
+                } catch is CancellationError {
+                    return
+                } catch {
+                    guard token == current, !Task.isCancelled else { return }
+                    showMessage(
+                        String(localized: "Couldn't clean up the dictation: \(error.localizedDescription)"),
+                        .danger)
+                }
             }
         }
-    }
-
-    private func finishWithoutRemainder(_ destination: DictationDestination) {
-        let text = liveText
-        let lost = liveDeliveryFailed
-        reset(cancelTranscription: false)
-        if !text.isEmpty, destination.copies { copyText(text) }
-        if lost, destination.pastes {
-            showMessage(String(localized: "Couldn't paste some dictation into this app"), .danger)
+        guard token == current, !Task.isCancelled else { return }
+        let copyValue = livePasted ? assembled : finalText
+        if livePasted, tail.isEmpty {
+            let lost = liveDeliveryFailed
+            reset(cancelTranscription: false)
+            if destination.copies, !copyValue.isEmpty { copyText(copyValue) }
+            if lost, destination.pastes {
+                showMessage(String(localized: "Couldn't paste some dictation into this app"), .danger)
+            }
+            return
         }
+        guard destination.pastes else {
+            panel.close()
+            if !copyValue.isEmpty { copyText(copyValue) }
+            reset(cancelTranscription: false)
+            return
+        }
+        if finalText.isEmpty {
+            let lost = livePasted && liveDeliveryFailed
+            reset(cancelTranscription: false)
+            if destination.copies, !copyValue.isEmpty { copyText(copyValue) }
+            if lost {
+                showMessage(String(localized: "Couldn't paste some dictation into this app"), .danger)
+            }
+            return
+        }
+        panel.close()
+        injector.deliver(
+            InjectedText(finalText), target: target, expectedKeyword: nil,
+            keywordLength: 0, automaticGeneration: nil,
+            isValid: { [weak self] in self?.token == current },
+            onDelivered: { [weak self] in
+                guard let self, token == current else { return }
+                if destination.copies, !copyValue.isEmpty { copyText(copyValue) }
+                let lost = livePasted && liveDeliveryFailed
+                reset(cancelTranscription: false)
+                if lost {
+                    showMessage(String(localized: "Couldn't paste some dictation into this app"), .danger)
+                }
+            },
+            onFailed: { [weak self] in
+                guard let self, token == current else { return }
+                reset(cancelTranscription: false)
+                if destination.copies, !copyValue.isEmpty { copyText(copyValue) }
+                showMessage(String(localized: "Couldn't paste dictation into this app"), .danger)
+            })
     }
 
-    /// Chunks already pasted only make sense where text is pasted at all.
-    private var insertionPastes: Bool {
-        field == nil ? settings.dictationDestination.pastes : true
+    /// Chunk context: pasted chunks use the caret, preview-only chunks follow the preview text.
+    private func liveChunkContext() -> DictationTextFormatter.Context? {
+        if !livePasted, !liveText.isEmpty {
+            return DictationTextFormatter.Context(before: liveText.suffix(512), after: Substring())
+        }
+        guard livePasted || sessionPastes else { return nil }
+        return insertionContext(for: target)
+    }
+
+    private func tailContext(target: InjectionTarget?) -> DictationTextFormatter.Context? {
+        if !livePasted, !liveText.isEmpty {
+            return DictationTextFormatter.Context(before: liveText.suffix(512), after: Substring())
+        }
+        return insertionContext(for: target)
+    }
+
+    private func formatted(
+        _ text: String, destination: DictationDestination, target: InjectionTarget?
+    ) -> String {
+        let context = destination.pastes ? DictationInsertionContext.read(in: target) : nil
+        return DictationTextFormatter.format(
+            text, context: context,
+            adaptCapitalization: settings.dictationAdaptsCapitalization)
     }
 
     /// Chunk spacing from the caret, else from pasted text, so chunks never glue without a space.
-    private func insertionContext() -> DictationTextFormatter.Context? {
+    private func insertionContext(for target: InjectionTarget?) -> DictationTextFormatter.Context? {
         if let context = DictationInsertionContext.read(in: target) { return context }
         guard !liveText.isEmpty else { return nil }
         return DictationTextFormatter.Context(before: liveText.suffix(512), after: Substring())
     }
 
-    private func startLiveInsertion(token current: UUID) {
-        guard insertionPastes, settings.dictationLiveInsertion else { return }
+    private func startLiveTranscription(token current: UUID) {
+        guard livePastes || livePreviews else { return }
         liveTask = Task { [weak self] in
             guard let self else { return }
             while !Task.isCancelled {
                 try? await wait(.seconds(2))
                 guard !Task.isCancelled, token == current, phase == .listening else { return }
-                guard settings.dictationLiveInsertion else { return }
                 await flushLiveChunk(token: current)
             }
         }
@@ -369,13 +457,17 @@ final class DictationCoordinator {
                 segment, settings.dictationModel, settings.dictationLanguage)
             guard token == current else { return }
             liveOffset = end
-            let context = insertionContext()
             let text = DictationTextFormatter.format(
-                transcript, context: context,
+                transcript, context: liveChunkContext(),
                 adaptCapitalization: settings.dictationAdaptsCapitalization)
             let stripped = DictationTextFormatter.stripEcho(text, after: liveText)
             guard !stripped.isEmpty else { return }
             liveText += stripped
+            if livePreviews {
+                panel.state.preview = liveText.trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+            guard livePastes else { return }
+            livePasted = true
             let target = self.target
             injector.deliver(
                 InjectedText(stripped), target: target, expectedKeyword: nil,
@@ -430,6 +522,10 @@ final class DictationCoordinator {
         liveTask = nil
         liveOffset = 0
         liveText = ""
+        livePasted = false
+        livePastes = false
+        livePreviews = false
+        sessionPastes = false
         liveDeliveryFailed = false
         startTask = nil
         transcriptionTask = nil
@@ -437,6 +533,7 @@ final class DictationCoordinator {
         target = nil
         field = nil
         panel.close()
+        panel.state.preview = ""
         audioDucker.end()
     }
 }

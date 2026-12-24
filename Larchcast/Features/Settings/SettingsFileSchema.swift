@@ -117,6 +117,8 @@ enum SettingsFileSchema {
         case .dictationDestination: return bind(settings, \.dictationDestination)
         case .dictationAdaptsCapitalization: return bind(settings, \.dictationAdaptsCapitalization)
         case .dictationLiveInsertion: return bind(settings, \.dictationLiveInsertion)
+        case .dictationLivePreview: return bind(settings, \.dictationLivePreview)
+        case .dictationCleanup: return bind(settings, \.dictationCleanup)
         case .dictationIdleRelease: return bind(settings, \.dictationIdleRelease)
         case .dictationLanguage:
             return bind(settings, \.dictationLanguage) { language in
@@ -204,6 +206,7 @@ extension EmojiGridColumns: SettingsFileRawValue {}
 extension DictationModel: SettingsFileRawValue {}
 extension DictationMode: SettingsFileRawValue {}
 extension DictationDestination: SettingsFileRawValue {}
+extension DictationCleanup: SettingsFileRawValue {}
 extension DictationIdleRelease: SettingsFileRawValue {}
 extension JoinWindow: SettingsFileRawValue {}
 

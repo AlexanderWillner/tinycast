@@ -166,40 +166,40 @@ extension DictationSuite {
 
             #expect(recording.output.messages == ["Couldn't paste some dictation into this app"])
             #expect(recording.output.copies.isEmpty)
-    }
+        }
 
-    @Test func askAIDestinationSendsTranscriptToQuickAIWithoutPastingOrCopying() async throws {
-        let recording = try Recording(destination: .askAI, aiEnabled: true)
-        defer { recording.shutdown() }
-        recording.coordinator.pressed()
-        let start = try #require(recording.coordinator.startTask)
-        await start.value
-        recording.coordinator.accept()
-        let finish = try #require(recording.coordinator.transcriptionTask)
-        try await recording.nextTranscript().finish("Open the notes")
-        await finish.value
+        @Test func askAIDestinationSendsTranscriptToQuickAIWithoutPastingOrCopying() async throws {
+            let recording = try Recording(destination: .askAI, aiEnabled: true)
+            defer { recording.shutdown() }
+            recording.coordinator.pressed()
+            let start = try #require(recording.coordinator.startTask)
+            await start.value
+            recording.coordinator.accept()
+            let finish = try #require(recording.coordinator.transcriptionTask)
+            try await recording.nextTranscript().finish("Open the notes")
+            await finish.value
 
-        #expect(recording.output.askedAI == ["Open the notes"])
-        #expect(recording.output.copies.isEmpty)
-        #expect(recording.output.messages.isEmpty)
-        #expect(!recording.panel.isVisible)
-    }
+            #expect(recording.output.askedAI == ["Open the notes"])
+            #expect(recording.output.copies.isEmpty)
+            #expect(recording.output.messages.isEmpty)
+            #expect(!recording.panel.isVisible)
+        }
 
-    @Test func askAIDestinationRefusesWhenAIIsDisabled() async throws {
-        let recording = try Recording(destination: .askAI, aiEnabled: false)
-        defer { recording.shutdown() }
-        recording.coordinator.pressed()
-        let start = try #require(recording.coordinator.startTask)
-        await start.value
-        recording.coordinator.accept()
-        let finish = try #require(recording.coordinator.transcriptionTask)
-        try await recording.nextTranscript().finish("Open the notes")
-        await finish.value
+        @Test func askAIDestinationRefusesWhenAIIsDisabled() async throws {
+            let recording = try Recording(destination: .askAI, aiEnabled: false)
+            defer { recording.shutdown() }
+            recording.coordinator.pressed()
+            let start = try #require(recording.coordinator.startTask)
+            await start.value
+            recording.coordinator.accept()
+            let finish = try #require(recording.coordinator.transcriptionTask)
+            try await recording.nextTranscript().finish("Open the notes")
+            await finish.value
 
-        #expect(recording.output.askedAI.isEmpty)
-        #expect(recording.output.copies.isEmpty)
-        #expect(recording.output.messages == ["Turn on AI to dictate questions"])
-        #expect(!recording.panel.isVisible)
+            #expect(recording.output.askedAI.isEmpty)
+            #expect(recording.output.copies.isEmpty)
+            #expect(recording.output.messages == ["Turn on AI to dictate questions"])
+            #expect(!recording.panel.isVisible)
         }
 
         enum FinishAction: Sendable { case accept, cancel }
@@ -331,6 +331,98 @@ extension DictationSuite {
             }
         }
 
+        @Test func cleanUpStreamsIntoPreviewAndDeliversTheCleanedText() async throws {
+            let (signals, signalContinuation) = AsyncStream<Void>.makeStream()
+            let (release, releaseContinuation) = AsyncStream<Void>.makeStream()
+            let recording = try Recording(aiEnabled: true) { text, level, onDelta in
+                onDelta("Cleaned draft")
+                signalContinuation.yield(())
+                var iterator = release.makeAsyncIterator()
+                _ = await iterator.next()
+                return "\(level.rawValue) \(text)"
+            }
+            defer { recording.shutdown() }
+            recording.settings.dictationCleanup = .light
+
+            recording.coordinator.pressed()
+            let start = try #require(recording.coordinator.startTask)
+            await start.value
+            recording.coordinator.accept()
+            let finish = try #require(recording.coordinator.transcriptionTask)
+            try await recording.nextTranscript().finish("um raw words")
+            var iterator = signals.makeAsyncIterator()
+            _ = await iterator.next()
+
+            #expect(recording.panel.state.preview == "Cleaned draft")
+            releaseContinuation.yield(())
+            releaseContinuation.finish()
+            await finish.value
+            await recording.queue.drain()
+
+            #expect(recording.output.copies == ["light um raw words"])
+            #expect(recording.output.messages.isEmpty)
+            #expect(recording.panel.state.preview.isEmpty)
+        }
+
+        @Test func cleanUpFallsBackToRawTextWhenAIIsOff() async throws {
+            let recording = try Recording(cleanup: { _, _, _ in "SHOULD NOT RUN" })
+            defer { recording.shutdown() }
+            recording.settings.dictationCleanup = .medium
+
+            recording.coordinator.pressed()
+            let start = try #require(recording.coordinator.startTask)
+            await start.value
+            recording.coordinator.accept()
+            try await recording.finishTranscript("Raw words")
+
+            #expect(recording.output.copies == ["Raw words"])
+            #expect(recording.output.messages == ["Turn on AI in Settings → AI to clean up dictated text."])
+        }
+
+        @Test func cleanUpFailureKeepsTheRawTranscript() async throws {
+            let recording = try Recording(
+                aiEnabled: true,
+                cleanup: { _, _, _ in
+                    throw AIProviderError.unavailable("Nope")
+                })
+            defer { recording.shutdown() }
+            recording.settings.dictationCleanup = .medium
+
+            recording.coordinator.pressed()
+            let start = try #require(recording.coordinator.startTask)
+            await start.value
+            recording.coordinator.accept()
+            try await recording.finishTranscript("Raw words")
+
+            #expect(recording.output.copies == ["Raw words"])
+            #expect(recording.output.messages == ["Couldn't clean up the dictation: Nope"])
+        }
+
+        @Test func livePreviewShowsChunksWithoutPastingUntilFinish() async throws {
+            let recording = try Recording()
+            defer { recording.shutdown() }
+            recording.settings.dictationLivePreview = true
+            recording.capture.stageLiveChunk()
+
+            recording.coordinator.pressed()
+            let start = try #require(recording.coordinator.startTask)
+            await start.value
+            let poll = try await recording.clock.next()
+            #expect(poll.duration == .seconds(2))
+            poll.release()
+            try await recording.nextTranscript().finish("Spoken words")
+            _ = try await recording.clock.next()
+
+            #expect(recording.panel.state.preview == "Spoken words")
+            #expect(recording.output.copies.isEmpty)
+            recording.coordinator.accept()
+            let finish = try #require(recording.coordinator.transcriptionTask)
+            await finish.value
+
+            #expect(recording.output.copies == ["Spoken words"])
+            #expect(recording.panel.state.preview.isEmpty)
+        }
+
         @MainActor
         private final class Recording {
             private let prefs: ScratchDefaults
@@ -346,15 +438,18 @@ extension DictationSuite {
             private var replies: AsyncStream<Transcript>.Iterator
             private let transcriber: Transcriber
 
-        init(destination: DictationDestination = .copy, aiEnabled: Bool = false) throws {
+            init(
+                destination: DictationDestination = .copy, aiEnabled: Bool = false,
+                cleanup: @escaping DictationCoordinator.CleanUp = { text, _, _ in text }
+            ) throws {
                 prefs = try ScratchDefaults("dictation-field")
                 files = try ScratchDirectory("dictation-field")
                 let settings = AppSettings(defaults: prefs.defaults, domain: prefs.name)
                 settings.dictationEnabled = true
                 settings.dictationMode = .toggle
                 settings.dictationModel = .redux
-            settings.dictationDestination = destination
-            settings.aiEnabled = aiEnabled
+                settings.dictationDestination = destination
+                settings.aiEnabled = aiEnabled
                 settings.dictationAdaptsCapitalization = true
                 settings.dictationPlaysSounds = true
                 settings.dictationLiveInsertion = false
@@ -381,9 +476,10 @@ extension DictationSuite {
                     models: models,
                     injector: injector, audioDucker: output, capture: capture, cues: sounds, panel: panel,
                     transcribe: { _, _, _ in await transcriber.request() },
+                    cleanUp: cleanup,
                     currentTarget: { nil }, copyText: { output.copies.append($0) }, wait: clock.suspend,
-                confirmEnable: { false }, showMessage: { message, _ in output.messages.append(message) },
-                askAI: { output.askedAI.append($0) })
+                    confirmEnable: { false }, showMessage: { message, _ in output.messages.append(message) },
+                    askAI: { output.askedAI.append($0) })
             }
 
             func start(_ editor: ComposerTextView) async throws {
@@ -463,7 +559,7 @@ extension DictationSuite {
             var audio: [Audio] = []
             var copies: [String] = []
             var messages: [String] = []
-        var askedAI: [String] = []
+            var askedAI: [String] = []
 
             func begin() { audio.append(.duck) }
             func end() { audio.append(.fadeUp) }

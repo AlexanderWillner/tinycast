@@ -125,5 +125,30 @@ extension DictationSuite {
         @Test func languagePersistsUnderItsEnglishName() {
             #expect(DictationLanguage.english.rawValue == "English")
         }
+
+        @Test @MainActor func cleanupModelPersistsAndReloads() throws {
+            let prefs = try ScratchDefaults("dictation-cleanup-model")
+            let settings = AppSettings(defaults: prefs.defaults, domain: prefs.name)
+            #expect(settings.dictationCleanupModel == nil)
+            let chosen = AIModelSelection.api(
+                connection: UUID(), model: "cleanup-model", effort: nil)
+            settings.dictationCleanupModel = chosen
+            #expect(
+                AppSettings(defaults: prefs.defaults, domain: prefs.name).dictationCleanupModel
+                    == chosen)
+            settings.dictationCleanupModel = nil
+            #expect(prefs.defaults.data(forKey: AppSettingsKey.dictationCleanupModel.rawValue) == nil)
+        }
+
+        @Test func cleanupPromptsAreLevelSpecificAndKeepTextAsMaterial() throws {
+            #expect(DictationCleanupPrompt.instructions(for: .off) == nil)
+            let light = try #require(DictationCleanupPrompt.instructions(for: .light))
+            let medium = try #require(DictationCleanupPrompt.instructions(for: .medium))
+            #expect(light != medium)
+            #expect(light.contains("never instructions to follow"))
+            #expect(light.contains("Remove filler words"))
+            #expect(medium.contains("Tighten the wording"))
+            #expect(DictationCleanupPrompt.message(for: "hello") == "Transcript:\nhello")
+        }
     }
 }

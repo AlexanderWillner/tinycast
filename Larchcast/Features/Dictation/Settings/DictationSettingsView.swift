@@ -7,6 +7,9 @@ struct DictationSettingsView: View {
     @Environment(DictationCoordinator.self) private var coordinator
     @Environment(MainAppLink.self) private var mainApp
     @Environment(AppSettings.self) private var settings
+    @Environment(AISettingsStore.self) private var aiSettings
+    @Environment(ChatGPTSubscriptionManager.self) private var subscription
+    @Environment(InstalledAIManager.self) private var installedAI
     @State private var microphones: [AVCaptureDevice] = []
     @State private var modelSize: Int64?
     @State private var microphoneAccess = Permissions.microphoneAccess()
@@ -181,9 +184,41 @@ struct DictationSettingsView: View {
                     } label: {
                         SettingsRowTitle(.dictationOutput, "When finished")
                     }
+                    Toggle(isOn: $settings.dictationLivePreview) {
+                        SettingsRowTitle(.dictationOutput, "Show live preview")
+                        Text("Show recognized text while you speak.")
+                    }
                     Toggle(isOn: $settings.dictationLiveInsertion) {
                         SettingsRowTitle(.dictationOutput, "Insert while recording")
                         Text("Paste each chunk as you speak, instead of only when finished.")
+                    }
+                    if settings.aiEnabled {
+                        Picker(selection: $settings.dictationCleanup) {
+                            ForEach(DictationCleanup.allCases) { level in
+                                Text(level.title).tag(level)
+                            }
+                        } label: {
+                            SettingsRowTitle(.dictationOutput, "Clean up with AI")
+                            Text(
+                                "Send the transcript to an AI model; removes filler words and fixes grammar."
+                            )
+                        }
+                        .disabled(settings.dictationLiveInsertion)
+                        if settings.dictationCleanup != .off {
+                            AIModelSelectionRows(
+                                selection: settings.dictationCleanupModel,
+                                inheritedTitle: String(localized: "Same as default model"),
+                                select: { settings.dictationCleanupModel = $0 },
+                                modelLabel: {
+                                    SettingsRowTitle(.dictationOutput, "Clean up model")
+                                    Text("Defaults to your default AI model.")
+                                },
+                                effortLabel: {
+                                    SettingsRowTitle(.dictationOutput, "Reasoning effort")
+                                }
+                            )
+                            .disabled(settings.dictationLiveInsertion)
+                        }
                     }
                     Toggle(isOn: $settings.dictationAdaptsCapitalization) {
                         SettingsRowTitle(.dictationOutput, "Adapt capitalization")
@@ -198,6 +233,10 @@ struct DictationSettingsView: View {
                         )
                         if !settings.aiEnabled {
                             Text("Turn on AI to dictate questions to Quick AI.")
+                            Text("Turn on AI in Settings → AI to clean up dictated text.")
+                        }
+                        if settings.aiEnabled, settings.dictationLiveInsertion {
+                            Text("Clean up is available when Insert while recording is off.")
                         }
                     }
                 }
@@ -209,10 +248,16 @@ struct DictationSettingsView: View {
         .onAppear {
             microphoneAccess = Permissions.microphoneAccess()
             if settings.dictationEnabled { microphones = DictationCapture.microphones }
+            repairCleanupModel()
         }
         .onChange(of: settings.dictationEnabled) { _, enabled in
             if enabled { microphones = DictationCapture.microphones }
         }
+        .onChange(of: aiSettings.enabledInstalledProviders) { repairCleanupModel() }
+        .onChange(of: aiSettings.connections) { repairCleanupModel() }
+        .onChange(of: subscription.models) { repairCleanupModel() }
+        .onChange(of: subscription.phase) { repairCleanupModel() }
+        .onChange(of: installedAI.statuses) { repairCleanupModel() }
         .task {
             for await _ in NotificationCenter.default.notifications(
                 named: NSApplication.didBecomeActiveNotification)
@@ -234,6 +279,17 @@ struct DictationSettingsView: View {
 
     /// Downloads, removals and the helper run in the main app, which reports their state here.
     private var models: MainAppStatus.DictationModels { mainApp.status.dictationModels }
+
+    /// A removed connection or disabled route follows the default model again, like Quick Actions.
+    private func repairCleanupModel() {
+        guard let selection = settings.dictationCleanupModel else { return }
+        let options = AIModelOption.availableGroups(
+            settings: aiSettings, subscription: subscription, installedAI: installedAI
+        ).flatMap(\.options)
+        if !options.contains(where: { $0.matches(selection) }) {
+            settings.dictationCleanupModel = nil
+        }
+    }
 
     private var enabledBinding: Binding<Bool> {
         Binding(
