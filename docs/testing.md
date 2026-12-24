@@ -474,11 +474,11 @@ so any of them can be taken from `main` whenever a change makes it worth knowing
 
 ## Manual regression sweep
 
-There is no UI test suite, so this is it. Use a disposable macOS account or disposable fixtures:
-destructive sweep steps (such as deleting a quicklink or note) change the shared app data and can
-remove real items in your normal account. Run the core sweep for any change that touches the palette;
-run the scoped section for whatever feature you touched. Budget about five minutes plus three per
-section.
+There is no UI test suite, so this is it. Use a disposable macOS account for the sweep: Debug
+shares app data, and bulk-clear steps (such as ⌃⇧X on clipboard or calculator history) delete all
+existing entries, not just fixtures. Use disposable fixtures for individually targeted deletions,
+such as a quicklink or note. Run the core sweep for any change that touches the palette; run the
+scoped section for whatever feature you touched. Budget about five minutes plus three per section.
 
 Run against the **Debug build** (`Larchcast Dev.app`, `app.larchcast`). It shares prefs, caches and
 the login item with installed copies, so quit the installed app first and expect the sweep to
@@ -573,7 +573,8 @@ permissions to the Debug build explicitly; an installed release's grants do not 
 - ⌘. pins and the highlight follows the row into Pinned; ⌘⌫ deletes; ⌘↵ copies without pasting
 - With enough pins to fill the list, opening it (the first show after launch too) highlights the
   newest clip, centred with pins above; clearing a query or the filter lands there again
-- ⌃X deletes the selected entry and ⌃⇧X clears the history, from the list and from an open ⌘K menu
+- ⌃X deletes the selected entry and ⌃⇧X clears the history, from the list and from an open ⌘K menu.
+  Run clear steps only in a disposable account or with a backup of the affected stores.
 - ⌃⇧X asks first, through Larchcast's own dialog; Cancel and Esc both leave every entry in place
 - ↵ pastes into the previous app; ⌥↵ pastes without closing the palette
 - Focus a Larchcast note over a browser text field. Check Paste, Paste as Plain Text, ⌥↵ and
@@ -914,7 +915,8 @@ permissions to the Debug build explicitly; an installed release's grants do not 
 ### Calculator and currency
 
 - `2+2` shows a card; ↵ copies and records to history; unit and date conversions work
-- In Calculator History, ⌃X deletes a row and ⌃⇧X clears the history behind a confirmation
+- In Calculator History, ⌃X deletes a row and ⌃⇧X clears the history behind a confirmation.
+  Run clear steps only in a disposable account or with a backup of the affected stores.
 - Exchange-rate conversion is disabled in the fork: a currency-target query reports no rate and
   the app sends no rate request; unit and date conversions still work
 

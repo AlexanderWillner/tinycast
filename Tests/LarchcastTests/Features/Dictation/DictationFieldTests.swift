@@ -488,6 +488,34 @@ extension DictationSuite {
             #expect(recording.panel.state.preview.isEmpty)
         }
 
+        @Test func tailFailureWithAskAICopiesRecoveredTextInsteadOfSending() async throws {
+            let recording = try Recording(destination: .askAI, aiEnabled: true)
+            defer { recording.shutdown() }
+            recording.settings.dictationLivePreview = true
+            recording.capture.stageLiveChunk()
+            recording.capture.stopSamples = [Float](repeating: 0.5, count: 50_000)
+
+            recording.coordinator.pressed()
+            let start = try #require(recording.coordinator.startTask)
+            await start.value
+            let poll = try await recording.clock.next()
+            poll.release()
+            try await recording.nextTranscript().finish("Hello")
+            _ = try await recording.clock.next()
+
+            recording.coordinator.accept()
+            let finish = try #require(recording.coordinator.transcriptionTask)
+            try await recording.nextTranscript().fail(TranscriptionFailure())
+            await finish.value
+
+            #expect(recording.output.askedAI.isEmpty)
+            #expect(recording.output.copies == ["Hello"])
+            #expect(
+                recording.output.messages
+                    == ["Couldn't transcribe the rest. Recognized text was copied to the clipboard."])
+            #expect(recording.panel.state.preview.isEmpty)
+        }
+
         private struct TranscriptionFailure: LocalizedError {
             var errorDescription: String? { "Speech could not be transcribed." }
         }

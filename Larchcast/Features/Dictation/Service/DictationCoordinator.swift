@@ -282,13 +282,24 @@ final class DictationCoordinator {
                         adaptCapitalization: settings.dictationAdaptsCapitalization)
                 } catch {
                     guard token == current else { return }
-                    showMessage(error.localizedDescription, .danger)
-                    if livePasted || !liveText.isEmpty {
-                        await finish(
-                            assembled: liveText, tail: "", destination: destination,
-                            target: target, token: current, allowCleanup: false)
-                    } else {
+                    let recovered = liveText.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if destination == .askAI, !recovered.isEmpty {
+                        copyText(recovered)
                         reset(cancelTranscription: false)
+                        showMessage(
+                            String(
+                                localized:
+                                    "Couldn't transcribe the rest. Recognized text was copied to the clipboard."
+                            ), .danger)
+                    } else {
+                        showMessage(error.localizedDescription, .danger)
+                        if livePasted || !liveText.isEmpty {
+                            await finish(
+                                assembled: liveText, tail: "", destination: destination,
+                                target: target, token: current, allowCleanup: false)
+                        } else {
+                            reset(cancelTranscription: false)
+                        }
                     }
                     return
                 }

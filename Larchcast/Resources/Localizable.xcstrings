@@ -49164,6 +49164,58 @@
         }
       }
     },
+    "Couldn't transcribe the rest. Recognized text was copied to the clipboard." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Rest konnte nicht transkribiert werden. Erkannter Text wurde in die Zwischenablage kopiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo transcribir el resto. El texto reconocido se copió al portapapeles."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le reste n’a pas pu être transcrit. Le texte reconnu a été copié dans le presse-papiers."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残りを文字起こしできませんでした。認識済みのテキストをクリップボードにコピーしました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나머지를 받아쓰지 못했습니다. 인식된 텍스트를 클립보드에 복사했습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível transcrever o restante. O texto reconhecido foi copiado para a área de transferência."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось расшифровать остаток. Распознанный текст скопирован в буфер обмена."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法转写剩余部分。已识别的文本已复制到剪贴板。"
+          }
+        }
+      }
+    },
     "Couldn't clean up the dictation: %@" : {
       "localizations" : {
         "de" : {
