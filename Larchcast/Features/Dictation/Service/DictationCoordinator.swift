@@ -62,7 +62,7 @@ final class DictationCoordinator {
         cleanUp: @escaping CleanUp = { text, _, _ in text },
         currentTarget: @escaping @MainActor () -> InjectionTarget? = InjectionTarget.current,
         copyText: @escaping @MainActor (String) -> Void = { _ = Paster.copyPlainText($0) },
-        recoverText: @escaping @MainActor (String) -> Void = { Paster.copyString($0) },
+        recoverText: @escaping @MainActor (String) -> Void,
         wait: @escaping @MainActor (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
         confirmEnable: @escaping () async -> Bool,
         showMessage: @escaping (String, DialogTone) -> Void,
