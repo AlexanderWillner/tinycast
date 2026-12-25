@@ -6,10 +6,23 @@ Larchcast is a modified version of **Tinycast** by Abue Ammar. The upstream sour
 preserved in [LICENSE](LICENSE); third-party notices are in [NOTICE.md](NOTICE.md).
 
 **Fork modifications Copyright (C) 2026 Larchcast contributors.**
-**Modification date: 2026-12-22.**
+**Modification date: 2026-12-25.**
 
 Changes are listed newest first. Upstream names and links appear only for attribution and migration.
 The complete path list relative to `v0.22.0` is at the end of this file.
+
+## Upstream main sync
+
+- Cherry-picked upstream PRs #2146 (palette search text stays level when focus moves), #2156
+  (browse discovered models in the AI connection editor), #2164 (clearer prompts in empty
+  launcher widgets), #2165 (Compact Mode shows widgets below search), #2169 (six-digit bare
+  codes stay plain text in Clipboard History) and #2171 (microphone mute feedback in the volume
+  HUD), with credit to @abue-ammar and @notsoshu in `docs/PROVENANCE.md` and the cherry-pick
+  trailers.
+- Adapted the ports to Larchcast: omitted upstream website files, the native extension host
+  widget and disabled currency/iCloud paths; rebranded new widget strings and kept fork-specific
+  palette, settings and extension behavior. Updated tests and `Localizable.xcstrings` for all
+  eight languages.
 
 ## Extension AI gate and consent
 
@@ -1392,6 +1405,7 @@ R100	Tinycast/Features/Widgets/Model/WidgetForecast.swift	Larchcast/Features/Wid
 R100	Tinycast/Features/Widgets/Model/WidgetLayout.swift	Larchcast/Features/Widgets/Model/WidgetLayout.swift
 R100	Tinycast/Features/Widgets/Model/WidgetMetrics.swift	Larchcast/Features/Widgets/Model/WidgetMetrics.swift
 R100	Tinycast/Features/Widgets/Model/WidgetNavigation.swift	Larchcast/Features/Widgets/Model/WidgetNavigation.swift
+A	Larchcast/Features/Widgets/Model/WidgetStatus.swift
 R073	Tinycast/Features/Widgets/Service/FlightService.swift	Larchcast/Features/Widgets/Service/FlightService.swift
 R100	Tinycast/Features/Widgets/Service/FlightTracker.swift	Larchcast/Features/Widgets/Service/FlightTracker.swift
 R100	Tinycast/Features/Widgets/Service/MusicPreview.swift	Larchcast/Features/Widgets/Service/MusicPreview.swift
@@ -1416,6 +1430,7 @@ R100	Tinycast/Features/Widgets/UI/WeatherCard.swift	Larchcast/Features/Widgets/U
 R100	Tinycast/Features/Widgets/UI/WidgetActions.swift	Larchcast/Features/Widgets/UI/WidgetActions.swift
 R098	Tinycast/Features/Widgets/UI/WidgetCoordinator.swift	Larchcast/Features/Widgets/UI/WidgetCoordinator.swift
 R100	Tinycast/Features/Widgets/UI/WidgetGraph.swift	Larchcast/Features/Widgets/UI/WidgetGraph.swift
+A	Larchcast/Features/Widgets/UI/WidgetPlaceholder.swift
 R100	Tinycast/Features/Widgets/UI/WidgetRow.swift	Larchcast/Features/Widgets/UI/WidgetRow.swift
 R100	Tinycast/Features/WindowManagement/Model/CustomWindowSize.swift	Larchcast/Features/WindowManagement/Model/CustomWindowSize.swift
 R100	Tinycast/Features/WindowManagement/Model/CustomWindowSizeStore.swift	Larchcast/Features/WindowManagement/Model/CustomWindowSizeStore.swift
@@ -1508,8 +1523,10 @@ R094	Tinycast/Palette/PaletteFilterAction.swift	Larchcast/Palette/PaletteFilterA
 R100	Tinycast/Palette/PaletteMode.swift	Larchcast/Palette/PaletteMode.swift
 R100	Tinycast/Palette/PalettePanel.swift	Larchcast/Palette/PalettePanel.swift
 R100	Tinycast/Palette/PalettePlacement.swift	Larchcast/Palette/PalettePlacement.swift
+A	Larchcast/Palette/PalettePresentation.swift
 R100	Tinycast/Palette/PaletteQuickLookController.swift	Larchcast/Palette/PaletteQuickLookController.swift
 R100	Tinycast/Palette/PaletteScreen.swift	Larchcast/Palette/PaletteScreen.swift
+A	Larchcast/Palette/PaletteSearchField.swift
 R100	Tinycast/Palette/PaletteShortcut.swift	Larchcast/Palette/PaletteShortcut.swift
 R100	Tinycast/Palette/PaletteState.swift	Larchcast/Palette/PaletteState.swift
 R100	Tinycast/Palette/PaletteTabAction.swift	Larchcast/Palette/PaletteTabAction.swift
@@ -1593,6 +1610,7 @@ R100	Tinycast/Windows/HUD/HUDPresenter.swift	Larchcast/Windows/HUD/HUDPresenter.
 R100	Tinycast/Windows/HUD/MessageHUDController.swift	Larchcast/Windows/HUD/MessageHUDController.swift
 R100	Tinycast/Windows/HUD/MessageHUDView.swift	Larchcast/Windows/HUD/MessageHUDView.swift
 R100	Tinycast/Windows/HUD/VolumeHUDController.swift	Larchcast/Windows/HUD/VolumeHUDController.swift
+A	Larchcast/Windows/HUD/VolumeHUDState.swift
 R100	Tinycast/Windows/HUD/VolumeHUDView.swift	Larchcast/Windows/HUD/VolumeHUDView.swift
 R100	Tinycast/Windows/WindowChrome.swift	Larchcast/Windows/WindowChrome.swift
 A	Larchcast/larchcast.icon/Assets/larchcast-icon.svg
@@ -1802,6 +1820,8 @@ R088	Tests/TinycastTests/Palette/PaletteFilterTests.swift	Tests/LarchcastTests/P
 R099	Tests/TinycastTests/Palette/PaletteMenuClickTests.swift	Tests/LarchcastTests/Palette/PaletteMenuClickTests.swift
 R099	Tests/TinycastTests/Palette/PaletteNavigationTests.swift	Tests/LarchcastTests/Palette/PaletteNavigationTests.swift
 R099	Tests/TinycastTests/Palette/PalettePlacementTests.swift	Tests/LarchcastTests/Palette/PalettePlacementTests.swift
+A	Tests/LarchcastTests/Palette/PalettePresentationTests.swift
+A	Tests/LarchcastTests/Palette/PaletteSearchFieldTests.swift
 R099	Tests/TinycastTests/Palette/PaletteSelectionTests.swift	Tests/LarchcastTests/Palette/PaletteSelectionTests.swift
 R099	Tests/TinycastTests/Palette/PaletteShortcutTests.swift	Tests/LarchcastTests/Palette/PaletteShortcutTests.swift
 R099	Tests/TinycastTests/Palette/PaletteTabTests.swift	Tests/LarchcastTests/Palette/PaletteTabTests.swift
@@ -1830,6 +1850,7 @@ R076	Tests/TinycastTests/Snippets/SnippetsTests.swift	Tests/LarchcastTests/Snipp
 R096	Tests/TinycastTests/Support/ClipboardIO.swift	Tests/LarchcastTests/Support/ClipboardIO.swift
 R100	Tests/TinycastTests/Support/ControlledWaits.swift	Tests/LarchcastTests/Support/ControlledWaits.swift
 R100	Tests/TinycastTests/Support/Fixture.swift	Tests/LarchcastTests/Support/Fixture.swift
+A	Tests/LarchcastTests/Support/MountedView.swift
 R097	Tests/TinycastTests/Support/NodeScript.swift	Tests/LarchcastTests/Support/NodeScript.swift
 R096	Tests/TinycastTests/Support/ScratchDefaults.swift	Tests/LarchcastTests/Support/ScratchDefaults.swift
 R080	Tests/TinycastTests/Support/ScratchDirectory.swift	Tests/LarchcastTests/Support/ScratchDirectory.swift

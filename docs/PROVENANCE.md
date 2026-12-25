@@ -60,6 +60,20 @@ upstream. Port from patches or branches with credit; never merge upstream `main`
 | [abue-ammar/tinycast#1873](https://github.com/abue-ammar/tinycast/pull/1873) | [@gillkyle](https://github.com/gillkyle) | Claim every enabled macOS shortcut chord, not only the emoji one | Fork/PR waves | Closed unmerged upstream. Ported with credit to gillkyle. |
 | [abue-ammar/tinycast#1876](https://github.com/abue-ammar/tinycast/pull/1876) | [@xpepper](https://github.com/xpepper) | Pass typed input to Apple Shortcuts from the launcher | Fork/PR waves | Closed unmerged upstream. Ported with credit to xpepper. |
 
+### Upstream main commits ported
+
+Cherry-picked from upstream `main` on 2026-12-25 with `just pick-upstream`; no upstream branch was
+merged. The full triage at `d86200bc` is recorded in `Scripts/upstream-ignore.txt`.
+
+| Source | Author | Change | Credit and provenance |
+| ------ | ------ | ------ | --------------------- |
+| [abue-ammar/tinycast#2146](https://github.com/abue-ammar/tinycast/pull/2146) | [@abue-ammar](https://github.com/abue-ammar) | Keep palette search text level when focus changes | Credit abue-ammar; adapted to Larchcast's inline arguments and extension forms, adding `PaletteSearchFieldTests`. |
+| [abue-ammar/tinycast#2156](https://github.com/abue-ammar/tinycast/pull/2156) | [@notsoshu](https://github.com/notsoshu) | Let users browse discovered models in the API connection editor | Credit notsoshu; kept Larchcast's Keychain lookup and translated the new strings. |
+| [abue-ammar/tinycast#2164](https://github.com/abue-ammar/tinycast/pull/2164) | [@abue-ammar](https://github.com/abue-ammar) | Show clearer prompts in empty launcher widgets | Credit abue-ammar; omitted the native extension widget and rebranded Tinycast strings. |
+| [abue-ammar/tinycast#2165](https://github.com/abue-ammar/tinycast/pull/2165) | [@abue-ammar](https://github.com/abue-ammar) | Let Compact Mode show widgets below search | Credit abue-ammar; omitted CloudSync scope wiring for Larchcast's disabled iCloud Sync. |
+| [abue-ammar/tinycast#2169](https://github.com/abue-ammar/tinycast/pull/2169) | [@abue-ammar](https://github.com/abue-ammar) | Keep six-digit codes as text in Clipboard History | Credit abue-ammar; applied directly with tests. |
+| [abue-ammar/tinycast#2171](https://github.com/abue-ammar/tinycast/pull/2171) | [@abue-ammar](https://github.com/abue-ammar) | Show microphone mute changes in the volume HUD | Credit abue-ammar; kept Larchcast's HUD metrics and skipped upstream website docs. |
+
 ### Pipcast PRs ported
 
 All four PRs below were read from `mSarheed/pipcast` on 2026-12-22 and adapted to the Larchcast
@@ -177,5 +191,6 @@ AGPL-3.0-or-later fork of Tinycast; no Redcast branch or release is merged whole
 
 Checked on 2026-12-19: upstream `v0.22.0` at `9b36e135`; the listed upstream PRs (all closed,
 unmerged); the branch tips listed above. Extension issue and discussion ports were checked on
-2026-12-22. Every PR, issue and discussion number in this document belongs to the repository linked
+2026-12-22. Upstream `main` was triaged on 2026-12-25 at `d86200bc`, porting the six merged PRs
+listed above. Every PR, issue and discussion number in this document belongs to the repository linked
 beside it.

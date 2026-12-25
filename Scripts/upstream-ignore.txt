@@ -5,3 +5,22 @@ c5328552725a229018f56d0929830ee3638dfcf3 Removes Raycast extension support; Larc
 b20ff2ff98c18878b71ae79a9fd74c86276fb3b2 Removes the legacy extension prompt tied to the Raycast removal.
 bbcb7b16c2d90a57b8b878e82762857ddb8aa0c3 Removes extension migrations tied to the Raycast removal.
 94afd8ca04cb3cf8a96ed20f68ded809f2f1ab56 Adds native extension lists; Larchcast uses the JS Raycast runtime.
+bb0f014cedb7bc9e483df359934a71be1cccde58 Reworks the Xcode project layout, folders, and local Swift packages.
+ecfc0e96f6b908de9661ff51e21903a5b6cc4f83 Reorganizes the tests tree and depends on the Swift package and reorg changes.
+8baa7119e3bd95c0519a12bf543568792719cf19 Upstream website component changes.
+481e50af053334a4fd401fed52cdb1ae4c871b67 Adds an upstream website roadmap page and site structure changes.
+ebb3366822e1bb0f9745e03b08f40b3730e4ea06 Upstream website documentation and navigation refactor.
+181230c4da2af9abd0c189799bfa727a6fb2e4d2 Upstream website documentation component refactor.
+32324e3906830ffb7a7e439cdedcea9681d9d3b2 Upstream website documentation layout changes.
+96c05dd8ad5523339d4a0e6e8767d73a80d15255 Upstream website navigation component refactor.
+d510affec52d4998a21affe7c310b0ad95a53553 Upstream website changelog and roadmap page changes.
+0d5801645f6dad5dc1464770bb542c017fce5622 Upstream website font and style changes.
+b2a6db8af69b0d7e15ac80ac9f65ec1183ea7519 Upstream website article headings responsiveness change.
+378d70142bfd6e84c3dac3cef09c3e4d57ff5d1a Upstream website documentation layout and mobile navigation refactor.
+235dcc36ead9666f6b1bf3b5bbfb5b9ff0e7ddd8 Upstream website menu and header style refactor.
+d2bcf1478942caf80b30060e21cfd7f4922c74d0 Touches native extension host UI and Markdown internals and depends on the reorganized tests tree.
+c74c69fc1a3bcf1438cdc8d09a8b8522e9e5016b Currency conversion is disabled in Larchcast and the change depends on the extracted CalculatorEngine package.
+61983bef346a2140634a13540720917d4bdef1cd Upstream documentation refactor, not a self-contained fix or feature.
+ed44f93ab5ad9c0733fed1dfc99ceb1d4000b2f0 Upstream documentation formatting refactor.
+847f0606f5fa24641d8f1c358d2712616abfd6ea Upstream documentation refactor with only incidental source comment changes.
+d86200bc53eb5a7a34c52b66bd664e31023f9579 Large multi-feature audit touching disabled CloudSync, legacy Raycast tests, Swift packages, and the reorganized layout.
