@@ -90,9 +90,9 @@
 		00838F6F40671021CF384EB6 /* DictationMel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationMel.swift; sourceTree = "<group>"; };
 		0C3FEB819AFE23CDF34A413E /* LarchcastEndToEndTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LarchcastEndToEndTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		27A7671D283990BD5E027B64 /* DictationTokenizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationTokenizer.swift; sourceTree = "<group>"; };
-		2EDA5583F5F93F398FFFBEB9 /* larchcast-layout */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "larchcast-layout"; path = .; sourceTree = SOURCE_ROOT; };
 		32F619715679B70CC2926331 /* ClipboardTextExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardTextExtractor.swift; sourceTree = "<group>"; };
 		3CDA197A7881366F10AF1D17 /* DictationHelper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DictationHelper.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		46D8A5A3E44D97480BCC1056 /* larchcast */ = {isa = PBXFileReference; lastKnownFileType = folder; name = larchcast; path = .; sourceTree = SOURCE_ROOT; };
 		5449EBD028D5705561D42298 /* Larchcast.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Larchcast.xcconfig; sourceTree = "<group>"; };
 		57BC5619F2551CC2F62933FC /* MODIFICATIONS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = MODIFICATIONS.md; sourceTree = "<group>"; };
 		595F1A90D5497C005C0F78B6 /* LICENSE */ = {isa = PBXFileReference; path = LICENSE; sourceTree = "<group>"; };
@@ -322,7 +322,7 @@
 			isa = PBXGroup;
 			children = (
 				FFC7037C45235F5F2DC678FC /* CalculatorEngine */,
-				2EDA5583F5F93F398FFFBEB9 /* larchcast-layout */,
+				46D8A5A3E44D97480BCC1056 /* larchcast */,
 				B0214F4AB8D38FA7EDE636A1 /* SyntaxHighlighting */,
 			);
 			path = Packages;
