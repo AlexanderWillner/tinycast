@@ -995,6 +995,10 @@ node build.mjs            # → Larchcast/Resources/RaycastRuntime.generated.js 
 node build.mjs --dev       # unminified, React in development mode (better error messages)
 ```
 
+Dependabot only updates `package.json` and `pnpm-lock.yaml`. On its pull requests run `pnpm install`,
+`node gen-enums.mjs` after an `@raycast/api` bump, and `node build.mjs`, then commit
+`Larchcast/Resources/RaycastRuntime.generated.js` with the dependency change.
+
 Then the tests, fastest first:
 
 ```sh
