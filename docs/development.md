@@ -32,8 +32,10 @@ just run
 ```
 
 `just build` regenerates `Larchcast.xcodeproj` from `project.yml` and builds the Debug app into
-`build/DerivedData`; `just run` builds and opens `Larchcast Dev.app`. `just --list` shows the full
-set, including `just test`, `just e2e`, `just lint`, `just check` and `just format`.
+`build/DerivedData`; the XcodeGen post-generation step pins the root package folder reference to
+`LarchcastWorkspace`, so regenerating from any worktree leaves `Larchcast.xcodeproj` unchanged.
+`just run` builds and opens `Larchcast Dev.app`. `just --list` shows the full set, including
+`just test`, `just e2e`, `just lint`, `just check` and `just format`.
 
 Or open `Larchcast.xcodeproj` and press ⌘R. The equivalent manual build is:
 

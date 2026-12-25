@@ -10,6 +10,7 @@ options:
   createIntermediateGroups: true
   developmentLanguage: en
   groupSortPosition: top
+  postGenCommand: node Scripts/normalize-xcodegen-package.js
 
 settings:
   base:
